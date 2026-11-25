@@ -16,7 +16,8 @@ export function LibraryViewer({ id }: { id: string }) {
     subtitle: family ? `读给 ${family.childName} 听 · 适合 ${rangeLabel(book.ages)}` : `时光绘本 · 适合 ${rangeLabel(book.ages)}`,
     dedication: book.dedication,
     pages: book.pages,
-    large: true,
+    // Big type for the youngest readers (one short line a page); older books have longer sentences.
+    large: book.ages[1] <= 3,
   };
 
   return (

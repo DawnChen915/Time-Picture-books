@@ -28,7 +28,7 @@ const NIGHT_STARS: [number, number, number][] = [
 
 // ——————————————————— 圆圆，圆圆 ———————————————————
 
-function Ball({ x, y, r }: { x: number; y: number; r: number }) {
+export function Ball({ x, y, r }: { x: number; y: number; r: number }) {
   const id = useId();
   return (
     <g>
@@ -508,7 +508,7 @@ const squareBook: LibraryBook = {
 
 // ——————————————————— 形状拼一拼 ———————————————————
 
-function Fish({ fill }: { fill: string }) {
+export function Fish({ fill }: { fill: string }) {
   return (
     <g>
       <polygon points="140,0 260,-90 260,90" fill={fill} {...outline} />

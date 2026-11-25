@@ -1,10 +1,12 @@
 /**
- * Ready-made books that need no characters: free to read, no image generation. Illustrations are
- * drawn in SVG (see art.tsx), so they stay crisp in the PDF and cost nothing.
+ * Ready-made books that need no characters: free to read, no image generation at read time.
+ * Geometry books are drawn in SVG (art.tsx); story books use illustrations in public/library/<id>/.
  */
 import type { ComponentType } from "react";
 import type { StageId } from "@/lib/stages";
 import { GEOMETRY_BOOKS } from "./geometry";
+import { STORY_BOOKS } from "./stories";
+import { TODDLER_BOOKS } from "./toddler";
 
 export interface LibraryBook {
   id: string;
@@ -17,11 +19,20 @@ export interface LibraryBook {
   /** Shown on the last page. Use \n for line breaks. */
   dedication: string;
   cover: ComponentType;
-  /** Keep text to one or two short lines; \n starts a new line. */
-  pages: { text: string; art: ComponentType }[];
+  /**
+   * Keep text short and written to be read aloud; \n starts a new line.
+   * layout "full": the picture fills the whole page and the text sits over its bottom edge,
+   * for the big moments (a 4:3 picture fits best; standard pages use 16:9).
+   */
+  pages: { text: string; art: ComponentType; layout?: "standard" | "full" }[];
+  /** Illustrations not finished yet: hidden from the catalog, still readable at /library/<id>. */
+  draft?: boolean;
 }
 
-export const LIBRARY: LibraryBook[] = [...GEOMETRY_BOOKS];
+export const LIBRARY: LibraryBook[] = [...TODDLER_BOOKS, ...GEOMETRY_BOOKS, ...STORY_BOOKS];
+
+/** Books shown on the home page, youngest readers first. */
+export const PUBLISHED = LIBRARY.filter((b) => !b.draft).sort((a, b) => a.ages[0] - b.ages[0] || a.ages[1] - b.ages[1]);
 
 export function getLibraryBook(id: string) {
   return LIBRARY.find((b) => b.id === id);

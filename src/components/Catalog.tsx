@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LIBRARY } from "@/library";
+import { PUBLISHED } from "@/library";
 import { ageLabel, rangeLabel, STAGES, stageAgeLabel, stageForAge } from "@/lib/stages";
 import { ROLE_LABEL, TEMPLATES } from "@/templates";
 import { useSavedFamily } from "./useSavedFamily";
@@ -30,7 +30,7 @@ export function Catalog() {
 
       <ol className="relative space-y-12 border-l-2 border-dashed border-stone-200 pl-6 sm:pl-10">
         {STAGES.map((stage) => {
-          const library = LIBRARY.filter((b) => b.stage === stage.id);
+          const library = PUBLISHED.filter((b) => b.stage === stage.id);
           const templates = TEMPLATES.filter((t) => t.stage === stage.id);
           const isCurrent = current?.id === stage.id;
           return (

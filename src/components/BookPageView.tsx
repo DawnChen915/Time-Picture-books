@@ -7,7 +7,7 @@ export interface PageContent {
   subtitle: string;
   /** Last page. \n starts a new line. */
   dedication: string;
-  pages: { text: string }[];
+  pages: { text: string; layout?: "standard" | "full" }[];
   /** Bigger, shorter text for toddler books. */
   large?: boolean;
 }
@@ -72,6 +72,21 @@ export function BookPageView({ content, index, picture }: { content: PageContent
   }
 
   const page = content.pages[index - 1];
+  if (page.layout === "full") {
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-white">
+        {picture(index)}
+        {page.text && (
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 via-black/20 to-transparent px-[7%] pb-[4%] pt-[10%]">
+            <p className="whitespace-pre-line text-center font-serif text-[clamp(1.1rem,3.3cqw,2.4rem)] font-bold leading-relaxed tracking-wider text-white drop-shadow">
+              {page.text}
+            </p>
+          </div>
+        )}
+        <span className="absolute bottom-[3%] right-[3%] text-[clamp(0.6rem,1.2cqw,0.9rem)] text-white/70">{index}</span>
+      </div>
+    );
+  }
   return (
     <div className="flex h-full w-full flex-col bg-white">
       <div className="h-[70%] w-full overflow-hidden">{picture(index)}</div>
