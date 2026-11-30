@@ -87,6 +87,187 @@ export function playRustle(delay = 0) {
   n.stop(t0 + 0.9);
 }
 
+/** A low thump with a quick noise edge, the building block of knocks and door closing. */
+function thump(a: AudioContext, out: AudioNode, t: number, freq: number, level: number) {
+  const o = a.createOscillator();
+  o.frequency.setValueAtTime(freq, t);
+  o.frequency.exponentialRampToValueAtTime(freq * 0.7, t + 0.18);
+  const og = a.createGain();
+  og.gain.setValueAtTime(level, t);
+  og.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+  o.connect(og).connect(out);
+  o.start(t);
+  o.stop(t + 0.24);
+
+  const n = noise(a, 0.06);
+  const lp = a.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 700;
+  const ng = a.createGain();
+  ng.gain.setValueAtTime(level * 0.6, t);
+  ng.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  n.connect(lp).connect(ng).connect(out);
+  n.start(t);
+  n.stop(t + 0.06);
+}
+
+/** 咚、咚、咚 on the door. */
+export function playKnock(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const t = ok.a.currentTime + delay;
+  for (let i = 0; i < 3; i++) thump(ok.a, ok.out, t + i * 0.34, 95, 0.55);
+}
+
+/** The door closing: a soft thump, then the latch clicking. */
+export function playDoor(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  thump(a, out, t, 75, 0.4);
+  const n = noise(a, 0.03);
+  const hp = a.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 2500;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.25, t + 0.18);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.21);
+  n.connect(hp).connect(g).connect(out);
+  n.start(t + 0.18);
+  n.stop(t + 0.22);
+}
+
+/** 喵——: a sawtooth sliding up and down through a vowel-like filter, with a little vibrato. */
+export function playMeow(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(520, t);
+  o.frequency.exponentialRampToValueAtTime(880, t + 0.14);
+  o.frequency.exponentialRampToValueAtTime(700, t + 0.45);
+  o.frequency.exponentialRampToValueAtTime(500, t + 0.75);
+  const lfo = a.createOscillator();
+  lfo.frequency.value = 6;
+  const depth = a.createGain();
+  depth.gain.value = 12;
+  lfo.connect(depth).connect(o.frequency);
+  const f = a.createBiquadFilter();
+  f.type = "bandpass";
+  f.Q.value = 2;
+  f.frequency.setValueAtTime(900, t);
+  f.frequency.linearRampToValueAtTime(1600, t + 0.15);
+  f.frequency.linearRampToValueAtTime(1000, t + 0.75);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.3, t + 0.06);
+  g.gain.linearRampToValueAtTime(0.2, t + 0.45);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+  o.connect(f).connect(g).connect(out);
+  o.start(t);
+  lfo.start(t);
+  o.stop(t + 0.82);
+  lfo.stop(t + 0.82);
+}
+
+/** A warm low hum for the bear's hug. */
+export function playHum(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  [196, 293.66].forEach((freq) => {
+    const o = a.createOscillator();
+    o.type = "triangle";
+    o.frequency.value = freq;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.12, t + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 1.35);
+  });
+}
+
+/** A soft rising pop when a rabbit hops into the light. */
+export function playPop(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  o.frequency.setValueAtTime(300, t);
+  o.frequency.exponentialRampToValueAtTime(900, t + 0.12);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.2, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + 0.22);
+}
+
+/** Wings: a sweep of filtered noise. */
+export function playWhoosh(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const n = noise(a, 0.6);
+  const bp = a.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(400, t);
+  bp.frequency.exponentialRampToValueAtTime(2000, t + 0.5);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.3, t + 0.2);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+  n.connect(bp).connect(g).connect(out);
+  n.start(t);
+  n.stop(t + 0.6);
+}
+
+/** Three soft falling notes to close the book. */
+export function playGoodnight(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t0 = a.currentTime + delay;
+  [783.99, 659.25, 523.25].forEach((freq, i) => {
+    const t = t0 + i * 0.4;
+    const o = a.createOscillator();
+    o.frequency.value = freq;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.14, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 1.15);
+  });
+}
+
+/** The "啪！" moment of a reveal scene, with the sound of what the shadow turned out to be. */
+export function playReveal(kind: "coat" | "bear" | "cat" | "mom") {
+  playClick();
+  if (kind === "coat") {
+    playRustle(0.08);
+    playChime(0.35);
+  } else if (kind === "bear") {
+    playHum(0.1);
+    playChime(0.4);
+  } else if (kind === "cat") {
+    playMeow(0.15);
+  } else {
+    playChime(0.2);
+  }
+}
+
 /** A two-note sparkle for "it's really a friend". */
 export function playChime(delay = 0) {
   const ok = ready();
