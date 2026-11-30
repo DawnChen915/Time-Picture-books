@@ -4,6 +4,7 @@ import { deleteFamilyFiles, readDescription, replaceMember, savePhoto, type Phot
 import { listBooks, loadFamily, saveBook, saveFamily, updateFamily } from "@/lib/storage";
 import { ChildInfoSchema, getSlot, type Book, type BookSummary, type Family } from "@/lib/types";
 import { fillName, getTemplate, type Role } from "@/templates";
+import { customBooksUnavailable } from "@/lib/features";
 
 export const runtime = "nodejs";
 
@@ -45,6 +46,8 @@ export async function GET(req: Request) {
  *   A saved member is reused as-is unless a photo or replace_<role> is sent.
  */
 export async function POST(req: Request) {
+  const off = customBooksUnavailable();
+  if (off) return off;
   const form = await req.formData().catch(() => null);
   if (!form) return bad("表单内容有误");
 

@@ -10,7 +10,7 @@ import { useSavedFamily } from "./useSavedFamily";
  * Home: every book laid out along the "时光" timeline of childhood stages. The child's current
  * stage is marked, so parents see at a glance what fits now and what comes next.
  */
-export function Catalog() {
+export function Catalog({ custom = true }: { custom?: boolean }) {
   const { family } = useSavedFamily();
   const current = family ? stageForAge(family.childAge) : null;
   const childName = family?.childName ?? "宝宝";
@@ -77,13 +77,15 @@ export function Catalog() {
 
               {templates.length > 0 && (
                 <>
-                  <h3 className="mb-3 text-sm font-medium text-stone-600">定制绘本 · 主角是{childName}</h3>
+                  <h3 className="mb-3 text-sm font-medium text-stone-600">定制绘本 · 主角是{childName}{!custom && <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-500">即将上线</span>}</h3>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {templates.map((t) => (
                       <Link
                         key={t.id}
-                        href={`/create/${t.id}`}
-                        className="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-100 transition hover:-translate-y-0.5 hover:shadow-md"
+                        href={custom ? `/create/${t.id}` : "#"}
+                        aria-disabled={!custom}
+                        onClick={custom ? undefined : (e) => e.preventDefault()}
+                        className={`group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-100 transition ${custom ? "hover:-translate-y-0.5 hover:shadow-md" : "cursor-default opacity-60"}`}
                       >
                         <div className="font-serif text-lg font-bold group-hover:text-accent">{fill(t.title)}</div>
                         <p className="mt-1 text-sm text-stone-500">{fill(t.summary)}</p>

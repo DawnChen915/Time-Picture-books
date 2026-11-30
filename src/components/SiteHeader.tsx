@@ -9,7 +9,8 @@ const LINKS = [
   { href: "/family", label: "家人档案" },
 ];
 
-export function SiteHeader() {
+/** `custom` hides the bookshelf and family profile where custom books aren't available. */
+export function SiteHeader({ custom = true }: { custom?: boolean }) {
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" || path.startsWith("/create") || path.startsWith("/library") : path.startsWith(href));
   return (
@@ -19,7 +20,7 @@ export function SiteHeader() {
           时光绘本
         </Link>
         <nav className="flex gap-1 text-sm">
-          {LINKS.map((l) => (
+          {LINKS.filter((l) => custom || l.href === "/").map((l) => (
             <Link
               key={l.href}
               href={l.href}

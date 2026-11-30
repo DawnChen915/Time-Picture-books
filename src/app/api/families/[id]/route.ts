@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { publicFamily } from "@/lib/publicFamily";
 import { loadFamily, updateFamily } from "@/lib/storage";
 import { ChildInfoSchema } from "@/lib/types";
+import { customBooksUnavailable } from "@/lib/features";
 
 export const runtime = "nodejs";
 
@@ -19,6 +20,8 @@ export async function GET(_req: Request, { params }: Ctx) {
  * so the family decides when a new look is worth it (PUT .../members/:role).
  */
 export async function PATCH(req: Request, { params }: Ctx) {
+  const off = customBooksUnavailable();
+  if (off) return off;
   const { id } = await params;
   const info = ChildInfoSchema.safeParse((await req.json().catch(() => null)) ?? {});
   if (!info.success) return NextResponse.json({ error: info.error.issues[0]?.message ?? "宝宝信息有误" }, { status: 400 });

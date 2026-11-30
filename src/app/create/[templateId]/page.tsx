@@ -1,8 +1,11 @@
+import { ComingSoon } from "@/components/ComingSoon";
+import { customBooksEnabled } from "@/lib/features";
 import { notFound } from "next/navigation";
 import { BookForm } from "@/components/BookForm";
 import { getTemplate } from "@/templates";
 
 export default async function CreatePage({ params }: { params: Promise<{ templateId: string }> }) {
+  if (!customBooksEnabled()) return <ComingSoon title="定制绘本" />;
   const { templateId } = await params;
   const t = getTemplate(templateId);
   if (!t) notFound();

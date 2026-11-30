@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
+import { customBooksEnabled } from "@/lib/features";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="zh-CN">
       <body className="min-h-screen antialiased">
-        <SiteHeader />
+        <SiteHeader custom={customBooksEnabled()} />
         {children}
       </body>
     </html>

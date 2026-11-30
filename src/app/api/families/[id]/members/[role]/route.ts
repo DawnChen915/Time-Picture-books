@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { deleteFamilyFiles, isRole, readDescription, replaceMember, savePhoto } from "@/lib/members";
 import { publicFamily } from "@/lib/publicFamily";
 import { loadFamily, updateFamily } from "@/lib/storage";
+import { customBooksUnavailable } from "@/lib/features";
 
 export const runtime = "nodejs";
 
@@ -12,6 +13,8 @@ type Ctx = { params: Promise<{ id: string; role: string }> };
  * pending; draw it with POST .../avatars/:role. Without a new photo the current avatar is the reference.
  */
 export async function PUT(req: Request, { params }: Ctx) {
+  const off = customBooksUnavailable();
+  if (off) return off;
   const { id, role } = await params;
   if (!isRole(role)) return NextResponse.json({ error: "无效的角色" }, { status: 400 });
   if (!(await loadFamily(id).catch(() => null))) return NextResponse.json({ error: "找不到" }, { status: 404 });
