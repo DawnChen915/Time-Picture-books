@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { getLibraryBook } from "@/library";
 import { rangeLabel } from "@/lib/stages";
+import { getPlayBook } from "@/play/scenes";
 import { BookPageView, type PageContent } from "./BookPageView";
 import { Flipbook } from "./Flipbook";
 import { useSavedFamily } from "./useSavedFamily";
@@ -26,7 +28,17 @@ export function LibraryViewer({ id }: { id: string }) {
       fileName={`${book.title}.pdf`}
       canExport
       back={{ href: "/", label: "← 选绘本" }}
-      status={<span>免费阅读 · {book.pages.length} 页</span>}
+      status={
+        <>
+          <span>免费阅读 · {book.pages.length} 页</span>
+          {/* Books with an interactive version (src/play/scenes.ts) can be played as well as read. */}
+          {getPlayBook(book.id) && (
+            <Link href={`/play/${book.id}`} className="rounded-full bg-amber-300 px-5 py-2 font-medium text-[#2a2140] hover:bg-amber-200">
+              ▶ 互动版
+            </Link>
+          )}
+        </>
+      }
       renderPage={(index) => (
         <BookPageView
           content={content}
