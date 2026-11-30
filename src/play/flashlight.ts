@@ -1,6 +1,7 @@
 /**
  * Draws the scenes of an interactive book on a canvas, one SceneView per scene kind (see
- * scenes.ts). Plain Canvas 2D, no libraries.
+ * scenes.ts; views.ts picks the view). Plain Canvas 2D, no libraries. This file holds the shared
+ * base (SceneView and drawing helpers) and the scenes of 《魔法手电筒》; tap.ts holds the tap scene.
  *
  * The flashlight, used by the reveal and shadow scenes, is drawn in layers every frame:
  * 1. the painting, dimmed to night;
@@ -9,7 +10,7 @@
  * 3. warm glow along the beam, around the spot and on the flashlight head.
  */
 import { ANIMALS, drawAnimal } from "./shadows";
-import type { DoorScene, EndScene, GropeScene, Oval, PlayScene, RevealScene, ShadowScene, Vec } from "./scenes";
+import type { DoorScene, EndScene, GropeScene, Oval, RevealScene, ShadowScene, Vec } from "./scenes";
 import { playClick, playDoor, playKnock, playPop, playReveal, playWhoosh } from "./sounds";
 
 export interface LightParams {
@@ -44,20 +45,20 @@ const NIGHT = "4, 8, 24";
 
 // ——————————————————— helpers ———————————————————
 
-function makeCanvas(w: number, h: number) {
+export function makeCanvas(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   return c;
 }
 
-function ctx2d(c: HTMLCanvasElement) {
+export function ctx2d(c: HTMLCanvasElement) {
   const ctx = c.getContext("2d");
   if (!ctx) throw new Error("这个浏览器不支持 Canvas 2D");
   return ctx;
 }
 
-type Source = HTMLImageElement | HTMLCanvasElement;
+export type Source = HTMLImageElement | HTMLCanvasElement;
 
 function sizeOf(src: Source): Vec {
   return src instanceof HTMLImageElement ? [src.naturalWidth, src.naturalHeight] : [src.width, src.height];
@@ -196,7 +197,7 @@ function relit(src: Source, like: Source) {
 }
 
 /** Paint a soft-edged oval (fully on out to 82% of its radius) with the current fill. */
-function fillOval(ctx: CanvasRenderingContext2D, o: Oval, w: number, h: number, rgb: string, alpha: number) {
+export function fillOval(ctx: CanvasRenderingContext2D, o: Oval, w: number, h: number, rgb: string, alpha: number) {
   ctx.save();
   ctx.translate(o.at[0] * w, o.at[1] * h);
   ctx.scale(o.size[0] * w, o.size[1] * h);
@@ -210,7 +211,7 @@ function fillOval(ctx: CanvasRenderingContext2D, o: Oval, w: number, h: number, 
 }
 
 /** `src` inside a soft-edged oval, transparent elsewhere, at its own size. */
-function cutToOval(src: Source, o: Oval) {
+export function cutToOval(src: Source, o: Oval) {
   const [w, h] = sizeOf(src);
   const c = makeCanvas(w, h);
   const ctx = ctx2d(c);
@@ -220,10 +221,10 @@ function cutToOval(src: Source, o: Oval) {
   return c;
 }
 
-const smoothstep = (x: number) => x * x * (3 - 2 * x);
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+export const smoothstep = (x: number) => x * x * (3 - 2 * x);
+export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** Overshoots a little before settling, for things popping into view. */
-const easeOutBack = (x: number) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+export const easeOutBack = (x: number) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
 
 /**
  * How much of the spot (centre `p`, radius `r` as a share of the width) lies on oval `o`:
@@ -262,7 +263,7 @@ function fillBeam(ctx: CanvasRenderingContext2D, S: Vec, P: Vec, R: number, w: n
 }
 
 /** A soft radial glow added on top (`lighter`), e.g. a lens, a spot, glowing eyes. */
-function glow(ctx: CanvasRenderingContext2D, at: Vec, r: number, rgb: string, alpha: number) {
+export function glow(ctx: CanvasRenderingContext2D, at: Vec, r: number, rgb: string, alpha: number) {
   if (r <= 0 || alpha <= 0) return;
   const g = ctx.createRadialGradient(at[0], at[1], 0, at[0], at[1], r);
   g.addColorStop(0, `rgba(${rgb}, ${alpha})`);
@@ -469,7 +470,7 @@ export abstract class SceneView {
 
 // ——————————————————— door: tap, and the room goes dark ———————————————————
 
-class DoorView extends SceneView {
+export class DoorView extends SceneView {
   private readonly image: HTMLImageElement;
   private closing = false;
   private t = 0;
@@ -510,7 +511,7 @@ class DoorView extends SceneView {
 
 // ——————————————————— grope: feel around in the dark ———————————————————
 
-class GropeView extends SceneView {
+export class GropeView extends SceneView {
   private readonly image: HTMLImageElement;
   private readonly light = new Light();
   private progress_ = 0;
@@ -586,7 +587,7 @@ interface TargetState extends Oval {
   lit: HTMLCanvasElement;
 }
 
-class RevealView extends SceneView {
+export class RevealView extends SceneView {
   private readonly light = new Light();
   private readonly dark: HTMLImageElement;
   private readonly lit: HTMLImageElement;
@@ -729,7 +730,7 @@ class RevealView extends SceneView {
 
 // ——————————————————— shadows: hand-shadow animals on the wall ———————————————————
 
-class ShadowView extends SceneView {
+export class ShadowView extends SceneView {
   private readonly light = new Light();
   private readonly room: HTMLCanvasElement;
   private readonly warm: HTMLCanvasElement;
@@ -810,7 +811,7 @@ class ShadowView extends SceneView {
 
 // ——————————————————— end: a quiet last picture ———————————————————
 
-class EndView extends SceneView {
+export class EndView extends SceneView {
   private readonly image: HTMLImageElement;
 
   constructor(canvas: HTMLCanvasElement, params: LightParams, events: SceneEvents, private readonly scene: EndScene, images: Images) {
@@ -828,20 +829,5 @@ class EndView extends SceneView {
     this.darken(0.12);
     const pulse = 0.5 + 0.5 * Math.sin(this.clock * 1.6);
     glow(this.ctx, this.px(this.scene.glow), 0.06 * this.w, "255, 225, 160", 0.25 + 0.2 * pulse);
-  }
-}
-
-export function createSceneView(scene: PlayScene, canvas: HTMLCanvasElement, images: Images, params: LightParams, events: SceneEvents): SceneView {
-  switch (scene.kind) {
-    case "door":
-      return new DoorView(canvas, params, events, scene, images);
-    case "grope":
-      return new GropeView(canvas, params, events, scene, images);
-    case "reveal":
-      return new RevealView(canvas, params, events, scene, images);
-    case "shadows":
-      return new ShadowView(canvas, params, events, scene, images);
-    case "end":
-      return new EndView(canvas, params, events, scene, images);
   }
 }

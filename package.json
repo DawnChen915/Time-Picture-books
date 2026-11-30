@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:openai": "node scripts/check-openai.mjs"
+    "check:openai": "node scripts/check-openai.mjs",
+    "draw": "node scripts/draw-book.mjs"
   },
   "dependencies": {
     "html-to-image": "^1.11.13",

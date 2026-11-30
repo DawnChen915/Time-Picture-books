@@ -288,3 +288,136 @@ export function playChime(delay = 0) {
     o.stop(t + 1.25);
   });
 }
+
+// ——————————————————— 《阿嚏！》: small sounds under the grown-up's voice ———————————————————
+// The sound words themselves (阿嚏、咯咯咯) are for the grown-up to say, so these stay short and soft.
+
+/** Filtered noise swelling in and out: a breath, a sniff, a sneeze. */
+function breath(a: AudioContext, out: AudioNode, t: number, seconds: number, from: number, to: number, level: number, q: number) {
+  const n = noise(a, seconds);
+  const bp = a.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = q;
+  bp.frequency.setValueAtTime(from, t);
+  bp.frequency.exponentialRampToValueAtTime(to, t + seconds);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(level, t + seconds * 0.2);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  n.connect(bp).connect(g).connect(out);
+  n.start(t);
+  n.stop(t + seconds);
+}
+
+/** A sniff before the sneeze: a short breath drawn in. */
+export function playSniff(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  breath(ok.a, ok.out, ok.a.currentTime + delay, 0.14, 1200, 2800, 0.14, 1.5);
+}
+
+/** The sneeze, kept soft: a burst of breath falling in pitch. */
+export function playSneeze(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  breath(ok.a, ok.out, ok.a.currentTime + delay, 0.45, 2600, 600, 0.35, 0.8);
+}
+
+/** Ears springing up: a tone that jumps up, then wobbles. */
+export function playBoing(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  o.frequency.setValueAtTime(220, t);
+  o.frequency.exponentialRampToValueAtTime(660, t + 0.1);
+  const lfo = a.createOscillator();
+  lfo.frequency.value = 14;
+  const depth = a.createGain();
+  depth.gain.setValueAtTime(60, t + 0.1);
+  depth.gain.exponentialRampToValueAtTime(1, t + 0.45);
+  lfo.connect(depth).connect(o.frequency);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.2, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+  o.connect(g).connect(out);
+  o.start(t);
+  lfo.start(t);
+  o.stop(t + 0.52);
+  lfo.stop(t + 0.52);
+}
+
+/** Tickles: three quick rising chirps. */
+export function playTickle(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t0 = a.currentTime + delay;
+  for (let i = 0; i < 3; i++) {
+    const t = t0 + i * 0.1;
+    const o = a.createOscillator();
+    o.frequency.setValueAtTime(900 + i * 120, t);
+    o.frequency.exponentialRampToValueAtTime(1400 + i * 150, t + 0.06);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.12, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 0.09);
+  }
+}
+
+/** A yawn: a soft tone gliding down. */
+export function playYawn(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  o.type = "triangle";
+  o.frequency.setValueAtTime(520, t);
+  o.frequency.exponentialRampToValueAtTime(230, t + 0.9);
+  const lp = a.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 1200;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.14, t + 0.15);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+  o.connect(lp).connect(g).connect(out);
+  o.start(t);
+  o.stop(t + 1.02);
+}
+
+/** The elephant's foot landing. */
+export function playStomp(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  thump(ok.a, ok.out, ok.a.currentTime + delay, 62, 0.7);
+}
+
+/** A high five: a short bright slap. */
+export function playClap(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  for (const [at, level] of [
+    [0, 0.5],
+    [0.012, 0.25],
+  ]) {
+    const n = noise(a, 0.08);
+    const hp = a.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 1000;
+    const g = a.createGain();
+    g.gain.setValueAtTime(level, t + at);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.07);
+    n.connect(hp).connect(g).connect(out);
+    n.start(t + at);
+    n.stop(t + at + 0.08);
+  }
+}

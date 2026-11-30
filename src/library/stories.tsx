@@ -107,4 +107,35 @@ const slowCake: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake];
+// ——————————————————— 阿嚏！ (1–2) ———————————————————
+// Tap the animal's nose, ears, tummy…, it reacts; then the grown-up touches the child's own.
+// Made to be played: the interactive version is /play/achoo (src/play/scenes.ts). Storyboard: docs/阿嚏-分镜.md
+
+/** Each page's text before and after the child taps; the interactive version shows them one at a time. */
+export const ACHOO_TEXT: { before: string; after: string }[] = [
+  { before: "小熊要睡觉啦。\n咦，鼻子痒痒的……", after: "阿——阿——\n阿嚏！" },
+  { before: "阿嚏！谁醒啦？\n是小兔。", after: "摸摸小兔的耳朵——\n耳朵竖起来啦！" },
+  { before: "嘎嘎嘎，\n小鸭也来啦。", after: "挠挠小鸭的肚子——\n咯咯咯，好痒呀！" },
+  { before: "呱，呱，\n小青蛙跳过来啦。", after: "小青蛙张大嘴巴——\n啊——呜，打了个大哈欠。" },
+  { before: "咚，咚，咚，\n谁来啦？是大象。", after: "大象跺跺脚——\n咚！咚！咚！" },
+  { before: "喵——\n小猫伸出小手。", after: "和小猫拍拍手——\n啪！" },
+  { before: "大家都困啦。\n小熊也打了个哈欠……", after: "摸摸小熊的头。\n晚安，小熊。晚安，宝宝。" },
+];
+
+const achooPic = pic("achoo");
+
+const achoo: LibraryBook = {
+  id: "achoo",
+  title: "阿嚏！",
+  summary: "小熊要睡觉了，鼻子却痒痒的——阿嚏！摸摸小动物，再摸摸自己。",
+  stage: "babble",
+  ages: [1, 2],
+  accent: "#D98A55",
+  dedication: "送给每天晚上\n摸摸鼻子、揪揪耳朵\n才肯睡觉的你。",
+  cover: achooPic("cover"),
+  pages: ACHOO_TEXT.map((t, i) => ({ text: `${t.before}\n${t.after}`, art: achooPic(`p0${i + 1}`) })),
+  // Hidden until it has been read with a child on a tablet.
+  draft: true,
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo];

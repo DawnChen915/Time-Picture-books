@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
-import { createSceneView, DEFAULT_PARAMS, type Images, type LightParams, type SceneView } from "@/play/flashlight";
+import { DEFAULT_PARAMS, type Images, type LightParams, type SceneView } from "@/play/flashlight";
 import { getPlayBook, sceneImages } from "@/play/scenes";
 import { playGoodnight, unlockAudio } from "@/play/sounds";
+import { createSceneView } from "@/play/views";
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -19,8 +20,8 @@ function loadImage(src: string) {
 const FADE_MS = 350;
 
 /**
- * Full-screen interactive reader: the finger is the flashlight. Scenes never move on by
- * themselves (except the moment the flashlight is found), so there is time to talk.
+ * Full-screen interactive reader. Scenes never move on by themselves (except the moment the
+ * flashlight is found), so there is time to talk.
  *
  * In the address, `?scene=3` opens at scene 3 and `?debug` shows sliders for tuning the light.
  */
@@ -51,6 +52,8 @@ export function PlayViewer({ id }: { id: string }) {
   const scene = book.scenes[index];
   const last = index === book.scenes.length - 1;
   const textTop = scene.textAt === "top";
+  // The end page's tip is a question for after the story, so it stays.
+  const tip = done ? (scene.afterTip ?? (scene.kind === "end" ? scene.parentTip : undefined)) : scene.parentTip;
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -84,7 +87,12 @@ export function PlayViewer({ id }: { id: string }) {
     const box = boxRef.current;
     if (!images || !canvas || !box) return;
 
-    const view = createSceneView(book.scenes[index], canvas, images, paramsRef.current, { onDone: () => setDone(true) });
+    const onDone = () => {
+      setDone(true);
+      // A new tip for after: show it even if the one before was closed.
+      if (book.scenes[index].afterTip) setTipOpen(true);
+    };
+    const view = createSceneView(book.scenes[index], canvas, images, paramsRef.current, { onDone });
     viewRef.current = view;
     if (startedRef.current) view.enter();
 
@@ -231,18 +239,24 @@ export function PlayViewer({ id }: { id: string }) {
           </div>
         )}
 
-        {/* The end page's tip is a question for after the story, so it stays. */}
-        {started && (!done || scene.kind === "end") && tipOpen && scene.parentTip && (
+        {/* Taps go through the tip to the picture; only its ✕ takes them. */}
+        {started && tipOpen && tip && (
           <div
-            key={`tip-${index}`}
-            className={`absolute left-1/2 ${textTop ? "bottom-[4%]" : "top-[3%]"} flex w-max max-w-[72%] -translate-x-1/2 items-center gap-2 rounded-full bg-black/45 py-1.5 pl-4 pr-1.5 text-[clamp(0.75rem,1.6cqw,1rem)] text-amber-100/90 backdrop-blur-sm`}
+            key={`tip-${index}-${tip}`}
+            className={`pointer-events-none absolute ${textTop ? "bottom-[4%]" : "top-[3%]"} ${
+              scene.tipAt === "right" ? "right-[3%] max-w-[45%]" : "left-1/2 max-w-[72%] -translate-x-1/2"
+            } flex w-max items-center gap-2 rounded-full bg-black/45 py-1.5 pl-4 pr-1.5 text-[clamp(0.75rem,1.6cqw,1rem)] text-amber-100/90 backdrop-blur-sm`}
             onPointerDown={(e) => e.stopPropagation()}
           >
             <span>
               <b className="mr-1.5 font-medium text-amber-200">家长提示</b>
-              {scene.parentTip}
+              {tip}
             </span>
-            <button aria-label="关闭提示" onClick={() => setTipOpen(false)} className="h-7 w-7 shrink-0 rounded-full text-amber-100/70 hover:bg-white/10">
+            <button
+              aria-label="关闭提示"
+              onClick={() => setTipOpen(false)}
+              className="pointer-events-auto h-7 w-7 shrink-0 rounded-full text-amber-100/70 hover:bg-white/10"
+            >
               ✕
             </button>
           </div>
@@ -253,7 +267,7 @@ export function PlayViewer({ id }: { id: string }) {
             key={`after-${index}`}
             className="absolute inset-0 opacity-0 animate-[playtext_.6s_ease_.9s_forwards] pointer-events-none"
           >
-            {scene.kind !== "shadows" && scene.kind !== "end" && (
+            {(scene.kind === "door" || scene.kind === "reveal") && (
               <button
                 onClick={again}
                 onPointerDown={(e) => e.stopPropagation()}
@@ -262,7 +276,7 @@ export function PlayViewer({ id }: { id: string }) {
                 {scene.kind === "door" ? "再来一次" : "再照一次"}
               </button>
             )}
-            {scene.kind === "end" ? (
+            {last ? (
               <button
                 onClick={goodnight}
                 onPointerDown={(e) => e.stopPropagation()}
@@ -297,7 +311,7 @@ export function PlayViewer({ id }: { id: string }) {
                 {images ? "点一下，开始讲故事" : `正在准备插图… ${loaded}/${total}`}
               </button>
             )}
-            <p className="text-[clamp(0.75rem,1.6cqw,1rem)] text-white/65">手指按住屏幕移动，手电筒的光就跟着走</p>
+            <p className="text-[clamp(0.75rem,1.6cqw,1rem)] text-white/65">{book.howTo}</p>
           </div>
         )}
 

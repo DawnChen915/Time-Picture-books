@@ -43,3 +43,6 @@ next-env.d.ts
 
 # generated books
 /.data/
+
+# illustration candidates from `npm run draw`; only the picked ones go into public/library
+/.drafts/
