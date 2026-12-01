@@ -1,11 +1,16 @@
 /**
- * Shared drawing kit for the ready-made toddler books: flat, high-contrast shapes with a soft
+ * Shared drawing kit for the ready-made toddler books: simple, high-contrast shapes with a soft
  * outline, which suits 1–3 year olds. Story pages are 1200×630 (the picture area of a 4:3 page),
  * covers are 1200×900 with the title band over the bottom third.
+ *
+ * Every picture is drawn inside <Scene>, which makes the flat vector shapes look painted on paper:
+ * a soft light behind the middle, lines that wobble a little like a hand drew them, an uneven
+ * watercolour wash and paper grain on top. Shapes that should look round get <Shade> (light from
+ * the top left). All of it is plain SVG, so it costs nothing and stays sharp in the PDF.
  */
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
-export const INK = "#4A3F3A";
+export const INK = "#54453E";
 export const C = {
   red: "#F0735A",
   orange: "#F7A541",
@@ -29,16 +34,61 @@ export const C = {
 /** Round computed coordinates so server and browser render identical SVG (trig results can differ in the last digit). */
 export const r1 = (n: number) => Math.round(n * 10) / 10;
 
-export const outline = { stroke: INK, strokeWidth: 8, strokeLinejoin: "round", strokeLinecap: "round" } as const;
+export const outline = { stroke: INK, strokeWidth: 7, strokeLinejoin: "round", strokeLinecap: "round" } as const;
+
+/**
+ * Fill for a shape drawn a second time over itself: a highlight at the top left, a little shadow at
+ * the bottom right. Every <Scene> defines this gradient identically, so a fixed id is safe even with
+ * several pictures on one page.
+ */
+export const SHADE = "url(#tpb-shade)";
 
 export function Scene({ bg, cover, children }: { bg: string; cover?: boolean; children: ReactNode }) {
   const h = cover ? 900 : 630;
+  const id = "s" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   return (
     <svg viewBox={`0 0 1200 ${h}`} preserveAspectRatio="xMidYMid slice" className="block h-full w-full" aria-hidden>
+      <defs>
+        {/* Soft light behind the middle of the picture, a little darker at the edges. */}
+        <radialGradient id={`${id}-light`} cx="50%" cy={cover ? "38%" : "48%"} r="70%">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.55} />
+          <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+          <stop offset="1" stopColor="#7a5a40" stopOpacity={0.14} />
+        </radialGradient>
+        <radialGradient id="tpb-shade" cx="0.36" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.42} />
+          <stop offset="0.38" stopColor="#fff" stopOpacity={0} />
+          <stop offset="0.7" stopColor="#3a2418" stopOpacity={0} />
+          <stop offset="1" stopColor="#3a2418" stopOpacity={0.2} />
+        </radialGradient>
+        {/* Lines wobble a little, as if drawn by hand. */}
+        <filter id={`${id}-hand`} x="-1%" y="-1%" width="102%" height="102%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves={1} seed={4} />
+          <feDisplacementMap in="SourceGraphic" scale={4.5} xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        {/* Uneven watercolour wash: big soft blotches of slightly deeper colour. */}
+        <filter id={`${id}-wash`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.0045" numOctaves={3} seed={11} />
+          <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.4  0 0 0 0 0.3  1.3 0 0 0 -0.55" />
+        </filter>
+        {/* Paper grain. */}
+        <filter id={`${id}-grain`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves={2} seed={2} stitchTiles="stitch" />
+          <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.28  0 0 0 0 0.22  1.6 0 0 0 -0.7" />
+        </filter>
+      </defs>
       <rect width="1200" height={h} fill={bg} />
-      {children}
+      <rect width="1200" height={h} fill={`url(#${id}-light)`} />
+      <g filter={`url(#${id}-hand)`}>{children}</g>
+      <rect width="1200" height={h} filter={`url(#${id}-wash)`} opacity={0.22} style={{ mixBlendMode: "multiply" }} />
+      <rect width="1200" height={h} filter={`url(#${id}-grain)`} opacity={0.3} style={{ mixBlendMode: "multiply" }} />
     </svg>
   );
+}
+
+/** Draws `children` (one shape, no stroke needed) again with the light-and-shadow fill. */
+export function Shade({ children }: { children: ReactNode }) {
+  return <g fill={SHADE} stroke="none">{children}</g>;
 }
 
 export type Mood = "smile" | "sleep" | "wow";
@@ -74,7 +124,9 @@ export function Face({ x, y, s = 1, mood = "smile" }: { x: number; y: number; s?
 export function CircleBuddy({ cx, cy, r, fill, mood }: { cx: number; cy: number; r: number; fill: string; mood?: Mood }) {
   return (
     <g>
-      <circle cx={cx} cy={cy} r={r} fill={fill} {...outline} />
+      <circle cx={cx} cy={cy} r={r} fill={fill} />
+      <Shade><circle cx={cx} cy={cy} r={r} /></Shade>
+      <circle cx={cx} cy={cy} r={r} fill="none" {...outline} />
       <Face x={cx} y={cy} s={r / 85} mood={mood} />
     </g>
   );
@@ -85,9 +137,12 @@ export function TriangleBuddy({ cx, cy, size, fill, mood }: { cx: number; cy: nu
   const h = size * 0.866;
   const top = cy - (2 * h) / 3;
   const base = cy + h / 3;
+  const points = `${cx},${top} ${cx - size / 2},${base} ${cx + size / 2},${base}`;
   return (
     <g>
-      <polygon points={`${cx},${top} ${cx - size / 2},${base} ${cx + size / 2},${base}`} fill={fill} {...outline} strokeWidth={10} />
+      <polygon points={points} fill={fill} />
+      <Shade><polygon points={points} /></Shade>
+      <polygon points={points} fill="none" {...outline} strokeWidth={9} />
       <Face x={cx} y={cy + h * 0.1} s={size / 300} mood={mood} />
     </g>
   );
@@ -96,7 +151,9 @@ export function TriangleBuddy({ cx, cy, size, fill, mood }: { cx: number; cy: nu
 export function SquareBuddy({ cx, cy, size, fill, mood }: { cx: number; cy: number; size: number; fill: string; mood?: Mood }) {
   return (
     <g>
-      <rect x={cx - size / 2} y={cy - size / 2} width={size} height={size} rx={size * 0.07} fill={fill} {...outline} />
+      <rect x={cx - size / 2} y={cy - size / 2} width={size} height={size} rx={size * 0.07} fill={fill} />
+      <Shade><rect x={cx - size / 2} y={cy - size / 2} width={size} height={size} rx={size * 0.07} /></Shade>
+      <rect x={cx - size / 2} y={cy - size / 2} width={size} height={size} rx={size * 0.07} fill="none" {...outline} />
       <Face x={cx} y={cy + size * 0.03} s={size / 230} mood={mood} />
     </g>
   );
@@ -134,6 +191,22 @@ export function Cloud({ x, y, s = 1, fill = "#fff" }: { x: number; y: number; s?
   );
 }
 
+/** A tabletop from y to the bottom of the scene, so things stand on something instead of floating. */
+export function Table({ y, fill = "#EDCFA6", height = 630 }: { y: number; fill?: string; height?: number }) {
+  return (
+    <g>
+      <rect x={-20} y={y} width={1240} height={height - y + 20} fill={fill} />
+      <rect x={-20} y={y + 6} width={1240} height={16} fill="#fff" opacity={0.28} />
+      <line x1={-20} y1={y} x2={1220} y2={y} stroke={INK} strokeWidth={6} opacity={0.5} />
+    </g>
+  );
+}
+
+/** Soft contact shadow under something standing at (x, y). */
+export function Shadow({ x, y, rx }: { x: number; y: number; rx: number }) {
+  return <ellipse cx={x} cy={y} rx={rx} ry={Math.max(8, rx * 0.12)} fill={INK} opacity={0.15} />;
+}
+
 /** Ground with a gently wavy top edge, from y to the bottom of the scene. */
 export function Ground({ y, fill, height = 630 }: { y: number; fill: string; height?: number }) {
   let d = `M 0 ${y}`;
@@ -160,7 +233,9 @@ export function Sun({ cx, cy, r, face, rays = 12 }: { cx: number; cy: number; r:
           />
         );
       })}
-      <circle cx={cx} cy={cy} r={r} fill={C.yellow} {...outline} strokeWidth={face ? 8 : 6} />
+      <circle cx={cx} cy={cy} r={r} fill={C.yellow} />
+      <Shade><circle cx={cx} cy={cy} r={r} /></Shade>
+      <circle cx={cx} cy={cy} r={r} fill="none" {...outline} strokeWidth={face ? 7 : 6} />
       {face && <Face x={cx} y={cy} s={r / 85} />}
     </g>
   );

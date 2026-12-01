@@ -13,10 +13,12 @@ import {
   outline,
   r1,
   Scene,
+  Shadow,
   Sparkle,
   SquareBuddy,
   Star,
   Sun,
+  Table,
   TriangleBuddy,
 } from "./art";
 import type { LibraryBook } from "./index";
@@ -28,7 +30,7 @@ const NIGHT_STARS: [number, number, number][] = [
 
 // ——————————————————— 圆圆，圆圆 ———————————————————
 
-export function Ball({ x, y, r }: { x: number; y: number; r: number }) {
+function Ball({ x, y, r }: { x: number; y: number; r: number }) {
   const id = useId();
   return (
     <g>
@@ -127,6 +129,9 @@ const circleBook: LibraryBook = {
       text: "橙子切开，也是圆圆的，\n酸酸甜甜。",
       art: () => (
         <Scene bg={C.blush}>
+          <Table y={492} />
+          <Shadow x={500} y={492} rx={150} />
+          <Shadow x={880} y={497} rx={100} />
           <circle cx={500} cy={320} r={165} fill={C.orange} {...outline} />
           <circle cx={500} cy={320} r={138} fill="#FFC873" />
           {Array.from({ length: 8 }, (_, i) => {
@@ -139,7 +144,7 @@ const circleBook: LibraryBook = {
           <ellipse cx={925} cy={262} rx={42} ry={18} transform="rotate(-25 925 262)" fill={C.green} {...outline} strokeWidth={6} />
           <circle cx={845} cy={350} r={14} fill="#fff" opacity={0.6} />
           <Sparkle x={700} y={140} r={24} />
-          <Sparkle x={250} y={540} r={20} fill={C.orange} />
+          <Sparkle x={250} y={130} r={20} fill={C.orange} />
         </Scene>
       ),
     },
@@ -217,11 +222,15 @@ const triangleBook: LibraryBook = {
   cover: () => (
     <Scene bg={C.mint} cover>
       <Bunting y={30} sag={22} n={9} />
-      <TriangleBuddy cx={600} cy={400} size={400} fill={C.green} />
-      <Sparkle x={230} y={330} r={30} />
-      <Sparkle x={980} y={400} r={26} fill={C.orange} />
-      <polygon points="150,560 190,490 230,560" fill={C.teal} {...outline} strokeWidth={6} />
-      <polygon points="1000,250 1040,180 1080,250" fill={C.purple} {...outline} strokeWidth={6} />
+      <Ground y={530} fill="#BFE5C5" height={900} />
+      <Shadow x={600} y={522} rx={190} />
+      <Shadow x={235} y={522} rx={45} />
+      <Shadow x={985} y={522} rx={55} />
+      <TriangleBuddy cx={600} cy={405} size={400} fill={C.green} />
+      <polygon points="195,520 235,450 275,520" fill={C.teal} {...outline} strokeWidth={6} />
+      <polygon points="935,520 985,433 1035,520" fill={C.purple} {...outline} strokeWidth={6} />
+      <Sparkle x={240} y={300} r={30} />
+      <Sparkle x={960} y={300} r={26} fill={C.orange} />
     </Scene>
   ),
   pages: [
@@ -229,10 +238,13 @@ const triangleBook: LibraryBook = {
       text: "这是三角形。\n一、二、三，三个尖尖角。",
       art: () => (
         <Scene bg={C.cream}>
-          <TriangleBuddy cx={600} cy={350} size={430} fill={C.teal} />
+          <Table y={480} />
+          <Shadow x={600} y={480} rx={210} />
+          <TriangleBuddy cx={600} cy={355} size={430} fill={C.teal} />
+          {/* one star at each corner: 一、二、三 */}
           <Star x={600} y={62} r={36} fill={C.red} stroke />
-          <Star x={350} y={520} r={36} fill={C.yellow} stroke />
-          <Star x={850} y={520} r={36} fill={C.blue} stroke />
+          <Star x={330} y={470} r={36} fill={C.yellow} stroke />
+          <Star x={870} y={470} r={36} fill={C.blue} stroke />
         </Scene>
       ),
     },
@@ -272,13 +284,19 @@ const triangleBook: LibraryBook = {
       text: "西瓜切一块，也是三角形，\n咔嚓咔嚓！",
       art: () => (
         <Scene bg={C.blush}>
-          <g transform="translate(600 300)">
-            <Watermelon face />
-          </g>
-          <g transform="translate(190 430) rotate(-18) scale(0.38)">
+          <Table y={500} />
+          {/* the slices stand on their rind, point up */}
+          <Shadow x={600} y={500} rx={250} />
+          <Shadow x={225} y={502} rx={95} />
+          <Shadow x={985} y={502} rx={80} />
+          <g transform="translate(600 295) rotate(180)">
             <Watermelon />
           </g>
-          <g transform="translate(1010 420) rotate(16) scale(0.32)">
+          <Face x={600} y={360} s={0.9} />
+          <g transform="translate(225 425) rotate(172) scale(0.38)">
+            <Watermelon />
+          </g>
+          <g transform="translate(985 437) rotate(188) scale(0.32)">
             <Watermelon />
           </g>
           <Sparkle x={960} y={130} r={26} />
@@ -299,6 +317,8 @@ const triangleBook: LibraryBook = {
             {confetti.map(([x, y, f, r], i) => (
               <rect key={i} x={x - 12} y={y - 7} width={24} height={14} rx={4} fill={f} transform={`rotate(${r} ${x} ${y})`} />
             ))}
+            <Table y={549} fill="#E6D3EF" />
+            <Shadow x={600} y={549} rx={180} />
             <polygon points="600,170 455,530 745,530" fill={C.purple} {...outline} strokeWidth={10} />
             {[
               [600, 260, C.yellow], [565, 350, "#fff"], [640, 380, C.yellow], [540, 460, C.yellow], [650, 470, "#fff"], [600, 430, C.pink],
@@ -393,6 +413,8 @@ const squareBook: LibraryBook = {
       text: "这是正方形。\n四条边，一样长。",
       art: () => (
         <Scene bg={C.cream}>
+          <Table y={496} />
+          <Shadow x={600} y={498} rx={200} />
           <rect x={430} y={145} width={340} height={340} rx={10} fill="#F9B49F" />
           <line x1={430} y1={145} x2={770} y2={145} stroke={C.yellow} strokeWidth={22} strokeLinecap="round" />
           <line x1={770} y1={145} x2={770} y2={485} stroke={C.green} strokeWidth={22} strokeLinecap="round" />
@@ -400,7 +422,7 @@ const squareBook: LibraryBook = {
           <line x1={430} y1={485} x2={430} y2={145} stroke={C.purple} strokeWidth={22} strokeLinecap="round" />
           <Face x={600} y={325} s={1.5} />
           <Sparkle x={250} y={170} r={28} />
-          <Sparkle x={960} y={460} r={24} fill={C.pink} />
+          <Sparkle x={960} y={170} r={24} fill={C.pink} />
         </Scene>
       ),
     },
@@ -456,6 +478,8 @@ const squareBook: LibraryBook = {
       text: "礼物盒方方的，\n里面会是什么呢？",
       art: () => (
         <Scene bg={C.blush}>
+          <Table y={540} />
+          <Shadow x={600} y={540} rx={200} />
           <rect x={430} y={240} width={340} height={300} rx={14} fill={C.red} {...outline} />
           <rect x={580} y={240} width={40} height={300} fill={C.yellow} {...outline} strokeWidth={6} />
           <rect x={410} y={190} width={380} height={72} rx={14} fill="#F48A73" {...outline} />
@@ -465,8 +489,8 @@ const squareBook: LibraryBook = {
           <circle cx={600} cy={178} r={20} fill={C.orange} {...outline} strokeWidth={6} />
           <Sparkle x={300} y={180} r={32} />
           <Sparkle x={910} y={150} r={26} fill={C.purple} />
-          <Sparkle x={890} y={430} r={22} />
-          <Sparkle x={320} y={460} r={20} fill={C.teal} />
+          <Sparkle x={880} y={380} r={22} />
+          <Sparkle x={330} y={400} r={20} fill={C.teal} />
         </Scene>
       ),
     },
@@ -474,6 +498,9 @@ const squareBook: LibraryBook = {
       text: "饼干方方的，\n咬一口，咔嚓！",
       art: () => (
         <Scene bg={C.cream}>
+          <Table y={470} />
+          <ellipse cx={605} cy={512} rx={330} ry={62} fill="#fff" {...outline} strokeWidth={6} />
+          <ellipse cx={605} cy={508} rx={265} ry={42} fill="none" stroke={C.teal} strokeWidth={6} opacity={0.5} />
           <Cracker />
           <Sparkle x={250} y={160} r={24} fill={C.orange} />
         </Scene>
@@ -508,7 +535,7 @@ const squareBook: LibraryBook = {
 
 // ——————————————————— 形状拼一拼 ———————————————————
 
-export function Fish({ fill }: { fill: string }) {
+function Fish({ fill }: { fill: string }) {
   return (
     <g>
       <polygon points="140,0 260,-90 260,90" fill={fill} {...outline} />
@@ -532,9 +559,13 @@ const combineBook: LibraryBook = {
   dedication: "送给爱动手的你：\n拼一拼，想一想，世界由你来创造。",
   cover: () => (
     <Scene bg={C.cream} cover>
-      <CircleBuddy cx={320} cy={370} r={135} fill={C.yellow} />
-      <TriangleBuddy cx={600} cy={330} size={320} fill={C.green} />
-      <SquareBuddy cx={880} cy={370} size={240} fill={C.blue} />
+      <Ground y={540} fill="#F3DDB0" height={900} />
+      <Shadow x={320} y={530} rx={120} />
+      <Shadow x={600} y={530} rx={150} />
+      <Shadow x={880} y={530} rx={125} />
+      <CircleBuddy cx={320} cy={395} r={130} fill={C.yellow} />
+      <TriangleBuddy cx={600} cy={436} size={320} fill={C.green} />
+      <SquareBuddy cx={880} cy={405} size={240} fill={C.blue} />
       <Sparkle x={600} y={70} r={34} />
       <Sparkle x={150} y={150} r={24} fill={C.pink} />
       <Sparkle x={1060} y={160} r={26} fill={C.teal} />

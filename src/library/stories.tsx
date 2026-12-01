@@ -17,7 +17,7 @@ function photo(src: string): ComponentType {
   return Photo;
 }
 
-const pic = (book: string) => (name: string) => photo(`/library/${book}/${name}.jpg`);
+export const pic = (book: string) => (name: string) => photo(`/library/${book}/${name}.jpg`);
 
 // ——————————————————— 魔法手电筒 (3–5) ———————————————————
 // Fear of the dark, three times "a scary shadow → click → a friend", then the big shadow at the door.
@@ -134,8 +134,6 @@ const achoo: LibraryBook = {
   dedication: "送给每天晚上\n摸摸鼻子、揪揪耳朵\n才肯睡觉的你。",
   cover: achooPic("cover"),
   pages: ACHOO_TEXT.map((t, i) => ({ text: `${t.before}\n${t.after}`, art: achooPic(`p0${i + 1}`) })),
-  // Hidden until it has been read with a child on a tablet.
-  draft: true,
 };
 
 export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo];

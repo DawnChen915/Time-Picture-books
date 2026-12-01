@@ -25,11 +25,17 @@ export interface LibraryBook {
    * for the big moments (a 4:3 picture fits best; standard pages use 16:9).
    */
   pages: { text: string; art: ComponentType; layout?: "standard" | "full" }[];
+  /** Drawn in SVG (art.tsx): pastel cover with a light title band. */
+  drawn?: boolean;
   /** Illustrations not finished yet: hidden from the catalog, still readable at /library/<id>. */
   draft?: boolean;
 }
 
-export const LIBRARY: LibraryBook[] = [...TODDLER_BOOKS, ...GEOMETRY_BOOKS, ...STORY_BOOKS];
+export const LIBRARY: LibraryBook[] = [
+  ...TODDLER_BOOKS,
+  ...GEOMETRY_BOOKS.map((b) => ({ ...b, drawn: true })),
+  ...STORY_BOOKS,
+];
 
 /** Books shown on the home page, youngest readers first. */
 export const PUBLISHED = LIBRARY.filter((b) => !b.draft).sort((a, b) => a.ages[0] - b.ages[0] || a.ages[1] - b.ages[1]);

@@ -10,6 +10,8 @@ export interface PageContent {
   pages: { text: string; layout?: "standard" | "full" }[];
   /** Bigger, shorter text for toddler books. */
   large?: boolean;
+  /** Light, pastel cover art (the drawn toddler books): dark title on a cream band instead of white on a dark fade. */
+  lightCover?: boolean;
 }
 
 export function illustrationUrl(bookId: string, slot: number, ill: Illustration) {
@@ -54,10 +56,17 @@ export function BookPageView({ content, index, picture }: { content: PageContent
     return (
       <div className="relative h-full w-full overflow-hidden bg-white">
         {picture(0)}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 via-black/25 to-transparent px-[6%] pb-[5%] pt-[12%] text-white">
-          <h1 className="font-serif text-[clamp(1.5rem,5cqw,3.5rem)] font-bold leading-tight drop-shadow">{content.title}</h1>
-          <p className="mt-[1%] text-[clamp(0.8rem,1.8cqw,1.25rem)] opacity-90">{content.subtitle}</p>
-        </div>
+        {content.lightCover ? (
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#fffaf1] via-[#fffaf1]/85 to-transparent px-[6%] pb-[5%] pt-[10%] text-center text-[#54453E]">
+            <h1 className="font-serif text-[clamp(1.6rem,6cqw,4rem)] font-bold leading-tight tracking-[0.12em]">{content.title}</h1>
+            <p className="mt-[1.5%] text-[clamp(0.8rem,1.8cqw,1.25rem)] tracking-wider opacity-70">{content.subtitle}</p>
+          </div>
+        ) : (
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 via-black/25 to-transparent px-[6%] pb-[5%] pt-[12%] text-white">
+            <h1 className="font-serif text-[clamp(1.5rem,5cqw,3.5rem)] font-bold leading-tight drop-shadow">{content.title}</h1>
+            <p className="mt-[1%] text-[clamp(0.8rem,1.8cqw,1.25rem)] opacity-90">{content.subtitle}</p>
+          </div>
+        )}
       </div>
     );
   }
