@@ -421,3 +421,205 @@ export function playClap(delay = 0) {
     n.stop(t + at + 0.08);
   }
 }
+
+// ——————————————————— 《雾蒙蒙的窗户》 ———————————————————
+
+/** Rain behind the glass: soft looping noise, very low. Returns a function that fades it out. */
+export function startRain(level = 0.05) {
+  const ok = ready();
+  if (!ok) return () => {};
+  const { a, out } = ok;
+  const t = a.currentTime;
+  const n = noise(a, 2);
+  n.loop = true;
+  const lp = a.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 2400;
+  const hp = a.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 500;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(level, t + 1.2);
+  n.connect(hp).connect(lp).connect(g).connect(out);
+  n.start(t);
+  return () => {
+    const s = a.currentTime;
+    g.gain.cancelScheduledValues(s);
+    g.gain.setValueAtTime(g.gain.value, s);
+    g.gain.linearRampToValueAtTime(0.0001, s + 0.5);
+    n.stop(s + 0.55);
+  };
+}
+
+/** A finger squeaking on wet glass: a short, high, wavering tone. */
+export function playSqueak(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  o.type = "triangle";
+  const base = 1500 + Math.random() * 500;
+  o.frequency.setValueAtTime(base, t);
+  o.frequency.linearRampToValueAtTime(base * (Math.random() < 0.5 ? 1.12 : 0.9), t + 0.12);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.035, t + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + 0.15);
+}
+
+/** 啪嗒: a splash of water, a burst of noise falling away, and a few drips after. */
+export function playSplash(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const n = noise(a, 0.5);
+  const lp = a.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.setValueAtTime(4000, t);
+  lp.frequency.exponentialRampToValueAtTime(500, t + 0.4);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.32, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+  n.connect(lp).connect(g).connect(out);
+  n.start(t);
+  n.stop(t + 0.5);
+  for (let i = 0; i < 3; i++) playDrip(delay + 0.25 + i * 0.13 + Math.random() * 0.05);
+}
+
+/** One drop: a tiny rising blip. */
+export function playDrip(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  const f = 900 + Math.random() * 700;
+  o.frequency.setValueAtTime(f, t);
+  o.frequency.exponentialRampToValueAtTime(f * 1.8, t + 0.05);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.08, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + 0.08);
+}
+
+/** A little bird: two quick chirps. */
+export function playChirp(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t0 = a.currentTime + delay;
+  for (let i = 0; i < 2; i++) {
+    const t = t0 + i * 0.16;
+    const o = a.createOscillator();
+    o.frequency.setValueAtTime(2600, t);
+    o.frequency.exponentialRampToValueAtTime(3600, t + 0.04);
+    o.frequency.exponentialRampToValueAtTime(2200, t + 0.09);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.07, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 0.11);
+  }
+}
+
+/** The rainbow: a rising run of soft bell notes. */
+export function playSparkle(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t0 = a.currentTime + delay;
+  [1046.5, 1318.51, 1567.98, 2093].forEach((freq, i) => {
+    const t = t0 + i * 0.09;
+    const o = a.createOscillator();
+    o.frequency.value = freq;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.1, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 0.95);
+  });
+}
+
+// ——————————————————— 《谁饿啦？》 ———————————————————
+
+/** 啊呜: a quick chomp, two soft low thuds. */
+export function playMunch(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const t = ok.a.currentTime + delay;
+  thump(ok.a, ok.out, t, 150, 0.3);
+  thump(ok.a, ok.out, t + 0.16, 130, 0.22);
+}
+
+/** The tummy rumbling: a low wobbly growl. */
+export function playRumble(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(70, t);
+  o.frequency.linearRampToValueAtTime(55, t + 0.6);
+  const lfo = a.createOscillator();
+  lfo.frequency.value = 9;
+  const depth = a.createGain();
+  depth.gain.value = 18;
+  lfo.connect(depth).connect(o.frequency);
+  const lp = a.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 260;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.25, t + 0.1);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+  o.connect(lp).connect(g).connect(out);
+  o.start(t);
+  lfo.start(t);
+  o.stop(t + 0.72);
+  lfo.stop(t + 0.72);
+}
+
+/** 嗝！ A short, low, rough burp: a buzzy note that drops, through a vowel-like filter. */
+export function playBurp(delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(85, t + 0.32);
+  const lfo = a.createOscillator();
+  lfo.frequency.value = 32;
+  const depth = a.createGain();
+  depth.gain.value = 25;
+  lfo.connect(depth).connect(o.frequency);
+  const bp = a.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = 520;
+  bp.Q.value = 2;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.5, t + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+  o.connect(bp).connect(g).connect(out);
+  o.start(t);
+  lfo.start(t);
+  o.stop(t + 0.4);
+  lfo.stop(t + 0.4);
+}

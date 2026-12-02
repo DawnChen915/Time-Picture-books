@@ -388,6 +388,16 @@ export abstract class SceneView {
     this.dirty = true;
   }
 
+  /**
+   * A press has ended, finger or mouse. (With a mouse `release` only comes when it leaves the
+   * picture, since the flashlight follows the mouse without a press; scenes that drag or wipe need
+   * to know when the button is up.)
+   */
+  lift() {}
+
+  /** The scene is going off screen: stop anything that keeps playing, such as rain. */
+  leave() {}
+
   setParams(params: LightParams) {
     this.params = params;
     this.dirty = true;

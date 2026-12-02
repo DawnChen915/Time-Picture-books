@@ -20,7 +20,7 @@ export function LibraryViewer({ id }: { id: string }) {
     pages: book.pages,
     // Big type for the youngest readers (one short line a page); older books have longer sentences.
     large: book.ages[1] <= 3,
-    lightCover: book.drawn,
+    lightCover: book.drawn || book.lightCover,
   };
 
   return (

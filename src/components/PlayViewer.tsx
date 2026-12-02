@@ -114,6 +114,7 @@ export function PlayViewer({ id }: { id: string }) {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      view.leave();
       viewRef.current = null;
     };
   }, [images, index, book]);
@@ -207,10 +208,12 @@ export function PlayViewer({ id }: { id: string }) {
         }}
         onPointerUp={(e) => {
           pressed.current = false;
+          viewRef.current?.lift();
           if (e.pointerType !== "mouse") viewRef.current?.release();
         }}
         onPointerCancel={() => {
           pressed.current = false;
+          viewRef.current?.lift();
           viewRef.current?.release();
         }}
         onPointerLeave={(e) => {
@@ -282,7 +285,7 @@ export function PlayViewer({ id }: { id: string }) {
                 onPointerDown={(e) => e.stopPropagation()}
                 className="pointer-events-auto absolute right-[3%] top-1/2 -translate-y-1/2 rounded-full bg-amber-300 px-[3%] py-[1.5%] text-[clamp(1rem,2.4cqw,1.6rem)] font-bold text-[#2a2140] shadow-[0_0_30px_rgba(255,214,120,0.5)] active:scale-95"
               >
-                晚安
+                {book.finale ?? "晚安"}
               </button>
             ) : (
               <button

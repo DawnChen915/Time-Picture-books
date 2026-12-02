@@ -27,6 +27,8 @@ export interface LibraryBook {
   pages: { text: string; art: ComponentType; layout?: "standard" | "full" }[];
   /** Drawn in SVG (art.tsx): pastel cover with a light title band. */
   drawn?: boolean;
+  /** The cover is pale at the bottom (a cream wall): dark title on a light band. Drawn books always are. */
+  lightCover?: boolean;
   /** Illustrations not finished yet: hidden from the catalog, still readable at /library/<id>. */
   draft?: boolean;
 }

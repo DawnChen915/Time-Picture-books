@@ -136,4 +136,85 @@ const achoo: LibraryBook = {
   pages: ACHOO_TEXT.map((t, i) => ({ text: `${t.before}\n${t.after}`, art: achooPic(`p0${i + 1}`) })),
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo];
+// ——————————————————— 雾蒙蒙的窗户 (2–4) ———————————————————
+// Wipe the fog off the window to see who is outside: a duck, a puppy, a bird, then (the twist) Mum
+// coming home. The rain stops: wipe the whole window, a rainbow. Last, the window fogs up again to draw on.
+// Made to be played: /play/foggy-window (src/play/wipe.ts). Storyboard: docs/雾蒙蒙的窗户-分镜.md
+// In the static book a page turn does the wiping: each foggy page (made by /dev/compose with the
+// same fog as the interactive one) is followed by the clear one.
+
+/** Each scene's text before the child wipes and after; the static book turns the page between them. */
+export const FOGGY_TEXT: { before: string; after: string }[] = [
+  { before: "下雨啦，滴答，滴答。\n窗户上雾蒙蒙的，外面有个黄黄的东西……", after: "擦一擦——\n是小鸭子！啪嗒，啪嗒，它在踩水坑。" },
+  { before: "雾又来啦。\n这一团棕棕的，毛茸茸的……", after: "擦一擦——\n是小狗！浑身湿透啦，甩一甩，哗啦啦！" },
+  { before: "雾又来啦。\n树上有个红红的小点点……", after: "擦一擦——\n是小鸟！躲在大叶子下面，啾啾，啾啾。" },
+  { before: "雾又来啦。\n有个蓝蓝的、大大的东西，越来越近，越来越近……", after: "擦一擦——\n是妈妈！妈妈撑着伞回家啦！" },
+  { before: "雨停啦。\n把整扇窗户都擦干净吧——", after: "哇——彩虹！\n小鸭子、小狗、小鸟，都出来看彩虹啦。" },
+  { before: "呵——\n窗户上又起了一层雾。", after: "画一个笑脸。\n下雨天，真好。" },
+];
+
+const foggyPic = pic("foggy-window");
+const staticPage = (n: number) => foggyPic(`s${String(n).padStart(2, "0")}`);
+const lastFoggy = FOGGY_TEXT[FOGGY_TEXT.length - 1];
+
+const foggyWindow: LibraryBook = {
+  id: "foggy-window",
+  title: "雾蒙蒙的窗户",
+  summary: "下雨天，窗户上起了一层雾。擦一擦——外面是谁呀？",
+  stage: "babble",
+  ages: [2, 4],
+  accent: "#7FA3C4",
+  dedication: "送给下雨天\n趴在窗边的你。",
+  lightCover: true,
+  cover: foggyPic("cover"),
+  pages: [
+    ...FOGGY_TEXT.slice(0, -1).flatMap((t, i) => [
+      { text: t.before, art: staticPage(i * 2 + 1) },
+      { text: t.after, art: staticPage(i * 2 + 2) },
+    ]),
+    { text: `${lastFoggy.before}\n${lastFoggy.after}`, art: staticPage(FOGGY_TEXT.length * 2 - 1) },
+  ],
+};
+
+// ——————————————————— 谁饿啦？ (1–3) ———————————————————
+// Rumbling tummies: drag the right food to the bunny, the puppy, the monkey (the wrong one: 不要，不要！).
+// The twist: the bear eats everything. Last the baby drinks up, and everyone's tummy is round. Good night.
+// Made to be played: /play/who-is-hungry (src/play/feed.ts). Storyboard: docs/谁饿啦-分镜.md
+// In the static book a page turn does the feeding: each "who is hungry?" page (the food laid out by
+// /dev/compose, as in the interactive one) is followed by the one where it is eating.
+
+/**
+ * Each scene's text before feeding and after. `ask` is said on paper only, where the grown-up asks
+ * the question the food on the screen asks by itself.
+ */
+export const HUNGRY_TEXT: { before: string; after: string; ask?: string }[] = [
+  { before: "咕噜，咕噜，谁饿啦？\n是小兔。", after: "啊呜！胡萝卜。\n小兔吃得香喷喷。", ask: "小兔要吃哪一个？" },
+  { before: "咕噜，咕噜，谁饿啦？\n是小狗。", after: "啊呜！肉骨头。\n小狗的尾巴摇呀摇。", ask: "小狗要吃哪一个？" },
+  { before: "咕噜，咕噜，谁饿啦？\n是小猴。", after: "啊呜！香蕉。\n剥开皮，吃光光。", ask: "小猴要吃哪一个？" },
+  { before: "咕噜——咕噜——好响呀！\n是大熊！", after: "大熊什么都爱吃。\n啊呜，啊呜，啊呜，全吃光啦！嗝！", ask: "大熊要吃哪一个？" },
+  { before: "咕噜，咕噜……\n咦，还有谁饿啦？是宝宝！", after: "咕咚，咕咚，\n宝宝喝饱啦。" },
+  { before: "大家都吃饱啦，\n小肚子圆滚滚。", after: "摸摸小肚子——\n晚安。" },
+];
+
+const hungryPic = pic("who-is-hungry");
+const lastHungry = HUNGRY_TEXT[HUNGRY_TEXT.length - 1];
+
+const whoIsHungry: LibraryBook = {
+  id: "who-is-hungry",
+  title: "谁饿啦？",
+  summary: "咕噜，咕噜，谁饿啦？把好吃的喂给小兔、小狗、小猴……大熊来了，全吃光！",
+  stage: "babble",
+  ages: [1, 3],
+  accent: "#E8864A",
+  dedication: "送给每次吃饭\n都要啊呜一大口的你。",
+  cover: hungryPic("cover"),
+  pages: [
+    ...HUNGRY_TEXT.slice(0, -1).flatMap((t, i) => [
+      { text: t.ask ? `${t.before}\n${t.ask}` : t.before, art: hungryPic(`s${String(i * 2 + 1).padStart(2, "0")}`) },
+      { text: t.after, art: hungryPic(`s${String(i * 2 + 2).padStart(2, "0")}`) },
+    ]),
+    { text: `${lastHungry.before}\n${lastHungry.after}`, art: hungryPic("s11") },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry];

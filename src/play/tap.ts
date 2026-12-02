@@ -11,13 +11,12 @@
  * the whole reaction, elsewhere on the animal a glow on the right spot, anywhere else a sparkle);
  * a reaction is over in about 1.5 s and can be played again and again.
  */
+import { Effects, hold, hump, inside, jolt, type Effect } from "./effects";
 import {
   clamp01,
   ctx2d,
   cutToOval,
-  easeOutBack,
   fillOval,
-  glow,
   makeCanvas,
   SceneView,
   smoothstep,
@@ -31,58 +30,8 @@ import { playBoing, playClap, playHum, playPop, playSneeze, playSniff, playStomp
 
 /** Taps this much outside the part's oval still count: small fingers land near, not on. */
 const PART_MARGIN = 1.3;
-/** How long a sound word stays, in seconds. */
-const WORD_SECONDS = 1.3;
 /** Seconds between the z's that float up once everyone is asleep. */
 const SNORE_SECONDS = 1.8;
-const FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
-
-/** Is `p` inside oval `o`, grown by `margin`? */
-function inside(p: Vec, o: Oval, margin = 1) {
-  const x = (p[0] - o.at[0]) / (o.size[0] * margin);
-  const y = (p[1] - o.at[1]) / (o.size[1] * margin);
-  return x * x + y * y <= 1;
-}
-
-/** 0 before `on`; rises to 1 over `fadeIn` seconds; falls back to 0 over `fadeOut` from `off`. */
-function hold(t: number, on: number, off: number, fadeIn: number, fadeOut: number) {
-  if (t < on || t > off + fadeOut) return 0;
-  const up = fadeIn > 0 ? clamp01((t - on) / fadeIn) : 1;
-  const down = t > off ? 1 - clamp01((t - off) / fadeOut) : 1;
-  return smoothstep(Math.min(up, down));
-}
-
-/** A hump from 0 up to 1 and back, over `length` seconds from `start`. */
-function hump(t: number, start: number, length: number) {
-  const x = (t - start) / length;
-  return x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x);
-}
-
-/** A jolt at `start` that dies away quickly, `amount` at its strongest. */
-function jolt(t: number, start: number, amount: number) {
-  const e = t - start;
-  return e < 0 ? 0 : amount * Math.exp(-e * 10) * Math.cos(e * 48);
-}
-
-type Effect = "spark" | "puff" | "dust" | "z";
-
-/** Positions, speeds and sizes are shares of the picture width (per second for speeds). */
-interface Particle {
-  effect: Effect;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  age: number;
-  life: number;
-  size: number;
-}
-
-interface Word {
-  text: string;
-  at: Vec;
-  age: number;
-}
 
 /** One reaction, as a timeline in seconds from the tap. */
 interface Choreography {
@@ -116,8 +65,7 @@ export class TapView extends SceneView {
   /** Seconds left of the glow that shows where to tap. */
   private nudge = 0;
   private snore = 0;
-  private particles: Particle[] = [];
-  private words: Word[] = [];
+  private readonly fx = new Effects();
 
   constructor(canvas: HTMLCanvasElement, params: LightParams, events: SceneEvents, private readonly scene: TapScene, images: Images) {
     super(canvas, params, events);
@@ -136,7 +84,7 @@ export class TapView extends SceneView {
       if (this.reaction) return;
       if (this.stayed) {
         // Already asleep: just a little more of it.
-        this.spawn("z", this.scene.burst, 1);
+        this.fx.spawn("z", this.scene.burst, 1);
         playHum();
         return;
       }
@@ -146,7 +94,7 @@ export class TapView extends SceneView {
       this.nudge = 1;
       playPop();
     } else {
-      this.spawn("spark", [p], 3, 0.6);
+      this.fx.spawn("spark", [p], 3, 0.6);
     }
     this.dirty = true;
   }
@@ -156,41 +104,16 @@ export class TapView extends SceneView {
     this.stayed = false;
     this.nudge = 0;
     this.snore = 0;
-    this.particles = [];
-    this.words = [];
+    this.fx.clear();
   }
 
   private say(i: number) {
     const w = this.scene.words[Math.min(i, this.scene.words.length - 1)];
-    if (w) this.words.push({ text: w.text, at: w.at, age: 0 });
-  }
-
-  /** `n` particles from each point; `scale` makes them smaller (a stray tap) or bigger. */
-  private spawn(effect: Effect, from: Vec[], n: number, scale = 1) {
-    const r = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
-    for (const [x, y] of from) {
-      for (let i = 0; i < n; i++) {
-        const a = r(0, Math.PI * 2);
-        const p: Particle = { effect, x, y, vx: 0, vy: 0, age: 0, life: 0.8, size: 0.018 * scale };
-        if (effect === "spark") {
-          const speed = r(0.12, 0.3) * scale;
-          Object.assign(p, { vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: r(0.6, 0.9), size: r(0.012, 0.022) * scale });
-        } else if (effect === "puff") {
-          // Out sideways, away from the animal, like the painted sneeze.
-          const away = Math.sign(x - this.scene.body.at[0]) || -1;
-          Object.assign(p, { vx: away * r(0.2, 0.4), vy: r(-0.06, 0.06), life: r(0.6, 0.9), size: r(0.02, 0.035) });
-        } else if (effect === "dust") {
-          Object.assign(p, { vx: (i % 2 ? 1 : -1) * r(0.06, 0.14), vy: r(-0.06, -0.02), life: r(0.4, 0.6), size: r(0.015, 0.03) });
-        } else {
-          Object.assign(p, { vx: r(0.01, 0.03), vy: r(-0.07, -0.05), life: 2.2, size: r(0.03, 0.04) });
-        }
-        this.particles.push(p);
-      }
-    }
+    if (w) this.fx.say(w.text, w.at);
   }
 
   private choreography(): Choreography {
-    const burst = (effect: Effect, n: number) => () => this.spawn(effect, this.scene.burst, n);
+    const burst = (effect: Effect, n: number) => () => this.fx.spawn(effect, this.scene.burst, n, 1, this.scene.body.at[0]);
     const say = (i: number) => () => this.say(i);
     switch (this.scene.reaction) {
       case "sneeze": {
@@ -311,28 +234,15 @@ export class TapView extends SceneView {
       this.snore += dt;
       if (this.snore >= SNORE_SECONDS) {
         this.snore = 0;
-        this.spawn("z", this.scene.burst, 1);
+        this.fx.spawn("z", this.scene.burst, 1);
       }
     }
     if (this.nudge > 0) {
       this.nudge = Math.max(0, this.nudge - dt);
       this.dirty = true;
     }
-    if (this.particles.length) {
-      for (const p of this.particles) {
-        p.age += dt;
-        p.x += p.vx * dt;
-        p.y += (p.vy * dt * this.w) / this.h;
-        const drag = p.effect === "z" ? 1 : Math.exp(-dt * 3);
-        p.vx *= drag;
-        p.vy *= drag;
-      }
-      this.particles = this.particles.filter((p) => p.age < p.life);
-      this.dirty = true;
-    }
-    if (this.words.length) {
-      for (const w of this.words) w.age += dt;
-      this.words = this.words.filter((w) => w.age < WORD_SECONDS);
+    if (this.fx.busy) {
+      this.fx.step(dt, this.w / this.h);
       this.dirty = true;
     }
     if (this.hinting) this.dirty = true;
@@ -366,8 +276,7 @@ export class TapView extends SceneView {
     const pulse = this.nudge > 0 ? Math.abs(Math.sin(this.nudge * Math.PI * 2)) : this.hinting ? 0.35 + 0.35 * Math.sin(this.clock * 3) : 0;
     if (pulse > 0) this.ringParts(pulse);
 
-    for (const p of this.particles) this.drawParticle(p);
-    for (const word of this.words) this.drawWord(word);
+    this.fx.draw(ctx, w, h);
   }
 
   /** A warm ring around each part, with a faint light inside: here! */
@@ -406,72 +315,6 @@ export class TapView extends SceneView {
     ctx.scale(1 + grow, 1 + grow);
     ctx.translate(-cx, -cy);
     ctx.drawImage(this.scratch, 0, 0);
-    ctx.restore();
-  }
-
-  private drawParticle(p: Particle) {
-    const { ctx, w } = this;
-    const k = p.age / p.life;
-    const [x, y] = this.px([p.x, p.y]);
-    const fade = 1 - smoothstep(clamp01((k - 0.5) / 0.5));
-    if (p.effect === "spark") {
-      const r = p.size * w * easeOutBack(clamp01(p.age / 0.2));
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(p.age * 2);
-      ctx.fillStyle = `rgba(255, 222, 120, ${fade})`;
-      ctx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4;
-        const rr = i % 2 ? r * 0.38 : r;
-        ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-      glow(ctx, [x, y], r * 0.8, "255, 255, 240", 0.7 * fade);
-    } else if (p.effect === "puff" || p.effect === "dust") {
-      const r = p.size * w * (0.6 + k);
-      const rgb = p.effect === "puff" ? "255, 255, 255" : "225, 200, 165";
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${rgb}, ${0.85 * fade})`);
-      g.addColorStop(1, `rgba(${rgb}, 0)`);
-      ctx.fillStyle = g;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    } else {
-      const size = p.size * w * (0.7 + 0.6 * k);
-      ctx.font = `bold ${size}px ${FONT}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = size * 0.18;
-      ctx.strokeStyle = `rgba(50, 60, 110, ${0.8 * fade})`;
-      ctx.fillStyle = `rgba(255, 255, 255, ${fade})`;
-      ctx.strokeText("z", x, y);
-      ctx.fillText("z", x, y);
-    }
-  }
-
-  /** A sound word: pops in, floats up a little, fades. */
-  private drawWord(word: Word) {
-    const { ctx, w } = this;
-    const pop = easeOutBack(clamp01(word.age / 0.3));
-    const fade = 1 - clamp01((word.age - (WORD_SECONDS - 0.35)) / 0.35);
-    if (pop <= 0 || fade <= 0) return;
-    const [x, y] = this.px(word.at);
-    const size = 0.07 * w;
-    ctx.save();
-    ctx.translate(x, y - word.age * 0.02 * w);
-    ctx.scale(pop, pop);
-    ctx.font = `bold ${size}px ${FONT}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = size * 0.16;
-    ctx.strokeStyle = `rgba(95, 55, 30, ${fade})`;
-    ctx.fillStyle = `rgba(255, 248, 230, ${fade})`;
-    ctx.strokeText(word.text, 0, 0);
-    ctx.fillText(word.text, 0, 0);
     ctx.restore();
   }
 }
