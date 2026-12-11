@@ -353,4 +353,44 @@ const redScarf: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf];
+// ——————————————————— 一朵云住进了我家 (5–7) ———————————————————
+// A free story, not in the fox series: Xiaoman, a 6-year-old in an old red-brick compound, takes in a
+// little cloud that got left behind after a storm. Gouache look, painted with Nano Banana 3
+// (代码绘本样张/一朵云住进了我家: 设计.md, 提示词.md; python install.py copies pages/ here). It replaced
+// 《影子请假的那一天》, whose pictures needed exact light and shadows the model could not draw. Seeds for
+// 5–7: kettle steam is a tiny cloud and sun thins it (p10-11); moods as weather (p5); good intentions
+// going wrong (p6-9); a goodbye with no moral, and the clothespin from p1 still on the line on p16.
+
+const cloud = pic("cloud-at-home");
+
+const cloudAtHome: LibraryBook = {
+  id: "cloud-at-home",
+  title: "一朵云住进了我家",
+  summary: "雷雨过后，小满在阳台的晾衣杆上发现了一朵掉队的小云。它住进了小满家，心情全写在天气里……",
+  stage: "curious",
+  ages: [5, 7],
+  accent: "#6E8FB0",
+  dedication: "送给每一个\n伸手接过雨的你。",
+  lightCover: true,
+  cover: cloud("cover"),
+  pages: [
+    { text: "夜里下了一场好大的雷雨。\n第二天早上，小满去阳台收袜子，发现晾衣杆上挂着一朵小小的云。\n它的尾巴被晾衣夹夹住了，正一滴一滴地往下掉水。", art: cloud("p01") },
+    { text: "小满轻轻松开夹子。\n小云落进她怀里，软软的，凉凉的，像刚从冰箱里拿出来的棉花糖。\n“你是不是掉队了？”\n小云点点头，又掉下一滴水。", art: cloud("p02") },
+    { text: "妈妈说：“云怎么能住在家里呢？”\n小云一听，“哗”地下起了毛毛雨，正好下在妈妈的拖鞋上。\n妈妈看看拖鞋，又看看小云，叹了口气：“……那就先住一天吧。”", art: cloud("p03") },
+    { text: "小云很快就找到了喜欢的地方：\n它喜欢浴室，因为那里潮乎乎的；\n它还喜欢趴在窗户上，望着天空发呆。", art: cloud("p04") },
+    { text: "小满发现，小云的心情全写在天气里。\n开心的时候，它头上会冒出一弯小彩虹；\n难过的时候，它就下毛毛雨；\n生气的时候，它的肚子里会轰隆隆地打小雷。", art: cloud("p05") },
+    { text: "小云很想帮忙。\n它给阳台上的花浇水，一直浇到花盆里能养鱼。\n爸爸说茶太烫，它就飘过去吹了一口凉气——\n茶杯上结了一层冰碴碴。", art: cloud("p06") },
+    { text: "楼下的花猫正在晒太阳。\n小云觉得它有点儿脏，就好心给它洗了个澡。\n花猫“喵嗷”一声蹿上墙头，一整个下午都不理人。", art: cloud("p07") },
+    { text: "小满带小云去小区里散步。\n小云看见王奶奶晒的大花被子，高兴得又冒出了彩虹——\n接着就是一场雨。\n“哎哟，我的被子！”王奶奶追了出来。", art: cloud("p08") },
+    { text: "小满一边帮王奶奶收被子，一边对小云说：\n“开心是好事。可下雨之前，要先看看下面有什么呀。”\n小云不好意思地缩成一小团，认真地点了点头。", art: cloud("p09") },
+    { text: "中午，太阳火辣辣的。\n小云在阳台上晒着晒着，越变越小，越变越薄，\n最后薄得像一张纸巾，都快看不见了。", art: cloud("p10") },
+    { text: "小满吓坏了，抱起它就往厨房跑。\n她烧开一壶水，壶嘴“呼呼”地冒出白白的热气。\n小云大口大口地吸着热气，一点一点，又胖了回来。", art: cloud("p11") },
+    { text: "晚上，全家一起包饺子。锅里的热气一团一团往上冒。\n小云吸呀吸，越长越大，越长越大……\n大到挤满了整个厨房，谁也看不见谁了。\n“小满，饺子在哪儿？”“妈妈，你在哪儿？”", art: cloud("p12") },
+    { text: "小满打开窗户，小云挤出去一大半。\n天上，一大片云正慢慢飘过来，好像在找什么。\n小云不说话了，身上开始下毛毛雨。\n小满知道，它想家了。", art: cloud("p13") },
+    { text: "小满抱了抱它，湿湿的，凉凉的。\n“去吧。”\n小云飘起来，飘过晾衣杆，飘过楼顶，\n飘进了那一大片云里。", art: cloud("p14") },
+    { text: "第二天早上，小区里下了一场很小很小的雨。\n这场雨只下在小满家的阳台上，不多不少，正好浇透了她的花。\n雨停了，天上挂着一弯彩虹。", art: cloud("p15") },
+    { text: "从那以后，每次下雨，小满都会伸出手，接住几滴雨。\n“你好呀。”她小声说。\n晾衣杆上，那个晾衣夹，她一直没有收。", art: cloud("p16") },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome];
