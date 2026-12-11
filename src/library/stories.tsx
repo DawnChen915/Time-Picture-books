@@ -217,4 +217,180 @@ const whoIsHungry: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry];
+// ——————————————————— 小狐狸等天黑 (2–4) ———————————————————
+// Paper cut, drawn entirely in code (代码绘本样张/剪纸绘本: node build.mjs --install repaints these pictures).
+// Three times "天黑了吗？" "还没有呢。" (bird, tree, clouds); when night finally comes the picture shows the fox
+// already asleep while the words still say "快看呀！", and on the last page the stars look at the fox instead.
+
+const fox = pic("fox-waits-for-dark");
+
+const foxWaitsForDark: LibraryBook = {
+  id: "fox-waits-for-dark",
+  title: "小狐狸等天黑",
+  summary: "小狐狸要等到天黑看星星。“天黑了吗？”“还没有呢。”等呀等，等呀等——",
+  stage: "babble",
+  ages: [2, 4],
+  accent: "#E2783A",
+  dedication: "送给每天晚上\n都说“我还不困”的你。",
+  cover: fox("cover"),
+  pages: [
+    { text: "太阳出来了。\n小狐狸说：“今天，我要等到天黑，看星星！”", art: fox("p01") },
+    { text: "“天黑了吗？”小狐狸问小鸟。\n“还没有呢，太阳才刚起床。”", art: fox("p02") },
+    { text: "“天黑了吗？”小狐狸问大树。\n“还没有呢，你看，太阳还高高的。”", art: fox("p03") },
+    { text: "“天黑了吗？”小狐狸问云朵。\n云朵慢慢飘，变成小兔子，变成小鱼——\n“还没有呢。”", art: fox("p04") },
+    { text: "小狐狸等呀等，等呀等……\n太阳慢慢落进湖里，\n天空变成了橘子的颜色。", art: fox("p05") },
+    { text: "萤火虫提着小灯笼飞来了：\n“快啦，快啦，天就要黑啦——”", art: fox("p06") },
+    { text: "天黑啦！\n一颗、两颗、三颗……好多好多星星！\n小狐狸，快看呀！", art: fox("p07"), layout: "full" },
+    { text: "嘘——\n小狐狸睡着啦。\n星星眨眨眼睛：“晚安，小狐狸。”", art: fox("p08") },
+  ],
+};
+
+// ——————————————————— 哗啦啦，下雨啦 (2–4) ———————————————————
+// Fox series book 2, watercolour, painted in Gemini (代码绘本样张/水彩绘本: 设计.md, 提示词.md; python install.py
+// copies pages/ here). Three times "X呢？" and each one hides (ants, bird, snail), then the twist: the frog
+// dances in the rain. Page 6 shows the frog's legs in the reeds before the fox sees them.
+
+const rain = pic("rain-splash");
+
+const rainSplash: LibraryBook = {
+  id: "rain-splash",
+  title: "哗啦啦，下雨啦",
+  summary: "下雨啦！小蚂蚁、小鸟、小蜗牛都躲起来了。那，小青蛙呢？",
+  stage: "babble",
+  ages: [2, 4],
+  accent: "#7BAE7F",
+  dedication: "送给每一个\n看见水坑就想跳的你。",
+  lightCover: true,
+  cover: rain("cover"),
+  pages: [
+    { text: "天阴阴的，风呼呼地吹。\n小狐狸在草地上追蝴蝶……\n滴答！什么东西落在鼻子上？", art: rain("p01") },
+    { text: "哗啦啦——下雨啦！\n小狐狸赶紧躲到一片大大的叶子下面。", art: rain("p02") },
+    { text: "小蚂蚁呢？\n躲在小蘑菇下面。", art: rain("p03") },
+    { text: "小鸟呢？\n躲在密密的树叶里。", art: rain("p04") },
+    { text: "小蜗牛呢？\n嘿，它把自己藏进了小房子里。", art: rain("p05") },
+    { text: "那，小青蛙呢？\n小狐狸找呀找……", art: rain("p06") },
+    { text: "呱呱！小青蛙在雨里跳舞呢！\n啪嗒、啪嗒、啪嗒！", art: rain("p07"), layout: "full" },
+    { text: "“小狐狸，出来呀！”\n小狐狸伸出一只脚……", art: rain("p08") },
+    { text: "扑通！\n小狐狸和小青蛙跳呀跳，\n水花溅得好高好高！", art: rain("p09"), layout: "full" },
+    { text: "雨停了。\n天上一道彩虹，水坑里也有一道彩虹。", art: rain("p10") },
+    { text: "小狐狸湿漉漉地回家了。\n“明天，还会下雨吗？”", art: rain("p11") },
+  ],
+};
+
+// ——————————————————— 红果子不见了 (4–6) ———————————————————
+// Fox series book 3, the first for 4–6: a small detective story. Watercolour, painted in Gemini
+// (代码绘本样张/红果子不见了: 设计.md, 提示词.md; python install.py copies pages/ here). Three suspects each
+// give one clue ("不过昨天晚上……"): heard rustling, saw something round, bumped into something prickly, so a
+// child can shout "刺猬!" on page 8, three pages before the fox finds out. The pictures hide clues too:
+// eyes in the grass (p1), holes in a fruit (p2), footprints (p5), spines on the floor (p7).
+// No numbers in the text: Gemini can't count apples in a basket.
+
+const berries = pic("red-berries");
+
+const redBerries: LibraryBook = {
+  id: "red-berries",
+  title: "红果子不见了",
+  summary: "小狐狸攒了一篮红果子过冬，可是每天早上，果子都会少一些。是谁拿走的呢？",
+  stage: "curious",
+  ages: [4, 6],
+  accent: "#C9553F",
+  dedication: "送给每一个\n睁大眼睛找线索的你。",
+  lightCover: true,
+  cover: berries("cover"),
+  pages: [
+    { text: "秋天，小狐狸摘了满满一篮红果子。\n“留着冬天吃！”\n它把篮子放在门边，睡觉去了。", art: berries("p01") },
+    { text: "第二天早上——\n咦？果子怎么少了？\n地上还滚着一个，上面扎满了小小的洞。", art: berries("p02") },
+    { text: "小狐狸去找松鼠。\n松鼠的腮帮子，鼓鼓的……\n“是你拿了我的红果子吗？”", art: berries("p03") },
+    { text: "“噗！”松鼠吐出一嘴松子。\n“才不是我！不过昨天晚上，\n我听见树底下沙沙沙的，有谁跑过去了。”", art: berries("p04") },
+    { text: "第二天早上，果子又少了！\n门口有一串小小的脚印，\n一直走到池塘边。", art: berries("p05") },
+    { text: "“小青蛙，是你吗？”\n“呱！我只吃小虫子。”啪，舌头一卷。\n“不过昨天晚上，我看见一个圆滚滚的小家伙，在这儿喝水。”", art: berries("p06") },
+    { text: "第三天早上，篮子里的果子快没了！\n小蜗牛刚好爬到门口：“我昨天晚上就出发来找你玩……\n路上被一个扎扎的东西撞了一下，转了三圈！”", art: berries("p07") },
+    { text: "沙沙的、圆滚滚的、扎扎的……会是谁呢？\n“今天晚上，我们来抓它！”\n松鼠躲上房梁，青蛙躲进水罐，蜗牛躲进……自己的壳里。", art: berries("p08") },
+    { text: "等呀等。大家一个一个都睡着了。\n只有小狐狸，眼睛睁得圆圆的——\n狐狸，最会等天黑了。", art: berries("p09") },
+    { text: "沙沙，沙沙……\n一个圆圆的、长满尖刺的黑影子，\n滚进来了！", art: berries("p10") },
+    { text: "“抓到你啦！”\n是一只小刺猬，背上扎满了红果子！", art: berries("p11"), layout: "full" },
+    { text: "小刺猬缩成一团，小声地哭了：\n“对不起……我找不到妈妈了。\n我好饿，好饿。”", art: berries("p12") },
+    { text: "小狐狸想了想，\n把最大、最红的那个果子，推到小刺猬面前。\n“吃吧。明天，我们帮你找妈妈。”", art: berries("p13") },
+    { text: "第二天，大家帮小刺猬找妈妈。\n小鸟飞得高高的：“在那儿！”\n落叶堆里，刺猬妈妈正急得团团转呢。", art: berries("p14") },
+    { text: "又过了一天，小狐狸打开门——\n哇！门口堆满了红果子！\n是刺猬妈妈和小刺猬，用背驮来的。", art: berries("p15"), layout: "full" },
+    { text: "冬天来了。临睡前，\n小狐狸在门口放了一个红果子。\n明天早上，它会不见吗？\n不见了，才好呢。", art: berries("p16") },
+  ],
+};
+
+// ——————————————————— 好长好长的红围巾 (2–4) ———————————————————
+// Fox series book 4, back to 2–4, the winter after 红果子不见了. Watercolour, painted with Nano Banana 3
+// (代码绘本样张/好长好长的红围巾: 设计.md, 提示词.md; python install.py copies pages/ here). Three times
+// "咦，……是谁在发抖？" with only a part of the next friend showing (blue feathers, two ears, a tail), then
+// "来，分你一截！". The words never say the scarf gets shorter: the picture shows it (dragging on p2, just
+// off the ground on p7). Page 1 "太长啦！" turns into page 11 "刚刚好！"; the red yarn by the fire on p1
+// is what the mother knits on p12. No numbers in the text.
+
+const scarf = pic("red-scarf");
+
+const redScarf: LibraryBook = {
+  id: "red-scarf",
+  title: "好长好长的红围巾",
+  summary: "妈妈织的红围巾太长啦，一直拖到地上。小狐狸出门玩雪，遇见了冻得发抖的小鸟、兔子和松鼠……",
+  stage: "babble",
+  ages: [2, 4],
+  accent: "#C23B3B",
+  dedication: "送给每一个\n嫌围巾太长的你。",
+  lightCover: true,
+  cover: scarf("cover"),
+  pages: [
+    { text: "下雪啦！\n妈妈给小狐狸织了一条红围巾，\n绕一圈，再绕一圈，还拖到了地上。\n“妈妈，太长啦！”", art: scarf("p01") },
+    { text: "小狐狸出门玩雪啦。\n红围巾在后面拖呀拖，像一条长长的红尾巴。\n咦，树枝上是谁在发抖？", art: scarf("p02") },
+    { text: "是小蓝鸟！\n“冷，冷，好冷呀……”\n小狐狸把围巾松开一截：\n“来，分你一截！”", art: scarf("p03") },
+    { text: "扑棱，扑棱，\n小鸟在前面飞，小狐狸在后面跟。\n咦，雪堆后面是谁在发抖？", art: scarf("p04") },
+    { text: "是小兔子！\n“冷，冷，好冷呀……”\n“来，分你一截！”", art: scarf("p05") },
+    { text: "扑棱，扑棱，蹦，蹦，蹦！\n小狐狸被拉得一跳一跳的。\n咦，树洞里是谁在发抖？", art: scarf("p06") },
+    { text: "是松鼠！\n“冷，冷，好冷呀……”\n“来，分你一截！”\n这下，围巾一点儿也不拖地了。", art: scarf("p07") },
+    { text: "小鸟要往天上飞，\n兔子要往前面蹦，\n松鼠要往树上爬——\n“哎哟，哎哟，哎哟哟！”", art: scarf("p08") },
+    { text: "哧溜——！\n骨碌碌，骨碌碌……\n大家滚成了一个大雪球！", art: scarf("p09"), layout: "full" },
+    { text: "咚！雪球停下来了，\n正好停在小狐狸的家门口。\n妈妈打开门：“哎呀，好大一个红雪球！”", art: scarf("p10") },
+    { text: "炉火暖暖的，红果子茶热乎乎的。\n妈妈问：“围巾是不是织得太长啦？”\n小狐狸看看小鸟、兔子和松鼠——\n“不长，不长，刚刚好！”", art: scarf("p11") },
+    { text: "夜里，雪还在下。\n好长好长的红围巾，\n盖着一串好朋友，\n暖暖和和地睡着啦。", art: scarf("p12"), layout: "full" },
+  ],
+};
+
+// ——————————————————— 一朵云住进了我家 (5–7) ———————————————————
+// A free story, not in the fox series: Xiaoman, a 6-year-old in an old red-brick compound, takes in a
+// little cloud that got left behind after a storm. Gouache look, painted with Nano Banana 3
+// (代码绘本样张/一朵云住进了我家: 设计.md, 提示词.md; python install.py copies pages/ here). It replaced
+// 《影子请假的那一天》, whose pictures needed exact light and shadows the model could not draw. Seeds for
+// 5–7: kettle steam is a tiny cloud and sun thins it (p10-11); moods as weather (p5); good intentions
+// going wrong (p6-9); a goodbye with no moral, and the clothespin from p1 still on the line on p16.
+
+const cloud = pic("cloud-at-home");
+
+const cloudAtHome: LibraryBook = {
+  id: "cloud-at-home",
+  title: "一朵云住进了我家",
+  summary: "雷雨过后，小满在阳台的晾衣杆上发现了一朵掉队的小云。它住进了小满家，心情全写在天气里……",
+  stage: "curious",
+  ages: [5, 7],
+  accent: "#6E8FB0",
+  dedication: "送给每一个\n伸手接过雨的你。",
+  lightCover: true,
+  cover: cloud("cover"),
+  pages: [
+    { text: "夜里下了一场好大的雷雨。\n第二天早上，小满去阳台收袜子，发现晾衣杆上挂着一朵小小的云。\n它的尾巴被晾衣夹夹住了，正一滴一滴地往下掉水。", art: cloud("p01") },
+    { text: "小满轻轻松开夹子。\n小云落进她怀里，软软的，凉凉的，像刚从冰箱里拿出来的棉花糖。\n“你是不是掉队了？”\n小云点点头，又掉下一滴水。", art: cloud("p02") },
+    { text: "妈妈说：“云怎么能住在家里呢？”\n小云一听，“哗”地下起了毛毛雨，正好下在妈妈的拖鞋上。\n妈妈看看拖鞋，又看看小云，叹了口气：“……那就先住一天吧。”", art: cloud("p03") },
+    { text: "小云很快就找到了喜欢的地方：\n它喜欢浴室，因为那里潮乎乎的；\n它还喜欢趴在窗户上，望着天空发呆。", art: cloud("p04") },
+    { text: "小满发现，小云的心情全写在天气里。\n开心的时候，它头上会冒出一弯小彩虹；\n难过的时候，它就下毛毛雨；\n生气的时候，它的肚子里会轰隆隆地打小雷。", art: cloud("p05") },
+    { text: "小云很想帮忙。\n它给阳台上的花浇水，一直浇到花盆里能养鱼。\n爸爸说茶太烫，它就飘过去吹了一口凉气——\n茶杯上结了一层冰碴碴。", art: cloud("p06") },
+    { text: "楼下的花猫正在晒太阳。\n小云觉得它有点儿脏，就好心给它洗了个澡。\n花猫“喵嗷”一声蹿上墙头，一整个下午都不理人。", art: cloud("p07") },
+    { text: "小满带小云去小区里散步。\n小云看见王奶奶晒的大花被子，高兴得又冒出了彩虹——\n接着就是一场雨。\n“哎哟，我的被子！”王奶奶追了出来。", art: cloud("p08") },
+    { text: "小满一边帮王奶奶收被子，一边对小云说：\n“开心是好事。可下雨之前，要先看看下面有什么呀。”\n小云不好意思地缩成一小团，认真地点了点头。", art: cloud("p09") },
+    { text: "中午，太阳火辣辣的。\n小云在阳台上晒着晒着，越变越小，越变越薄，\n最后薄得像一张纸巾，都快看不见了。", art: cloud("p10") },
+    { text: "小满吓坏了，抱起它就往厨房跑。\n她烧开一壶水，壶嘴“呼呼”地冒出白白的热气。\n小云大口大口地吸着热气，一点一点，又胖了回来。", art: cloud("p11") },
+    { text: "晚上，全家一起包饺子。锅里的热气一团一团往上冒。\n小云吸呀吸，越长越大，越长越大……\n大到挤满了整个厨房，谁也看不见谁了。\n“小满，饺子在哪儿？”“妈妈，你在哪儿？”", art: cloud("p12") },
+    { text: "小满打开窗户，小云挤出去一大半。\n天上，一大片云正慢慢飘过来，好像在找什么。\n小云不说话了，身上开始下毛毛雨。\n小满知道，它想家了。", art: cloud("p13") },
+    { text: "小满抱了抱它，湿湿的，凉凉的。\n“去吧。”\n小云飘起来，飘过晾衣杆，飘过楼顶，\n飘进了那一大片云里。", art: cloud("p14") },
+    { text: "第二天早上，小区里下了一场很小很小的雨。\n这场雨只下在小满家的阳台上，不多不少，正好浇透了她的花。\n雨停了，天上挂着一弯彩虹。", art: cloud("p15") },
+    { text: "从那以后，每次下雨，小满都会伸出手，接住几滴雨。\n“你好呀。”她小声说。\n晾衣杆上，那个晾衣夹，她一直没有收。", art: cloud("p16") },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome];

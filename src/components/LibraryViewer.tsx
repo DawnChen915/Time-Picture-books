@@ -26,7 +26,7 @@ export function LibraryViewer({ id }: { id: string }) {
   return (
     <Flipbook
       totalPages={book.pages.length + 2}
-      fileName={`${book.title}.pdf`}
+      title={book.title}
       canExport
       back={{ href: "/", label: "← 选绘本" }}
       status={

@@ -20,9 +20,20 @@ body {
   font-family: var(--font-sans);
 }
 
-@keyframes fadein {
-  from { opacity: 0; transform: translateX(12px); }
-  to { opacity: 1; transform: none; }
+/* Page change in the reader when the reader prefers reduced motion (no paper turn). */
+@keyframes pagefade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Full-screen reading (Flipbook): dark behind the book and nothing scrolls underneath. */
+html.tpb-immersive {
+  background: #1b1714;
+}
+html.tpb-immersive,
+html.tpb-immersive body {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 /* Story text and buttons in the interactive reader (/play) rise in gently. */
