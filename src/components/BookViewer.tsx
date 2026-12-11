@@ -147,7 +147,7 @@ export function BookViewer({ initialBook, initialFamily }: { initialBook: Book; 
   return (
     <Flipbook
       totalPages={pageCount + 2}
-      fileName={`${book.title}.pdf`}
+      title={book.title}
       canExport={allDone}
       exportHint="插图画完后就可以导出"
       back={{ href: "/books", label: "← 我的书架" }}
