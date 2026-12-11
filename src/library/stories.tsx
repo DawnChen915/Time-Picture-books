@@ -317,4 +317,40 @@ const redBerries: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries];
+// ——————————————————— 好长好长的红围巾 (2–4) ———————————————————
+// Fox series book 4, back to 2–4, the winter after 红果子不见了. Watercolour, painted with Nano Banana 3
+// (代码绘本样张/好长好长的红围巾: 设计.md, 提示词.md; python install.py copies pages/ here). Three times
+// "咦，……是谁在发抖？" with only a part of the next friend showing (blue feathers, two ears, a tail), then
+// "来，分你一截！". The words never say the scarf gets shorter: the picture shows it (dragging on p2, just
+// off the ground on p7). Page 1 "太长啦！" turns into page 11 "刚刚好！"; the red yarn by the fire on p1
+// is what the mother knits on p12. No numbers in the text.
+
+const scarf = pic("red-scarf");
+
+const redScarf: LibraryBook = {
+  id: "red-scarf",
+  title: "好长好长的红围巾",
+  summary: "妈妈织的红围巾太长啦，一直拖到地上。小狐狸出门玩雪，遇见了冻得发抖的小鸟、兔子和松鼠……",
+  stage: "babble",
+  ages: [2, 4],
+  accent: "#C23B3B",
+  dedication: "送给每一个\n嫌围巾太长的你。",
+  lightCover: true,
+  cover: scarf("cover"),
+  pages: [
+    { text: "下雪啦！\n妈妈给小狐狸织了一条红围巾，\n绕一圈，再绕一圈，还拖到了地上。\n“妈妈，太长啦！”", art: scarf("p01") },
+    { text: "小狐狸出门玩雪啦。\n红围巾在后面拖呀拖，像一条长长的红尾巴。\n咦，树枝上是谁在发抖？", art: scarf("p02") },
+    { text: "是小蓝鸟！\n“冷，冷，好冷呀……”\n小狐狸把围巾松开一截：\n“来，分你一截！”", art: scarf("p03") },
+    { text: "扑棱，扑棱，\n小鸟在前面飞，小狐狸在后面跟。\n咦，雪堆后面是谁在发抖？", art: scarf("p04") },
+    { text: "是小兔子！\n“冷，冷，好冷呀……”\n“来，分你一截！”", art: scarf("p05") },
+    { text: "扑棱，扑棱，蹦，蹦，蹦！\n小狐狸被拉得一跳一跳的。\n咦，树洞里是谁在发抖？", art: scarf("p06") },
+    { text: "是松鼠！\n“冷，冷，好冷呀……”\n“来，分你一截！”\n这下，围巾一点儿也不拖地了。", art: scarf("p07") },
+    { text: "小鸟要往天上飞，\n兔子要往前面蹦，\n松鼠要往树上爬——\n“哎哟，哎哟，哎哟哟！”", art: scarf("p08") },
+    { text: "哧溜——！\n骨碌碌，骨碌碌……\n大家滚成了一个大雪球！", art: scarf("p09"), layout: "full" },
+    { text: "咚！雪球停下来了，\n正好停在小狐狸的家门口。\n妈妈打开门：“哎呀，好大一个红雪球！”", art: scarf("p10") },
+    { text: "炉火暖暖的，红果子茶热乎乎的。\n妈妈问：“围巾是不是织得太长啦？”\n小狐狸看看小鸟、兔子和松鼠——\n“不长，不长，刚刚好！”", art: scarf("p11") },
+    { text: "夜里，雪还在下。\n好长好长的红围巾，\n盖着一串好朋友，\n暖暖和和地睡着啦。", art: scarf("p12"), layout: "full" },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf];
