@@ -430,4 +430,38 @@ const dadsFootsteps: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps];
+// ——————————————————— 妈妈怎么抱抱你 (1–3) ———————————————————
+// One mother and baby a page, each with a real way of holding (pouch, back, feet, tummy, wing, trunk), and each
+// one a hug the grown-up can play with the child straight away, the way 阿嚏！ has a touch on every page.
+// Six gentle repeats, then the crocodile opens wide ("啊——呜！", turn the page) and is only carrying her
+// babies in her mouth; a big bear hug, then night and the question the reader answers with a hug.
+// Watercolour, painted with Nano Banana 3 (代码绘本样张/妈妈怎么抱抱你: 设计.md, 提示词.md; python install.py
+// copies pages/ here).
+
+const hug = pic("mama-hugs");
+
+const mamaHugs: LibraryBook = {
+  id: "mama-hugs",
+  title: "妈妈怎么抱抱你",
+  summary: "袋鼠妈妈把宝宝装进口袋，考拉妈妈把宝宝背在背上……鳄鱼妈妈张开大嘴巴——啊呜！读一页，抱一抱。",
+  stage: "babble",
+  ages: [1, 3],
+  accent: "#E38B9B",
+  dedication: "送给每一个\n被抱抱长大的你。",
+  lightCover: true,
+  cover: hug("cover"),
+  pages: [
+    { text: "袋鼠妈妈怎么抱宝宝？\n装进小口袋，\n暖暖和和，跳呀跳！", art: hug("p01") },
+    { text: "考拉妈妈怎么抱宝宝？\n背在背上，\n爬呀爬，爬上大树！", art: hug("p02") },
+    { text: "企鹅妈妈怎么抱宝宝？\n让宝宝站在脚背上，\n一步，一步，摇呀摇。", art: hug("p03") },
+    { text: "水獭妈妈怎么抱宝宝？\n躺在水面上，宝宝睡在肚皮上，\n漂呀漂，漂呀漂。", art: hug("p04") },
+    { text: "母鸡妈妈怎么抱宝宝？\n张开翅膀，把小鸡都藏起来——\n咦，谁探出了小脑袋？", art: hug("p05") },
+    { text: "大象妈妈怎么抱宝宝？\n长长的鼻子，\n搂一搂，蹭一蹭。", art: hug("p06") },
+    { text: "鳄鱼妈妈怎么抱宝宝？\n张开大嘴巴——\n啊——呜！", art: hug("p07") },
+    { text: "别怕，别怕。\n鳄鱼妈妈把宝宝含在嘴里，轻轻的，\n送它们去河里玩。", art: hug("p08") },
+    { text: "熊妈妈怎么抱宝宝？\n紧紧的，暖暖的——\n一个大大的熊抱！", art: hug("p09"), layout: "full" },
+    { text: "天黑啦。\n小熊在妈妈怀里，睡着啦。\n你的妈妈，怎么抱抱你呀？", art: hug("p10") },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps, mamaHugs];
