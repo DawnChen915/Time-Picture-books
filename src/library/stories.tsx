@@ -393,4 +393,41 @@ const cloudAtHome: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome];
+// ——————————————————— 爸爸的脚步声 (3–5) ———————————————————
+// Waiting for Dad to come home from work, with Xiaoman's family from 一朵云住进了我家. Gouache look, painted
+// with Nano Banana 3 (代码绘本样张/爸爸的脚步声: 设计.md, 提示词.md; python install.py copies pages/ here).
+// The plot runs on sounds, so the pictures only show who is at the door: Grandma Wang, the basketball boy,
+// the silent cat (no sound, so the stairwell light stays off, p4), then Dad's two coughs wake the light
+// (p8). A refrain to shout together, "是爸爸！"; love both ways: Dad buys chestnuts thinking of her (p6),
+// she covers him with her blanket (p12); the end is a wave goodbye and "小满已经开始等了".
+
+const dad = pic("dads-footsteps");
+
+const dadsFootsteps: LibraryBook = {
+  id: "dads-footsteps",
+  title: "爸爸的脚步声",
+  summary: "天变成橘子色的时候，小满就趴到门边上等爸爸。楼道里的脚步声一次又一次响起来——是爸爸吗？",
+  stage: "curious",
+  ages: [3, 5],
+  accent: "#D9913D",
+  dedication: "送给每一个趴在门边的你，\n和每一个在回家路上的爸爸。",
+  lightCover: true,
+  cover: dad("cover"),
+  pages: [
+    { text: "天变成橘子色的时候，小满就趴到门边上了。\n“爸爸怎么还不回来呀？”\n妈妈说：“你仔细听。听见爸爸的脚步声，爸爸就到家啦。”", art: dad("p01") },
+    { text: "楼道里响起了脚步声。咚——咚——咚——，慢慢的，还有塑料袋沙沙地响。\n“是爸爸！”小满打开门。\n是王奶奶，提着一大袋菜。“哟，小满又在等爸爸呀？”", art: dad("p02") },
+    { text: "噔噔噔噔噔！脚步声一下子冲上来，又快又响。\n“是爸爸！”\n不是。是楼上的大哥哥，抱着篮球，一步跨两级台阶。", art: dad("p03") },
+    { text: "这一回，一点声音也没有。\n楼道里的灯没有亮，黑乎乎的楼梯上，亮着两只圆圆的眼睛——\n“喵。”是花猫。", art: dad("p04") },
+    { text: "小满不趴在门边了。\n她给爸爸摆好拖鞋，把最大最红的那颗草莓留在小碗里，\n又画了一张画：画的是爸爸。", art: dad("p05") },
+    { text: "这时候，爸爸也在想小满。\n下班路上，他闻到一股甜甜的香味，停下来，买了一袋热乎乎的糖炒栗子。\n“小满最爱吃这个。”", art: dad("p06") },
+    { text: "天黑透了。对面的窗户，一扇一扇亮起来。\n小满打了一个大大的哈欠。\n“小满，要不先睡吧？”“不，我要等爸爸。”", art: dad("p07") },
+    { text: "咚——咚——咚——\n这个脚步声慢慢的，重重的，好像有点儿累。\n走到楼下，停了一下——\n“咳、咳。”楼道里的灯，一下子亮了。", art: dad("p08") },
+    { text: "小满一骨碌爬起来：“是爸爸！”\n妈妈问：“你怎么知道？”\n“爸爸每次都咳两声，把楼道里的灯叫醒！”", art: dad("p09") },
+    { text: "脚步声突然变快了：咚咚咚咚咚！\n门一开——“爸爸！”\n小满扑进爸爸怀里。爸爸的外套凉凉的，栗子热乎乎的。", art: dad("p10") },
+    { text: "小满把大草莓给爸爸，爸爸把栗子剥给小满。\n小满给爸爸讲今天的事，讲呀讲呀……\n咦，爸爸怎么不说话了？", art: dad("p11") },
+    { text: "爸爸靠在沙发上，先睡着了。\n小满轻轻地，给爸爸盖上她的小毯子。\n“爸爸，你今天辛苦啦。”", art: dad("p12") },
+    { text: "第二天早上，爸爸出门上班了。\n小满趴在阳台上，看着爸爸走出楼门。爸爸回过头，冲她挥挥手。\n“爸爸，晚上见！”\n小满已经开始等了。", art: dad("p13") },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps];
