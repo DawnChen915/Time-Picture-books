@@ -393,4 +393,134 @@ const cloudAtHome: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome];
+// ——————————————————— 爸爸的脚步声 (3–5) ———————————————————
+// Waiting for Dad to come home from work, with Xiaoman's family from 一朵云住进了我家. Gouache look, painted
+// with Nano Banana 3 (代码绘本样张/爸爸的脚步声: 设计.md, 提示词.md; python install.py copies pages/ here).
+// The plot runs on sounds, so the pictures only show who is at the door: Grandma Wang, the basketball boy,
+// the silent cat (no sound, so the stairwell light stays off, p4), then Dad's two coughs wake the light
+// (p8). A refrain to shout together, "是爸爸！"; love both ways: Dad buys chestnuts thinking of her (p6),
+// she covers him with her blanket (p12); the end is a wave goodbye and "小满已经开始等了".
+
+const dad = pic("dads-footsteps");
+
+const dadsFootsteps: LibraryBook = {
+  id: "dads-footsteps",
+  title: "爸爸的脚步声",
+  summary: "天变成橘子色的时候，小满就趴到门边上等爸爸。楼道里的脚步声一次又一次响起来——是爸爸吗？",
+  stage: "curious",
+  ages: [3, 5],
+  accent: "#D9913D",
+  dedication: "送给每一个趴在门边的你，\n和每一个在回家路上的爸爸。",
+  lightCover: true,
+  cover: dad("cover"),
+  pages: [
+    { text: "天变成橘子色的时候，小满就趴到门边上了。\n“爸爸怎么还不回来呀？”\n妈妈说：“你仔细听。听见爸爸的脚步声，爸爸就到家啦。”", art: dad("p01") },
+    { text: "楼道里响起了脚步声。咚——咚——咚——，慢慢的，还有塑料袋沙沙地响。\n“是爸爸！”小满打开门。\n是王奶奶，提着一大袋菜。“哟，小满又在等爸爸呀？”", art: dad("p02") },
+    { text: "噔噔噔噔噔！脚步声一下子冲上来，又快又响。\n“是爸爸！”\n不是。是楼上的大哥哥，抱着篮球，一步跨两级台阶。", art: dad("p03") },
+    { text: "这一回，一点声音也没有。\n楼道里的灯没有亮，黑乎乎的楼梯上，亮着两只圆圆的眼睛——\n“喵。”是花猫。", art: dad("p04") },
+    { text: "小满不趴在门边了。\n她给爸爸摆好拖鞋，把最大最红的那颗草莓留在小碗里，\n又画了一张画：画的是爸爸。", art: dad("p05") },
+    { text: "这时候，爸爸也在想小满。\n下班路上，他闻到一股甜甜的香味，停下来，买了一袋热乎乎的糖炒栗子。\n“小满最爱吃这个。”", art: dad("p06") },
+    { text: "天黑透了。对面的窗户，一扇一扇亮起来。\n小满打了一个大大的哈欠。\n“小满，要不先睡吧？”“不，我要等爸爸。”", art: dad("p07") },
+    { text: "咚——咚——咚——\n这个脚步声慢慢的，重重的，好像有点儿累。\n走到楼下，停了一下——\n“咳、咳。”楼道里的灯，一下子亮了。", art: dad("p08") },
+    { text: "小满一骨碌爬起来：“是爸爸！”\n妈妈问：“你怎么知道？”\n“爸爸每次都咳两声，把楼道里的灯叫醒！”", art: dad("p09") },
+    { text: "脚步声突然变快了：咚咚咚咚咚！\n门一开——“爸爸！”\n小满扑进爸爸怀里。爸爸的外套凉凉的，栗子热乎乎的。", art: dad("p10") },
+    { text: "小满把大草莓给爸爸，爸爸把栗子剥给小满。\n小满给爸爸讲今天的事，讲呀讲呀……\n咦，爸爸怎么不说话了？", art: dad("p11") },
+    { text: "爸爸靠在沙发上，先睡着了。\n小满轻轻地，给爸爸盖上她的小毯子。\n“爸爸，你今天辛苦啦。”", art: dad("p12") },
+    { text: "第二天早上，爸爸出门上班了。\n小满趴在阳台上，看着爸爸走出楼门。爸爸回过头，冲她挥挥手。\n“爸爸，晚上见！”\n小满已经开始等了。", art: dad("p13") },
+  ],
+};
+
+// ——————————————————— 妈妈怎么抱抱你 (1–3) ———————————————————
+// One mother and baby a page, each with a real way of holding (pouch, back, feet, tummy, wing, trunk), and each
+// one a hug the grown-up can play with the child straight away, the way 阿嚏！ has a touch on every page.
+// Six gentle repeats, then the crocodile opens wide ("啊——呜！", turn the page) and is only carrying her
+// babies in her mouth; a big bear hug, then night and the question the reader answers with a hug.
+// Watercolour, painted with Nano Banana 3 (代码绘本样张/妈妈怎么抱抱你: 设计.md, 提示词.md; python install.py
+// copies pages/ here).
+
+const hug = pic("mama-hugs");
+
+const mamaHugs: LibraryBook = {
+  id: "mama-hugs",
+  title: "妈妈怎么抱抱你",
+  summary: "袋鼠妈妈把宝宝装进口袋，考拉妈妈把宝宝背在背上……鳄鱼妈妈张开大嘴巴——啊呜！读一页，抱一抱。",
+  stage: "babble",
+  ages: [1, 3],
+  accent: "#E38B9B",
+  dedication: "送给每一个\n被抱抱长大的你。",
+  lightCover: true,
+  cover: hug("cover"),
+  pages: [
+    { text: "袋鼠妈妈怎么抱宝宝？\n装进小口袋，\n暖暖和和，跳呀跳！", art: hug("p01") },
+    { text: "考拉妈妈怎么抱宝宝？\n背在背上，\n爬呀爬，爬上大树！", art: hug("p02") },
+    { text: "企鹅妈妈怎么抱宝宝？\n让宝宝站在脚背上，\n一步，一步，摇呀摇。", art: hug("p03") },
+    { text: "水獭妈妈怎么抱宝宝？\n躺在水面上，宝宝睡在肚皮上，\n漂呀漂，漂呀漂。", art: hug("p04") },
+    { text: "母鸡妈妈怎么抱宝宝？\n张开翅膀，把小鸡都藏起来——\n咦，谁探出了小脑袋？", art: hug("p05") },
+    { text: "大象妈妈怎么抱宝宝？\n长长的鼻子，\n搂一搂，蹭一蹭。", art: hug("p06") },
+    { text: "鳄鱼妈妈怎么抱宝宝？\n张开大嘴巴——\n啊——呜！", art: hug("p07") },
+    { text: "别怕，别怕。\n鳄鱼妈妈把宝宝含在嘴里，轻轻的，\n送它们去河里玩。", art: hug("p08") },
+    { text: "熊妈妈怎么抱宝宝？\n紧紧的，暖暖的——\n一个大大的熊抱！", art: hug("p09"), layout: "full" },
+    { text: "天黑啦。\n小熊在妈妈怀里，睡着啦。\n你的妈妈，怎么抱抱你呀？", art: hug("p10") },
+  ],
+};
+
+// ——————————————————— 小熊自己穿衣服 (2–3) ———————————————————
+// "我自己穿！" Four times a garment goes on the wrong place (sock on an ear, trousers on the head, both arms in
+// one sleeve, hat on the tail) and the child gets to shout "不对，不对！"; each page starts by putting the last
+// one right. The twist swaps roles: Mum is still in pyjamas, and when Little Bear helps, she hangs her sock on
+// her ear on purpose. Watercolour, Nano Banana 3 (代码绘本样张/小熊自己穿衣服: 设计.md, 提示词.md;
+// python install.py copies pages/ here; character sheets 角色设定/小熊和熊妈妈.jpg, 小熊家.jpg).
+
+const dressed = pic("bear-gets-dressed");
+
+const bearGetsDressed: LibraryBook = {
+  id: "bear-gets-dressed",
+  title: "小熊自己穿衣服",
+  summary: "“我自己穿！”袜子套到了耳朵上，裤子钻到了头上……不对，不对！小熊穿好啦——咦，妈妈怎么还穿着睡衣？",
+  stage: "babble",
+  ages: [2, 3],
+  accent: "#E3B341",
+  dedication: "送给每天早上\n都说“我自己来”的你。",
+  lightCover: true,
+  cover: dressed("cover"),
+  pages: [
+    { text: "早上，太阳出来啦。\n妈妈把衣服摆在小床上：“小熊，穿衣服啦。”\n“我自己穿！”", art: dressed("p01") },
+    { text: "先穿袜子。套呀套——\n套在了耳朵上！\n不对，不对！袜子穿在哪儿呀？", art: dressed("p02") },
+    { text: "对啦，袜子穿在脚上。\n再穿裤子。钻呀钻——\n钻到了头上！\n不对，不对！", art: dressed("p03") },
+    { text: "对啦，裤子穿在腿上。\n再穿毛衣。拉呀拉——\n两只胳膊钻进了一条袖子！\n不对，不对！", art: dressed("p04") },
+    { text: "对啦，一只胳膊一条袖子。\n再戴帽子。戴呀戴——\n戴在了小尾巴上！\n不对，不对！", art: dressed("p05") },
+    { text: "对啦，帽子戴在头上。\n最后穿鞋子，左一只，右一只。\n小熊自己穿好啦！", art: dressed("p06") },
+    { text: "小熊跑去找妈妈：\n“妈妈，你看！我自己穿的！”", art: dressed("p07") },
+    { text: "妈妈转过身来——\n咦，妈妈还穿着睡衣呢！\n“妈妈，我来帮你穿！”", art: dressed("p08") },
+    { text: "妈妈拿起大袜子，套呀套——\n“是套在耳朵上吗？”\n“不对，不对！”\n小熊笑得直打滚。", art: dressed("p09") },
+    { text: "穿好啦！\n小熊和妈妈手拉手，\n出门去玩啦。", art: dressed("p10") },
+  ],
+};
+
+const hedgehog = pic("angry-hedgehog");
+
+const angryHedgehog: LibraryBook = {
+  id: "angry-hedgehog",
+  title: "小刺猬生气啦",
+  summary: "塔倒了，小刺猬的刺“噌”地全竖起来，谁抱都喊“哎哟！好扎！”妈妈陪它一起吹吹气，刺一根根躺下来——这回抱抱一点也不扎。",
+  stage: "babble",
+  ages: [2, 3],
+  accent: "#B07A52",
+  dedication: "送给每一个会生气的你。\n生气了，我们一起吹吹气。",
+  lightCover: true,
+  cover: hedgehog("cover"),
+  pages: [
+    { text: "小刺猬在搭积木。\n一块，又一块——\n好高好高的塔！", art: hedgehog("p01") },
+    { text: "小兔子蹦过来：“我也要玩！”\n蹦——\n哗啦啦！塔倒了。", art: hedgehog("p02") },
+    { text: "小刺猬生气啦！\n身上的刺，噌——全竖起来了，\n像一个硬邦邦的刺球。", art: hedgehog("p03") },
+    { text: "小兔子说：“对不起，我抱抱你。”\n“哎哟！好扎！”", art: hedgehog("p04") },
+    { text: "小松鼠捧来一个大松果：\n“给你，别生气啦。”\n“哎哟！好扎！”", art: hedgehog("p05") },
+    { text: "谁也不敢过来了。\n小刺猬一个人坐着，\n心里闷闷的。", art: hedgehog("p06") },
+    { text: "刺猬妈妈来了。\n她没有抱，就坐在旁边：\n“塔倒了，你很生气，是不是？”\n小刺猬点点头。", art: hedgehog("p07") },
+    { text: "“我们一起吹吹气。\n吸——呼——”\n背上的刺，软下来一点点。", art: hedgehog("p08") },
+    { text: "“再来一次。吸——呼——”\n刺一根一根，都躺下来了。\n妈妈抱住小刺猬：一点也不扎！", art: hedgehog("p09") },
+    { text: "小刺猬去找小兔子和小松鼠：\n“我们一起搭，好不好？”\n这一次的塔，比上次还要高！", art: hedgehog("p10") },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps, mamaHugs, bearGetsDressed, angryHedgehog];
