@@ -464,4 +464,37 @@ const mamaHugs: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps, mamaHugs];
+// ——————————————————— 小熊自己穿衣服 (2–3) ———————————————————
+// "我自己穿！" Four times a garment goes on the wrong place (sock on an ear, trousers on the head, both arms in
+// one sleeve, hat on the tail) and the child gets to shout "不对，不对！"; each page starts by putting the last
+// one right. The twist swaps roles: Mum is still in pyjamas, and when Little Bear helps, she hangs her sock on
+// her ear on purpose. Watercolour, Nano Banana 3 (代码绘本样张/小熊自己穿衣服: 设计.md, 提示词.md;
+// python install.py copies pages/ here; character sheets 角色设定/小熊和熊妈妈.jpg, 小熊家.jpg).
+
+const dressed = pic("bear-gets-dressed");
+
+const bearGetsDressed: LibraryBook = {
+  id: "bear-gets-dressed",
+  title: "小熊自己穿衣服",
+  summary: "“我自己穿！”袜子套到了耳朵上，裤子钻到了头上……不对，不对！小熊穿好啦——咦，妈妈怎么还穿着睡衣？",
+  stage: "babble",
+  ages: [2, 3],
+  accent: "#E3B341",
+  dedication: "送给每天早上\n都说“我自己来”的你。",
+  lightCover: true,
+  cover: dressed("cover"),
+  pages: [
+    { text: "早上，太阳出来啦。\n妈妈把衣服摆在小床上：“小熊，穿衣服啦。”\n“我自己穿！”", art: dressed("p01") },
+    { text: "先穿袜子。套呀套——\n套在了耳朵上！\n不对，不对！袜子穿在哪儿呀？", art: dressed("p02") },
+    { text: "对啦，袜子穿在脚上。\n再穿裤子。钻呀钻——\n钻到了头上！\n不对，不对！", art: dressed("p03") },
+    { text: "对啦，裤子穿在腿上。\n再穿毛衣。拉呀拉——\n两只胳膊钻进了一条袖子！\n不对，不对！", art: dressed("p04") },
+    { text: "对啦，一只胳膊一条袖子。\n再戴帽子。戴呀戴——\n戴在了小尾巴上！\n不对，不对！", art: dressed("p05") },
+    { text: "对啦，帽子戴在头上。\n最后穿鞋子，左一只，右一只。\n小熊自己穿好啦！", art: dressed("p06") },
+    { text: "小熊跑去找妈妈：\n“妈妈，你看！我自己穿的！”", art: dressed("p07") },
+    { text: "妈妈转过身来——\n咦，妈妈还穿着睡衣呢！\n“妈妈，我来帮你穿！”", art: dressed("p08") },
+    { text: "妈妈拿起大袜子，套呀套——\n“是套在耳朵上吗？”\n“不对，不对！”\n小熊笑得直打滚。", art: dressed("p09") },
+    { text: "穿好啦！\n小熊和妈妈手拉手，\n出门去玩啦。", art: dressed("p10") },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps, mamaHugs, bearGetsDressed];
