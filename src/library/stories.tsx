@@ -497,4 +497,30 @@ const bearGetsDressed: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps, mamaHugs, bearGetsDressed];
+const hedgehog = pic("angry-hedgehog");
+
+const angryHedgehog: LibraryBook = {
+  id: "angry-hedgehog",
+  title: "小刺猬生气啦",
+  summary: "塔倒了，小刺猬的刺“噌”地全竖起来，谁抱都喊“哎哟！好扎！”妈妈陪它一起吹吹气，刺一根根躺下来——这回抱抱一点也不扎。",
+  stage: "babble",
+  ages: [2, 3],
+  accent: "#B07A52",
+  dedication: "送给每一个会生气的你。\n生气了，我们一起吹吹气。",
+  lightCover: true,
+  cover: hedgehog("cover"),
+  pages: [
+    { text: "小刺猬在搭积木。\n一块，又一块——\n好高好高的塔！", art: hedgehog("p01") },
+    { text: "小兔子蹦过来：“我也要玩！”\n蹦——\n哗啦啦！塔倒了。", art: hedgehog("p02") },
+    { text: "小刺猬生气啦！\n身上的刺，噌——全竖起来了，\n像一个硬邦邦的刺球。", art: hedgehog("p03") },
+    { text: "小兔子说：“对不起，我抱抱你。”\n“哎哟！好扎！”", art: hedgehog("p04") },
+    { text: "小松鼠捧来一个大松果：\n“给你，别生气啦。”\n“哎哟！好扎！”", art: hedgehog("p05") },
+    { text: "谁也不敢过来了。\n小刺猬一个人坐着，\n心里闷闷的。", art: hedgehog("p06") },
+    { text: "刺猬妈妈来了。\n她没有抱，就坐在旁边：\n“塔倒了，你很生气，是不是？”\n小刺猬点点头。", art: hedgehog("p07") },
+    { text: "“我们一起吹吹气。\n吸——呼——”\n背上的刺，软下来一点点。", art: hedgehog("p08") },
+    { text: "“再来一次。吸——呼——”\n刺一根一根，都躺下来了。\n妈妈抱住小刺猬：一点也不扎！", art: hedgehog("p09") },
+    { text: "小刺猬去找小兔子和小松鼠：\n“我们一起搭，好不好？”\n这一次的塔，比上次还要高！", art: hedgehog("p10") },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps, mamaHugs, bearGetsDressed, angryHedgehog];
