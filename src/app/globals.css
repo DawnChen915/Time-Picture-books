@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Files the story workbench (/dev/story) writes while the dev server runs: no class names in them,
+   and leaving them out keeps a save from rebuilding the CSS. */
+@source not "../../workbench";
+@source not "../../docs";
+@source not "../../scripts";
+@source not "../../代码绘本样张";
+
 :root {
   --background: #fffaf3;
   --foreground: #3d3530;

@@ -2,6 +2,17 @@
 
 角色 + 世界 + 主题 → 分镜、每页文字、出图提示词 → 出图。每本书一个文件夹：`workbench/<书的 id>/`。
 
+## 不用命令行：网页版
+
+Windows 上双击仓库根目录的 `打开故事工作台.bat`（或者 `npm run dev`，再打开 http://localhost:3000/dev/story ）。
+下面每一步在网页上都有按钮：新建一本 → 简报 → 写故事 → 分镜和检查 → 导出 → 出图。
+
+- **写故事**：没有 API key 时，点"生成并复制提示词"，到 claude.ai 粘贴发送，再把回复整段粘贴回来点"导入"。有 `ANTHROPIC_API_KEY` 时可以让 Claude 直接写、按意见改。
+- **分镜和检查**：每页的文字、画面补什么、出图画面都能直接改，保存后马上重新检查；问题标在对应的那一页上。
+- **出图**：用 Gemini（Nano Banana，走 Google Cloud 的 Gemini 平台，用 `gcloud auth login` 的登录，不用 API key），和 `代码绘本样张/角色设定/生成.mjs` 一样。一页一页画，候选图存在 `.drafts/<id>/`，点"用这张"复制成 `public/library/<id>/<页>.jpg`。提示词和 `npm run draw`（OpenAI）拼法一样，都来自 `scripts/books/<id>.mjs`。
+
+网页和命令行共用 `scripts/workbench/ops.mjs`（每一步的逻辑）、`draw.mjs`（出图脚本的读法）、`gemini.mjs`（Gemini 出图）。网页只在本地开发时能打开。
+
 ```
 brief.json         你写：主题、年龄、用哪些角色、哪个世界
    │  npm run story -- write <id>        （Claude 写，或者 prompt + import 走 claude.ai）

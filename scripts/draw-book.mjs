@@ -19,9 +19,8 @@
 import OpenAI, { toFile } from "openai";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { ProxyAgent } from "undici";
-import { castPrompt, referencesFor, worldPrompt } from "../src/cast/prompt.mjs";
+import { loadBook, promptFor, referenceFiles as bookReferences, referencePath as refPath, sizeOf } from "./workbench/draw.mjs";
 
 for (const file of [".env", ".env.local"]) {
   if (!existsSync(file)) continue;
@@ -50,7 +49,11 @@ if (!bookId) {
   process.exit(1);
 }
 
-const book = (await import(pathToFileURL(path.resolve("scripts/books", `${bookId}.mjs`)).href)).default;
+const book = await loadBook(bookId);
+if (!book) {
+  console.log(`✗ 没有 scripts/books/${bookId}.mjs`);
+  process.exit(1);
+}
 const publicDir = path.resolve("public/library", bookId);
 const drafts = path.resolve(".drafts", bookId);
 mkdirSync(drafts, { recursive: true });
@@ -69,14 +72,8 @@ if (pick) {
   process.exit(0);
 }
 
-const worldBlock = book.world ? worldPrompt(book.world) : "";
-const referenceFiles = book.references ?? referencesFor({ characters: book.characters, world: book.world });
-const referencePath = (f) => (f.includes("/") ? path.resolve(f) : path.join(publicDir, f));
-// A page can list its own `characters` (only those are described); otherwise the book's are.
-const promptFor = (spec) =>
-  [book.style, worldBlock, castPrompt(spec.characters ?? book.characters ?? []), `这一页：${spec.prompt}`].filter(Boolean).join("\n\n");
-const specFor = (page) => (typeof book.pages[page] === "string" ? { prompt: book.pages[page] } : book.pages[page]);
-
+const referenceFiles = bookReferences(book);
+const referencePath = (f) => refPath(bookId, f);
 const pages = only.length ? only : Object.keys(book.pages);
 const unknown = pages.filter((p) => !book.pages[p]);
 if (unknown.length) {
@@ -86,7 +83,7 @@ if (unknown.length) {
 
 if (dry) {
   console.log(`参考图：${referenceFiles.join("、") || "（无）"}`);
-  for (const page of pages) console.log(`\n——— ${page}（${specFor(page).size ?? book.size ?? "1536x864"}）———\n${promptFor(specFor(page))}`);
+  for (const page of pages) console.log(`\n——— ${page}（${sizeOf(book, page)}）———\n${promptFor(book, page)}`);
   process.exit(0);
 }
 
@@ -111,9 +108,8 @@ function nextNumber(page) {
 }
 
 async function draw(page) {
-  const spec = specFor(page);
-  const prompt = promptFor(spec);
-  const size = spec.size ?? book.size ?? "1536x864";
+  const prompt = promptFor(book, page);
+  const size = sizeOf(book, page);
   const started = Date.now();
   const options = { model, prompt, size, quality, n, output_format: "jpeg", output_compression: 90 };
   // No reference pictures yet (a new book from the story workbench): draw from the words alone.
