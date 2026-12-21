@@ -46,3 +46,9 @@ next-env.d.ts
 
 # illustration candidates from `npm run draw`; only the picked ones go into public/library
 /.drafts/
+
+# 代码绘本样张：原尺寸出图和候选图留在本地（网站用的缩小版在 public/library/）
+/代码绘本样张/*/pages/
+/代码绘本样张/*/候选/
+/代码绘本样张/*/out/
+/代码绘本样张/*.mp4
