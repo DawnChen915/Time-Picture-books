@@ -115,7 +115,9 @@ async function draw(page) {
   const prompt = promptFor(spec);
   const size = spec.size ?? book.size ?? "1536x864";
   const started = Date.now();
-  const res = await client.images.edit({ model, image: references, prompt, size, quality, n, output_format: "jpeg", output_compression: 90 });
+  const options = { model, prompt, size, quality, n, output_format: "jpeg", output_compression: 90 };
+  // No reference pictures yet (a new book from the story workbench): draw from the words alone.
+  const res = references.length ? await client.images.edit({ ...options, image: references }) : await client.images.generate(options);
   const first = nextNumber(page);
   const files = res.data.map((d, i) => {
     const name = `${page}-${first + i}.jpg`;

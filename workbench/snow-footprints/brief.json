@@ -1,0 +1,15 @@
+{
+  "id": "snow-footprints",
+  "theme": "第一场雪：雪地上的脚印是谁的",
+  "idea": "小狐狸跟着脚印找朋友，最后发现一串脚印是自己的",
+  "ages": [2, 4],
+  "characters": [
+    "little-fox",
+    "little-bear",
+    { "id": "bunny", "name": "小兔子", "prompt": "白色的小兔子，长耳朵里面粉粉的，圆尾巴" },
+    { "id": "bird", "name": "小鸟", "prompt": "红胸脯的小圆鸟，黑豆眼睛" }
+  ],
+  "world": "fox-forest",
+  "pages": 10,
+  "notes": "冬天，但画面要暖。小熊这时候要去冬眠了。"
+}

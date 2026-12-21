@@ -52,3 +52,7 @@ next-env.d.ts
 /代码绘本样张/*/候选/
 /代码绘本样张/*/out/
 /代码绘本样张/*.mp4
+
+# 故事工作台：生成的提示词和旧版分镜稿（git 里已有历史）
+/workbench/*/prompt.md
+/workbench/*/storyboard.v*.json
