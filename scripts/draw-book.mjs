@@ -4,6 +4,14 @@
 //   npm run draw -- achoo p01 p04         draw only these pages
 //   npm run draw -- achoo --n 1           one candidate per page (default 2)
 //   npm run draw -- achoo --pick p01=2    copy candidate 2 of p01 to public/library/achoo/p01.jpg
+//   npm run draw -- achoo p01 --dry       print the prompt and references, call nothing
+//
+// A book may name `characters` and a `world` from the character library (src/cast/): their
+// descriptions are added to every page's prompt after the book's own style (a page can narrow the
+// characters with its own `characters` list), and when the book
+// gives no `references`, their reference pictures are used. A reference with a "/" in it is
+// relative to the repository root (e.g. "public/library/red-scarf/p01.jpg"); a bare file name is in
+// the book's folder.
 //
 // Candidates go to .drafts/<book>/<page>-<k>.jpg (not committed). Drawing a page again adds new
 // candidates after the existing ones instead of replacing them. Prompts, sizes and timings are
@@ -13,6 +21,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFi
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ProxyAgent } from "undici";
+import { castPrompt, referencesFor, worldPrompt } from "../src/cast/prompt.mjs";
 
 for (const file of [".env", ".env.local"]) {
   if (!existsSync(file)) continue;
@@ -32,6 +41,9 @@ const flag = (name, fallback) => {
 const n = Number(flag("n", 2));
 const quality = flag("quality", "high");
 const pick = flag("pick", null);
+const dryIndex = args.indexOf("--dry");
+const dry = dryIndex !== -1;
+if (dry) args.splice(dryIndex, 1);
 const [bookId, ...only] = args;
 if (!bookId) {
   console.log("用法：npm run draw -- <书的 id> [页 ...] [--n 2] [--quality high] [--pick p01=2]");
@@ -57,6 +69,27 @@ if (pick) {
   process.exit(0);
 }
 
+const worldBlock = book.world ? worldPrompt(book.world) : "";
+const referenceFiles = book.references ?? referencesFor({ characters: book.characters, world: book.world });
+const referencePath = (f) => (f.includes("/") ? path.resolve(f) : path.join(publicDir, f));
+// A page can list its own `characters` (only those are described); otherwise the book's are.
+const promptFor = (spec) =>
+  [book.style, worldBlock, castPrompt(spec.characters ?? book.characters ?? []), `这一页：${spec.prompt}`].filter(Boolean).join("\n\n");
+const specFor = (page) => (typeof book.pages[page] === "string" ? { prompt: book.pages[page] } : book.pages[page]);
+
+const pages = only.length ? only : Object.keys(book.pages);
+const unknown = pages.filter((p) => !book.pages[p]);
+if (unknown.length) {
+  console.log(`✗ ${bookId} 里没有这些页：${unknown.join(", ")}`);
+  process.exit(1);
+}
+
+if (dry) {
+  console.log(`参考图：${referenceFiles.join("、") || "（无）"}`);
+  for (const page of pages) console.log(`\n——— ${page}（${specFor(page).size ?? book.size ?? "1536x864"}）———\n${promptFor(specFor(page))}`);
+  process.exit(0);
+}
+
 const proxy = process.env.OPENAI_PROXY || process.env.HTTPS_PROXY || process.env.https_proxy || process.env.ALL_PROXY || process.env.all_proxy;
 const client = new OpenAI({
   timeout: 600_000,
@@ -65,7 +98,7 @@ const client = new OpenAI({
 });
 const model = process.env.OPENAI_IMAGE_MODEL ?? "gpt-image-2";
 const references = await Promise.all(
-  book.references.map((f) => toFile(readFileSync(path.join(publicDir, f)), f, { type: f.endsWith(".png") ? "image/png" : "image/jpeg" })),
+  referenceFiles.map((f) => toFile(readFileSync(referencePath(f)), path.basename(f), { type: f.endsWith(".png") ? "image/png" : "image/jpeg" })),
 );
 
 /** The next free candidate number for a page, so new drafts never overwrite old ones. */
@@ -78,8 +111,8 @@ function nextNumber(page) {
 }
 
 async function draw(page) {
-  const spec = typeof book.pages[page] === "string" ? { prompt: book.pages[page] } : book.pages[page];
-  const prompt = `${book.style}\n\n这一页：${spec.prompt}`;
+  const spec = specFor(page);
+  const prompt = promptFor(spec);
   const size = spec.size ?? book.size ?? "1536x864";
   const started = Date.now();
   const res = await client.images.edit({ model, image: references, prompt, size, quality, n, output_format: "jpeg", output_compression: 90 });
@@ -92,12 +125,6 @@ async function draw(page) {
   return { page, files, seconds: Math.round((Date.now() - started) / 1000), model, size, quality, prompt };
 }
 
-const pages = only.length ? only : Object.keys(book.pages);
-const unknown = pages.filter((p) => !book.pages[p]);
-if (unknown.length) {
-  console.log(`✗ ${bookId} 里没有这些页：${unknown.join(", ")}`);
-  process.exit(1);
-}
 console.log(`• ${book.title}：${pages.length} 页，每页 ${n} 张，${model} / ${quality}`);
 
 // A few at a time: enough to be quick without hitting the rate limit.

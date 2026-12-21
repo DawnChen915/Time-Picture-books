@@ -4,6 +4,11 @@
  *
  * Scene prompts refer to characters as CHILD / MOM / DAD. List every character that appears
  * in `cast` so their avatar is passed to the image model.
+ *
+ * A template can also be set in a world from the character library (src/cast/) and invite library
+ * characters as `guests` (e.g. 小狐狸 visiting the family). Scenes call a guest by its Chinese name;
+ * its card's description and first reference picture are added to the prompt. List a guest on every
+ * page it appears in (page `guests`), or once on the template to have it on every page and the cover.
  */
 
 import type { StageId } from "@/lib/stages";
@@ -17,6 +22,8 @@ export interface TemplatePage {
   text: string;
   scene: string;
   cast: Role[];
+  /** Library characters on this page (character ids from src/cast). Defaults to the template's. */
+  guests?: string[];
 }
 
 export interface StoryTemplate {
@@ -27,6 +34,10 @@ export interface StoryTemplate {
   stage: StageId;
   ages: [number, number];
   cast: Role[];
+  /** World id from src/cast: its place description is added to every scene. */
+  world?: string;
+  /** Library characters (ids from src/cast) on the cover and, unless a page says otherwise, every page. */
+  guests?: string[];
   cover: { scene: string };
   dedication: string;
   pages: TemplatePage[];
@@ -181,6 +192,12 @@ export const TEMPLATES: StoryTemplate[] = [
 
 export function getTemplate(id: string) {
   return TEMPLATES.find((t) => t.id === id);
+}
+
+/** The library characters drawn on the cover (slot 0) or a page (slot n) of a template. */
+export function guestsFor(template: StoryTemplate, slot: number) {
+  if (slot === 0) return template.guests ?? [];
+  return template.pages[slot - 1]?.guests ?? template.guests ?? [];
 }
 
 export function fillName(text: string, name: string) {

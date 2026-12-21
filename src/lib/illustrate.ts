@@ -1,4 +1,7 @@
-import { HOUSE_STYLE, ROLE_TOKEN, type Role } from "@/templates";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { getCharacter, getWorld } from "@/cast";
+import { getTemplate, guestsFor, HOUSE_STYLE, ROLE_TOKEN, type Role } from "@/templates";
 import { generateImage, MAX_GENERATION_MS } from "./images";
 import { deleteAsset, loadFamily, readAsset, saveAsset, updateBook, updateFamily } from "./storage";
 import { getSlot, type Family, type Illustration } from "./types";
@@ -33,15 +36,42 @@ export function avatarPrompt(family: Family, role: Role, reference: "photo" | "a
     .join("\n");
 }
 
-export function scenePrompt(family: Family, cast: Role[], scene: string) {
+/**
+ * `guests` are library characters (src/cast) and `world` a library world; guest reference pictures
+ * come after the family's avatars, one per guest that has a picture (`guestRefs` of them, the first
+ * being reference image `firstGuestRef`).
+ */
+export function scenePrompt(
+  family: Family,
+  cast: Role[],
+  scene: string,
+  extra: { guests?: string[]; guestRefs?: number; firstGuestRef?: number; world?: string } = {},
+) {
   const refs = cast.map((r, i) => `Reference image ${i + 1} is ${ROLE_TOKEN[r]} (${describeRole(family, r)}).`);
+  const guests = (extra.guests ?? []).map(getCharacter);
+  const guestRefs = guests
+    .slice(0, extra.guestRefs ?? 0)
+    .map((g, i) => `Reference image ${(extra.firstGuestRef ?? cast.length + 1) + i} is ${g.name}, a character from our picture book series.`);
   return [
     ...refs,
+    ...guestRefs,
     "Draw these exact characters: keep each one's face, hairstyle, skin tone and outfit identical to their reference.",
+    ...guests.map((g) => `${g.name} looks like this (keep it exactly): ${g.promptEn ?? g.prompt}`),
     `Style: ${HOUSE_STYLE}.`,
+    extra.world && `Setting: ${getWorld(extra.world).prompt}`,
     `Scene: ${scene}`,
     "Absolutely no text, letters, words or captions anywhere in the image.",
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** A library character's first reference picture (paths are relative to the repository root). */
+async function guestReference(id: string) {
+  const ref = getCharacter(id).references[0];
+  if (!ref) return null;
+  const data = await readFile(path.join(process.cwd(), ref.file));
+  return { data, mimeType: ref.file.endsWith(".png") ? "image/png" : "image/jpeg" };
 }
 
 type Update = (ill: Illustration) => void;
@@ -160,6 +190,7 @@ export async function drawBookSlot(bookId: string, slot: number) {
   let cast: Role[] = [];
   let prompt = "";
   let familyId = "";
+  let templateId = "";
   return runIllustration({
     label: `slot-${slot}`,
     claim: async (mark) => {
@@ -172,6 +203,7 @@ export async function drawBookSlot(bookId: string, slot: number) {
       cast = slot === 0 ? book.cast : book.pages[slot - 1].cast;
       prompt = getSlot(book, slot)!.prompt;
       familyId = book.familyId;
+      templateId = book.templateId;
       return { state, ill: getSlot(book, slot)! };
     },
     run: async (onRetry) => {
@@ -184,7 +216,19 @@ export async function drawBookSlot(bookId: string, slot: number) {
         if (avatar.mimeType === "image/svg+xml") continue; // placeholder avatars can't be used as references
         references.push({ data: await readAsset("families", familyId, avatar.file), mimeType: avatar.mimeType! });
       }
-      return generateImage(`book ${bookId} slot ${slot}`, { prompt: scenePrompt(family, cast, prompt), references }, onRetry);
+      // Library characters and world, when the template uses them (src/cast).
+      const template = getTemplate(templateId);
+      const guests = template ? guestsFor(template, slot) : [];
+      const firstGuestRef = references.length + 1;
+      let guestRefs = 0;
+      for (const id of guests) {
+        const ref = await guestReference(id);
+        if (!ref) break; // keep reference numbering in step with the guest list
+        references.push(ref);
+        guestRefs++;
+      }
+      const fullPrompt = scenePrompt(family, cast, prompt, { guests, guestRefs, firstGuestRef, world: template?.world });
+      return generateImage(`book ${bookId} slot ${slot}`, { prompt: fullPrompt, references }, onRetry);
     },
     save: (file, data) => saveAsset("books", bookId, file, data),
     update: async (fn) => {
