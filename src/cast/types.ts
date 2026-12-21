@@ -40,16 +40,31 @@ export interface Character {
     props?: string;
   };
   personality: string[];
+  /** 专属本领: the one thing this character does best, which stories can lean on. */
+  ability?: string;
   /** Lines from the books (or in the books' voice) the character says. */
   catchphrases: string[];
+  /** Sound words that belong to the character (脚步声、叫声…). */
+  sounds?: string[];
+  /** 招牌动作 and 小毛病: gestures and habits that make it recognisable. */
+  habits?: string[];
+  likes?: string[];
+  fears?: string[];
+  /** 画的时候: what image models get wrong about this character and how to prevent it. */
+  drawingNotes?: string[];
+  /** Story seeds from the character notes, not yet used in a book. */
+  storyIdeas?: string[];
   /** Other characters it is often seen with: character ids or plain names. */
   relations?: { who: string; note: string }[];
   references: CastReference[];
   /** A ready-to-use Chinese paragraph for image prompts: the character's look in one breath. */
   prompt: string;
+  /** The same in English, as on the character sheet's prompt (for the website's English prompts). */
+  promptEn?: string;
   /**
-   * What is not confirmed by a design note or the text, only inferred from the pictures or invented
-   * to fill a gap. Each entry names the field and the guess, e.g. "look.outfit: 毛衣颜色看插图推测".
+   * What is not confirmed by 代码绘本样张/角色设定/角色档案.md, a character sheet prompt or the book
+   * text, only inferred from the pictures or invented to fill a gap. Items marked （新） inside other
+   * fields come from 角色档案.md: proposed there, not yet used in a book. Each entry names the field and the guess, e.g. "look.outfit: 毛衣颜色看插图推测".
    */
   guesses: string[];
 }
@@ -57,6 +72,7 @@ export interface Character {
 export interface World {
   id: string;
   name: string;
+  aliases?: string[];
   /** One paragraph: what kind of place this is, the season and mood. */
   setting: string;
   places: { name: string; look: string }[];

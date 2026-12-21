@@ -56,7 +56,7 @@ export function scenePrompt(
     ...refs,
     ...guestRefs,
     "Draw these exact characters: keep each one's face, hairstyle, skin tone and outfit identical to their reference.",
-    ...guests.map((g) => `${g.name} looks like this (keep it exactly): ${g.prompt}`),
+    ...guests.map((g) => `${g.name} looks like this (keep it exactly): ${g.promptEn ?? g.prompt}`),
     `Style: ${HOUSE_STYLE}.`,
     extra.world && `Setting: ${getWorld(extra.world).prompt}`,
     `Scene: ${scene}`,

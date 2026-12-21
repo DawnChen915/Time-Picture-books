@@ -5,17 +5,18 @@ import { getLibraryBook } from "@/library";
 
 export const metadata = { title: "角色与世界观库（开发用）" };
 
-/** Pictures under public/ are served from the site root; character sheets elsewhere are only listed. */
+/** Pictures under public/ are served from the site root; character sheets elsewhere by /api/dev/cast-image. */
+const imageUrl = (file: string) =>
+  file.startsWith("public/") ? file.slice("public".length) : `/api/dev/cast-image?file=${encodeURIComponent(file)}`;
+
 function Refs({ refs }: { refs: CastReference[] }) {
   return (
     <div className="grid grid-cols-4 gap-2">
       {refs.map((r) => (
         <figure key={r.file} className="text-xs text-stone-500">
-          {r.file.startsWith("public/") ? (
-            <img src={r.file.slice("public".length)} alt="" className="aspect-video w-full rounded object-cover ring-1 ring-stone-200" />
-          ) : (
-            <div className="flex aspect-video items-center justify-center rounded bg-stone-100 p-2 text-center">{r.file}</div>
-          )}
+          <a href={imageUrl(r.file)} target="_blank">
+            <img src={imageUrl(r.file)} alt="" className="aspect-video w-full rounded object-contain ring-1 ring-stone-200" />
+          </a>
           <figcaption className="mt-1">{r.note}</figcaption>
         </figure>
       ))}
@@ -45,9 +46,17 @@ export default function CastPage() {
       {WORLDS.map((w) => (
         <section key={w.id} className="space-y-3">
           <h2 className="font-serif text-xl">
-            {w.name} <span className="text-sm text-stone-400">{w.id}</span>
+            {w.name} <span className="text-sm text-stone-400">{[w.id, ...(w.aliases ?? [])].join(" · ")}</span>
           </h2>
           <p>{w.setting}</p>
+          <p>画风：{w.style}</p>
+          {w.rules && (
+            <ul className="list-disc pl-6">
+              {w.rules.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          )}
           <p className="text-stone-500">书：{bookTitles(w.books)}</p>
           <div className="flex flex-wrap gap-2">
             {w.palette.map((c) => (
@@ -77,7 +86,14 @@ export default function CastPage() {
                 <p>衣着：{c.look.outfit}</p>
                 {c.look.props && <p>道具：{c.look.props}</p>}
                 <p>性格：{c.personality.join("；")}</p>
+                {c.ability && <p>本领：{c.ability}</p>}
                 <p>口头禅：{c.catchphrases.join(" ")}</p>
+                {c.sounds && <p>声音：{c.sounds.join("；")}</p>}
+                {c.habits && <p>招牌动作：{c.habits.join("；")}</p>}
+                {c.likes && <p>喜欢：{c.likes.join("；")}</p>}
+                {c.fears && <p>怕：{c.fears.join("；")}</p>}
+                {c.drawingNotes && <p className="text-rose-800">画的时候：{c.drawingNotes.join(" ")}</p>}
+                {c.storyIdeas && <p className="text-stone-500">可以写的故事：{c.storyIdeas.join(" ")}</p>}
                 <p className="text-stone-500">书：{bookTitles(c.books)}</p>
                 <Refs refs={c.references} />
                 <Guesses items={c.guesses} />
