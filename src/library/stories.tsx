@@ -6,6 +6,7 @@
  * 2. Repeat three times, then twist.
  * 3. Text and picture complement each other: the words leave things out, the picture adds the joke.
  * 4. Written to be read aloud: short lines, sound words, dialogue, no moral at the end.
+ * The story workbench (npm run story, scripts/workbench/rules.mjs) writes and checks new books to these rules.
  */
 import type { ComponentType } from "react";
 import type { LibraryBook } from "./index";

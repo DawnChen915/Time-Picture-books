@@ -1,0 +1,18 @@
+{
+  "id": "snow-footprints",
+  "theme": "第一场雪：雪地上的脚印是谁的",
+  "idea": "小狐狸跟着脚印找朋友，最后发现一串脚印是自己的",
+  "ages": [
+    2,
+    4
+  ],
+  "characters": [
+    "little-fox",
+    "little-bear",
+    "little-rabbit",
+    "bluebird"
+  ],
+  "world": "fox-forest",
+  "pages": 10,
+  "notes": "冬天，但画面要暖。小熊这时候要去冬眠了。"
+}
