@@ -10,6 +10,10 @@ const InlineCharacter = z.object({
   prompt: z.string().describe("一段可以直接放进出图提示词的外观描述"),
   personality: z.array(z.string()).default([]),
   catchphrases: z.array(z.string()).default([]),
+  sounds: z.array(z.string()).default([]),
+  habits: z.array(z.string()).default([]),
+  likes: z.array(z.string()).default([]),
+  fears: z.array(z.string()).default([]),
   references: z.array(z.object({ file: z.string(), note: z.string().optional() })).default([]),
 });
 

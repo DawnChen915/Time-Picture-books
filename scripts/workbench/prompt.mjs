@@ -26,11 +26,15 @@ ${IMAGE_RULES.map((r) => `- ${r}`).join("\n")}
 内容必须适合幼儿：没有暴力、真正吓人的东西或危险动作。害怕的情绪可以有，但要被温柔地化解。`;
 
 function describeCast({ characters, world }) {
-  const lines = ["角色（id 必须原样用在 cast 字段里）："];
+  const lines = ["角色（id 必须原样用在 cast 字段里；括号里的书名是出处，标“新”的是新设定。故事里的笑点尽量从他们的招牌动作、小毛病和怕的东西里长出来）："];
   for (const c of characters) {
     lines.push(`- ${c.id}「${c.name}」：${c.prompt}`);
     if (c.personality.length) lines.push(`  性格：${c.personality.join("、")}`);
     if (c.catchphrases.length) lines.push(`  口头禅：${c.catchphrases.join(" / ")}`);
+    if (c.sounds.length) lines.push(`  声音：${c.sounds.join(" / ")}`);
+    if (c.habits.length) lines.push(`  招牌动作和小毛病：${c.habits.join("；")}`);
+    if (c.likes.length) lines.push(`  喜欢：${c.likes.join("、")}`);
+    if (c.fears.length) lines.push(`  怕：${c.fears.join("、")}`);
   }
   if (world) {
     lines.push("", `世界「${world.name}」：${world.setting}`);
