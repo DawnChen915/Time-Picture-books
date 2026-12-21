@@ -9,9 +9,11 @@
     "lint": "eslint",
     "check:openai": "node scripts/check-openai.mjs",
     "draw": "node scripts/draw-book.mjs",
-    "cast:check": "node scripts/check-cast.mjs"
+    "cast:check": "node scripts/check-cast.mjs",
+    "story": "node scripts/story.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "html-to-image": "^1.11.13",
     "jspdf": "^4.2.1",
     "nanoid": "^6.0.2",
