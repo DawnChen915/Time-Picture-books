@@ -9,12 +9,18 @@ const CAST_DIR = path.resolve(process.env.CAST_DIR ?? "src/cast");
 async function load(file, name) {
   const full = path.join(CAST_DIR, file);
   if (!existsSync(full)) return [];
-  const mod = await import(pathToFileURL(full).href);
+  const mod = await import(/* webpackIgnore: true */ pathToFileURL(full).href);
   const value = mod[name] ?? mod.default ?? [];
   return Array.isArray(value) ? value : Object.values(value);
 }
 
 let cache;
+
+/** 网页（Next.js）里不能按路径动态加载角色库，由页面把已经 import 好的角色库交进来。 */
+export function provideCast(lib) {
+  cache = { characters: lib.characters, worlds: lib.worlds };
+}
+
 export async function loadCast() {
   cache ??= {
     characters: await load("characters.mjs", "CHARACTERS"),
