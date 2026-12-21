@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { castSummary, devOnly, errorResponse, ops } from "@/lib/story-workbench";
+import { castLibrary, devOnly, errorResponse, ops } from "@/lib/story-workbench";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const blocked = devOnly();
   if (blocked) return blocked;
-  return NextResponse.json({ books: ops.listBooks(), cast: castSummary() });
+  return NextResponse.json({ books: ops.listBooks(), cast: castLibrary() });
 }
 
 /** Start a new book: { brief } with at least an id. */
