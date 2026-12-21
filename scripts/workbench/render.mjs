@@ -27,14 +27,17 @@ export function pagePrompt(imagePrompt, ids, cast) {
 }
 
 export function renderDrawScript(board, brief, cast) {
-  // 角色库的参考图路径相对仓库根目录；draw-book 把带 "/" 的参考图按仓库根目录读。
-  const references = [...(cast.world?.references ?? []), ...cast.characters.flatMap((c) => c.references)].map((r) => r.file);
+  // 角色库的参考图路径相对仓库根目录；draw-book 把带 "/" 的参考图按仓库根目录读。世界和角色共用的图只给一次。
+  const refs = [...(cast.world?.references ?? []), ...cast.characters.flatMap((c) => c.references)].filter(
+    (r, i, all) => all.findIndex((x) => x.file === r.file) === i,
+  );
+  const references = refs.map((r) => r.file);
   const style = [
     `这是 ${brief.ages[0]}–${brief.ages[1]} 岁幼儿绘本《${board.title}》里的一页。`,
-    references.length ? `参考图依次是：${[...(cast.world?.references ?? []), ...cast.characters.flatMap((c) => c.references)].map((r) => r.note ?? r.file).join("；")}。角色的长相、比例、颜色和画风都要和参考图一致。` : "",
+    references.length ? `参考图依次是：${refs.map((r) => r.note ?? r.file).join("；")}。角色的长相、比例、颜色和画风都要和参考图一致。` : "",
     cast.world?.style ? `画风：${cast.world.style}` : "画风：柔和的水彩加彩铅，有纸张质感；轮廓线清楚、圆润；颜色明亮温暖但不刺眼。",
-    `角色：\n${cast.characters.map((c) => `- ${c.name}：${c.prompt}`).join("\n")}`,
-    cast.world ? `地点：${cast.world.prompt}` : "",
+    `角色：\n${cast.characters.map((c) => (c.prompt.startsWith(c.name) ? `- ${c.prompt}` : `- ${c.name}：${c.prompt}`)).join("\n")}`,
+    cast.world ? (cast.world.prompt.startsWith("地点") ? cast.world.prompt : `地点：${cast.world.prompt}`) : "",
     "构图：主体大而清楚，放在画面中间，上下各留一些空间；背景简单干净，不要多余的角色和杂物。不要任何文字、字母或数字。",
   ]
     .filter(Boolean)
