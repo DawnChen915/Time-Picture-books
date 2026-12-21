@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import { useState } from "react";
 import type { Character, World } from "@/cast";
 
@@ -265,5 +266,20 @@ export function BriefForm({
         {submitLabel}
       </Button>
     </form>
+  );
+}
+
+/** The two halves of the workbench: the books and the character and world library. */
+export function WorkbenchNav({ current, books, characters }: { current: "books" | "cast"; books?: number; characters?: number }) {
+  const tab = (active: boolean) => `rounded-full px-4 py-2 text-sm transition ${active ? "bg-stone-800 text-white" : "text-stone-600 hover:bg-stone-100"}`;
+  return (
+    <nav className="flex gap-1">
+      <Link href="/dev/story" className={tab(current === "books")}>
+        我的书{books !== undefined ? ` ${books}` : ""}
+      </Link>
+      <Link href="/dev/cast" className={tab(current === "cast")}>
+        角色与世界观{characters !== undefined ? ` ${characters}` : ""}
+      </Link>
+    </nav>
   );
 }

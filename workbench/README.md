@@ -4,7 +4,8 @@
 
 ## 不用命令行：网页版
 
-Windows 上双击仓库根目录的 `打开故事工作台.bat`（或者 `npm run dev`，再打开 http://localhost:3000/dev/story ）。
+Windows 上双击仓库根目录的 `打开故事工作台.bat`：它会先把代码更新到最新（`git pull`），再启动网站、打开 http://localhost:3000/dev/story 。也可以自己 `npm run dev`。
+本地打开网站时，顶部导航右边有「故事工作台」和「角色与世界观」（/dev/cast）两个入口；部署到线上的网站不显示。
 下面每一步在网页上都有按钮：新建一本 → 简报 → 写故事 → 分镜和检查 → 导出 → 出图。
 
 - **写故事**：没有 API key 时，点"生成并复制提示词"，到 claude.ai 粘贴发送，再把回复整段粘贴回来点"导入"。有 `ANTHROPIC_API_KEY` 时可以让 Claude 直接写、按意见改。

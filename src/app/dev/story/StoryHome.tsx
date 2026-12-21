@@ -5,45 +5,43 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CastBrowser, CharacterModal, type WorkbenchBook } from "./CastBrowser";
-import { api, BriefForm, castImageUrl, Notice, pictureOf, type BriefData, type CastSummary } from "./ui";
+import { CharacterModal, type WorkbenchBook } from "./CastBrowser";
+import { api, BriefForm, castImageUrl, Notice, pictureOf, WorkbenchNav, type BriefData, type CastSummary } from "./ui";
 
 type BookRow = WorkbenchBook & { ages: [number, number]; updated: number };
-type Tab = "books" | "cast";
 
-/** The workbench home: the books in workbench/, the form for a new one, and the character and world library. */
+/**
+ * The workbench home: the books in workbench/ and the form for a new one. The character and world
+ * library is at /dev/cast; its "写一本新书" buttons come here with ?new=1&character=…&world=….
+ */
 export function StoryHome() {
   const router = useRouter();
   const [data, setData] = useState<{ books: BookRow[]; cast: CastSummary } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("books");
   // The new-book form, prefilled when started from a character or world card. `n` remounts the form.
   const [draft, setDraft] = useState<{ n: number; brief: BriefData } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
-  useEffect(() => {
-    api<{ books: BookRow[]; cast: CastSummary }>("/api/dev/story").then(setData, (e) => setError(e.message));
-    if (location.hash === "#cast") setTab("cast");
-  }, []);
-
-  const switchTab = (t: Tab) => {
-    setTab(t);
-    history.replaceState(null, "", t === "cast" ? "#cast" : location.pathname);
-  };
-
-  function startBook(characterId: string | null, worldId?: string) {
-    if (!data) return;
-    const first = data.cast.characters.find((c) => c.worldId === worldId) ?? data.cast.characters[0];
+  function startBook(cast: CastSummary, characterId: string | null, worldId?: string) {
+    const first = cast.characters.find((c) => c.worldId === worldId) ?? cast.characters[0];
     setDraft((d) => ({
       n: (d?.n ?? 0) + 1,
       brief: { id: "", theme: "", ages: [2, 4], characters: characterId ? [characterId] : first ? [first.id] : [], world: worldId },
     }));
-    switchTab("books");
     setTimeout(() => document.getElementById("new-book")?.scrollIntoView({ behavior: "smooth" }), 50);
   }
 
-  const tabClass = (t: Tab) =>
-    `rounded-full px-4 py-2 text-sm transition ${tab === t ? "bg-stone-800 text-white" : "text-stone-600 hover:bg-stone-100"}`;
+  useEffect(() => {
+    api<{ books: BookRow[]; cast: CastSummary }>("/api/dev/story").then((d) => {
+      setData(d);
+      // Came from a character or world card: open the new-book form with them picked.
+      const q = new URLSearchParams(location.search);
+      if (q.get("new")) {
+        startBook(d.cast, q.get("character"), q.get("world") ?? undefined);
+        history.replaceState(null, "", location.pathname);
+      }
+    }, (e) => setError(e.message));
+  }, []);
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6">
@@ -55,27 +53,18 @@ export function StoryHome() {
         </p>
       </header>
 
-      <nav className="flex gap-1">
-        <button type="button" className={tabClass("books")} onClick={() => switchTab("books")}>
-          我的书{data ? ` ${data.books.length}` : ""}
-        </button>
-        <button type="button" className={tabClass("cast")} onClick={() => switchTab("cast")}>
-          角色与世界观{data ? ` ${data.cast.characters.length}` : ""}
-        </button>
-      </nav>
+      <WorkbenchNav current="books" books={data?.books.length} characters={data?.cast.characters.length} />
 
       {error && <Notice kind="error">{error}</Notice>}
       {!data && !error && <p className="text-sm text-stone-500">读取中…</p>}
 
-      {data && tab === "cast" && <CastBrowser cast={data.cast} workbench={data.books} onStartBook={startBook} />}
-
-      {data && tab === "books" && (
+      {data && (
         <>
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-xl">已有的书</h2>
               {!draft && (
-                <button onClick={() => startBook(null, data.cast.worlds[0]?.id)} className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white">
+                <button onClick={() => startBook(data.cast, null, data.cast.worlds[0]?.id)} className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white">
                   ＋ 新建一本
                 </button>
               )}
