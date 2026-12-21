@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { CHARACTERS, WORLDS } from "@/cast";
+import { getLibraryBook } from "@/library";
 import * as ops from "../../scripts/workbench/ops.mjs";
 import * as draw from "../../scripts/workbench/draw.mjs";
 import { checkLogin, drawImage, geminiSetup, ratioOf } from "../../scripts/workbench/gemini.mjs";
@@ -25,12 +26,22 @@ export function errorResponse(err: unknown, status = 400) {
   return NextResponse.json({ error: e?.message ?? String(err), results: e?.results }, { status });
 }
 
-/** The character and world cards the brief form offers. */
-export function castSummary() {
-  return {
-    characters: CHARACTERS.map((c) => ({ id: c.id, name: c.name, role: c.role, worldId: c.worldId ?? null, picture: c.references[0]?.file ?? null })),
-    worlds: WORLDS.map((w) => ({ id: w.id, name: w.name, picture: w.references[0]?.file ?? null })),
-  };
+/**
+ * The whole character and world library for the browser and the brief form, plus the library books
+ * they appear in (title, summary, cover picture if there is one).
+ */
+export function castLibrary() {
+  const ids = new Set([...CHARACTERS.flatMap((c) => c.books), ...WORLDS.flatMap((w) => w.books)]);
+  const books: Record<string, { title: string; summary: string; cover: string | null }> = {};
+  for (const id of ids) {
+    const b = getLibraryBook(id);
+    books[id] = {
+      title: b?.title ?? `（找不到 ${id}）`,
+      summary: b?.summary ?? "",
+      cover: existsSync(path.resolve("public", "library", id, "cover.jpg")) ? `/library/${id}/cover.jpg` : null,
+    };
+  }
+  return { characters: CHARACTERS, worlds: WORLDS, books };
 }
 
 type Result = { level: "error" | "warn"; rule: string; page: string | null; msg: string };

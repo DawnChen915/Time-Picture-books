@@ -31,7 +31,16 @@ export function listBooks() {
       const boardFile = path.join(root, id, "storyboard.json");
       const board = existsSync(boardFile) ? readJson(boardFile) : null;
       const updated = Math.max(...readdirSync(path.join(root, id)).map((f) => statSync(path.join(root, id, f)).mtimeMs));
-      return { id, theme: brief.theme ?? "", title: board?.title ?? null, ages: brief.ages, updated };
+      const idOf = (x) => (typeof x === "string" ? x : x?.id);
+      return {
+        id,
+        theme: brief.theme ?? "",
+        title: board?.title ?? null,
+        ages: brief.ages,
+        characters: (brief.characters ?? []).map(idOf),
+        world: brief.world ? idOf(brief.world) : null,
+        updated,
+      };
     })
     .sort((a, b) => b.updated - a.updated);
 }

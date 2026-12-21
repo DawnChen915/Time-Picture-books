@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BookCast, CharacterModal, type WorkbenchBook } from "../CastBrowser";
 import { api, BriefForm, Button, CheckList, Notice, type BriefData, type CastSummary, type CheckResult } from "../ui";
 
 type Page = {
@@ -57,6 +58,7 @@ const TURN: Record<Page["turn"], string> = { hook: "钩子 →", reveal: "揭晓
 export function BookWorkbench({ id }: { id: string }) {
   const [state, setState] = useState<State | null>(null);
   const [cast, setCast] = useState<CastSummary | null>(null);
+  const [books, setBooks] = useState<WorkbenchBook[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<StepKey | null>(null);
 
@@ -78,7 +80,10 @@ export function BookWorkbench({ id }: { id: string }) {
       // Open the first step that still needs doing.
       setStep((cur) => cur ?? (s.briefError ? "brief" : !s.board ? "write" : s.results.some((r) => r.level === "error") ? "board" : !s.exported.script ? "export" : "draw"));
     });
-    api<{ cast: CastSummary }>("/api/dev/story").then((d) => setCast(d.cast), () => {});
+    api<{ cast: CastSummary; books: WorkbenchBook[] }>("/api/dev/story").then((d) => {
+      setCast(d.cast);
+      setBooks(d.books);
+    }, () => {});
   }, [reload]);
 
   if (error && !state) return <main className="mx-auto max-w-5xl p-6"><Notice kind="error">{error}</Notice></main>;
@@ -104,6 +109,15 @@ export function BookWorkbench({ id }: { id: string }) {
         <p className="text-xs text-stone-400">workbench/{id}/</p>
       </header>
 
+      {cast && (
+        <BookCast
+          cast={cast}
+          workbench={books}
+          characterIds={state.brief.characters.map((c) => (typeof c === "string" ? c : c.id))}
+          worldId={typeof state.brief.world === "string" ? state.brief.world : null}
+        />
+      )}
+
       <nav className="flex flex-wrap gap-2">
         {STEPS.map((s, i) => (
           <button
@@ -121,7 +135,7 @@ export function BookWorkbench({ id }: { id: string }) {
 
       <section className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
         {step === "brief" && (
-          <BriefStep state={state} cast={cast} onSaved={async () => { await reload(); setStep("write"); }} />
+          <BriefStep state={state} cast={cast} books={books} onSaved={async () => { await reload(); setStep("write"); }} />
         )}
         {step === "write" && <WriteStep state={state} onDone={async () => { await reload(); setStep("board"); }} />}
         {step === "board" && <BoardStep state={state} cast={cast} reload={reload} goWrite={() => setStep("write")} goExport={() => setStep("export")} />}
@@ -132,8 +146,9 @@ export function BookWorkbench({ id }: { id: string }) {
   );
 }
 
-function BriefStep({ state, cast, onSaved }: { state: State; cast: CastSummary | null; onSaved: () => Promise<void> }) {
+function BriefStep({ state, cast, books, onSaved }: { state: State; cast: CastSummary | null; books: WorkbenchBook[]; onSaved: () => Promise<void> }) {
   const [saved, setSaved] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
   if (!cast) return <p className="text-sm text-stone-500">读取角色库…</p>;
   return (
     <div className="space-y-4">
@@ -144,6 +159,7 @@ function BriefStep({ state, cast, onSaved }: { state: State; cast: CastSummary |
         cast={cast}
         isNew={false}
         submitLabel="保存简报"
+        onShowCharacter={setOpen}
         onSubmit={async (brief) => {
           await api(`/api/dev/story/${state.id}`, { action: "saveBrief", brief });
           setSaved(true);
@@ -151,6 +167,7 @@ function BriefStep({ state, cast, onSaved }: { state: State; cast: CastSummary |
         }}
       />
       {state.board && <p className="text-xs text-stone-500">改了简报以后，要回到「写故事」重新写一版，分镜稿才会跟着变。</p>}
+      {open && <CharacterModal id={open} cast={cast} workbench={books} onClose={() => setOpen(null)} onShowCharacter={setOpen} />}
     </div>
   );
 }

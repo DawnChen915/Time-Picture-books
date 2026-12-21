@@ -2,11 +2,19 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
+import type { Character, World } from "@/cast";
 
+export type { Character, World };
+
+/** The character and world library (src/cast), with the library books they appear in. */
 export type CastSummary = {
-  characters: { id: string; name: string; role: string; worldId: string | null; picture: string | null }[];
-  worlds: { id: string; name: string; picture: string | null }[];
+  characters: Character[];
+  worlds: World[];
+  books: Record<string, { title: string; summary: string; cover: string | null }>;
 };
+
+/** A character's or world's main picture: its first reference. */
+export const pictureOf = (x: { references: { file: string }[] }) => x.references[0]?.file ?? null;
 
 export type CheckResult = { level: "error" | "warn"; rule: string; page: string | null; msg: string };
 
@@ -110,12 +118,15 @@ export function BriefForm({
   isNew,
   onSubmit,
   submitLabel,
+  onShowCharacter,
 }: {
   initial: BriefData;
   cast: CastSummary;
   isNew: boolean;
   onSubmit: (brief: BriefData) => Promise<void>;
   submitLabel: string;
+  /** Open a character's full card (the ⓘ next to each picked character). */
+  onShowCharacter?: (id: string) => void;
 }) {
   const [b, setB] = useState<BriefData>(initial);
   const [busy, setBusy] = useState(false);
@@ -126,7 +137,7 @@ export function BriefForm({
   const toggle = (id: string) =>
     set({ characters: picked.has(id) ? b.characters.filter((c) => c !== id) : [...b.characters, id] });
   const worldValue = typeof b.world === "string" ? b.world : b.world ? "__inline" : "";
-  const worldOrder = [...cast.worlds.map((w) => w.id), null];
+  const worldOrder: (string | undefined)[] = [...cast.worlds.map((w) => w.id), undefined];
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -214,21 +225,27 @@ export function BriefForm({
                   const on = picked.has(c.id);
                   const order = b.characters.indexOf(c.id);
                   return (
+                    <span key={c.id} className="inline-flex items-center">
                     <button
                       type="button"
-                      key={c.id}
                       onClick={() => toggle(c.id)}
-                      title={c.role}
+                      title={`${c.role}\n性格：${c.personality.join("；")}`}
                       className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm ring-1 transition ${on ? "bg-accent/10 ring-accent" : "bg-white ring-stone-200 hover:ring-stone-400"}`}
                     >
-                      {c.picture ? (
-                        <img src={castImageUrl(c.picture)} alt="" className="h-8 w-8 rounded-full object-cover" />
+                      {pictureOf(c) ? (
+                        <img src={castImageUrl(pictureOf(c)!)} alt="" loading="lazy" className="h-8 w-8 rounded-full object-cover" />
                       ) : (
                         <span className="h-8 w-8 rounded-full bg-stone-100" />
                       )}
                       {c.name}
                       {on && <span className="text-xs text-accent">{order === 0 ? "主角" : order + 1}</span>}
                     </button>
+                    {onShowCharacter && (
+                      <button type="button" onClick={() => onShowCharacter(c.id)} title="看角色卡" className="ml-0.5 px-1 text-stone-400 hover:text-accent">
+                        ⓘ
+                      </button>
+                    )}
+                    </span>
                   );
                 })}
               </div>
