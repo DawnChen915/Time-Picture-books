@@ -1,5 +1,5 @@
 // ——————————————————— 雪地上的脚印 (2–4) ———————————————————
-// 第一场雪，小狐狸跟着脚印找到小兔子、小鸟和小熊，最后一串绕圈的脚印，原来是自己的。
+// 第一场雪，小狐狸跟着脚印找到小兔子、小蓝鸟和小熊，最后一串绕圈的脚印，原来是自己的。
 // Storyboard: docs/雪地上的脚印-分镜.md (made with the story workbench: workbench/snow-footprints/)
 
 const snowFootprintsPic = pic("snow-footprints");
@@ -19,7 +19,7 @@ const snowFootprints: LibraryBook = {
     { text: "雪地上有一串小脚印，\n一跳，一跳……\n是谁的呀？", art: snowFootprintsPic("p02") },
     { text: "是小兔子！\n“我在找胡萝卜呀。”", art: snowFootprintsPic("p03") },
     { text: "雪地上又有一串脚印，\n细细的，像小树杈……\n是谁的呀？", art: snowFootprintsPic("p04") },
-    { text: "扑棱棱！\n是小鸟，\n它飞到树枝上去啦。", art: snowFootprintsPic("p05") },
+    { text: "扑棱棱！\n是小蓝鸟，\n它飞到树枝上去啦。", art: snowFootprintsPic("p05") },
     { text: "这一串脚印好大，好圆，\n咚，咚，咚……\n一直走到大树洞……", art: snowFootprintsPic("p06") },
     { text: "是小熊！\n“呼——我要睡一整个冬天啦，\n春天见。”", art: snowFootprintsPic("p07") },
     { text: "雪地上还有一串脚印，\n弯弯绕绕，\n绕了好大一个圈……", art: snowFootprintsPic("p08"), layout: "full" },

@@ -33,6 +33,10 @@ function normalizeCharacter(c) {
     prompt: c.prompt ?? [c.look?.body, c.look?.outfit].filter(Boolean).join("，"),
     personality: c.personality ?? [],
     catchphrases: c.catchphrases ?? [],
+    sounds: c.sounds ?? [],
+    habits: c.habits ?? [],
+    likes: c.likes ?? [],
+    fears: c.fears ?? [],
     references: (c.references ?? []).map((r) => (typeof r === "string" ? { file: r } : r)),
     guesses: c.guesses ?? [],
   };
