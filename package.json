@@ -10,7 +10,8 @@
     "check:openai": "node scripts/check-openai.mjs",
     "draw": "node scripts/draw-book.mjs",
     "cast:check": "node scripts/check-cast.mjs",
-    "story": "node scripts/story.mjs"
+    "story": "node scripts/story.mjs",
+    "narrate": "node scripts/narrate.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

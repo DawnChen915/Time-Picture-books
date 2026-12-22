@@ -1,5 +1,5 @@
 /** Reads chapter books' text from content/<id>/ at build time. Server only. */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 export type Block = { kind: "p"; text: string } | { kind: "break" } | { kind: "picture"; src: string; caption: string };
@@ -11,6 +11,8 @@ export interface Chapter {
   blocks: Block[];
   /** Minutes to read it aloud, at about 220 characters a minute. */
   minutes: number;
+  /** Its recording, if there is one (scripts/narrate.mjs). */
+  audio?: { src: string; minutes: number };
 }
 
 const read = (id: string, name: string) => readFileSync(path.join(process.cwd(), "content", id, `${name}.md`), "utf8").replace(/\r\n/g, "\n");
@@ -34,6 +36,10 @@ export function loadChapter(id: string, name: string): Chapter {
     }
   }
   chapter.minutes = Math.max(1, Math.round(characters / 220));
+  const src = `/library/${id}/audio/${name}.mp3`;
+  const file = path.join(process.cwd(), "public", src);
+  // The recordings are 48 kbit/s throughout, so 6000 bytes are a second.
+  if (existsSync(file)) chapter.audio = { src, minutes: Math.max(1, Math.round(statSync(file).size / 6000 / 60)) };
   return chapter;
 }
 
