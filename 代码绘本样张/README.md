@@ -19,6 +19,7 @@
 | 小熊自己穿衣服 | bear-gets-dressed |
 | 小刺猬生气啦 | angry-hedgehog |
 | 魔法手电筒 | magic-flashlight（只留了 p03 原图） |
+| 分你一个冬天 | share-a-winter（长篇，正文在 `content/share-a-winter/`） |
 | 影子请假的那一天 | 还没上网站 |
 
 `index.html`、`video/` 是最早的画风样张和抖音投票视频的代码。

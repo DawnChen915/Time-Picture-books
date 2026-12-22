@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { CHARACTERS, WORLDS } from "../src/cast/prompt.mjs";
 
-const stories = ["src/library/stories.tsx", "src/library/toddler.tsx", "src/library/geometry.tsx"].map((f) => readFileSync(f, "utf8")).join("\n");
+const stories = ["src/library/stories.tsx", "src/library/toddler.tsx", "src/library/geometry.tsx", "src/library/chapters.ts"].map((f) => readFileSync(f, "utf8")).join("\n");
 const bookExists = (id) => stories.includes(`id: "${id}"`);
 const characterIds = new Set(CHARACTERS.map((c) => c.id));
 const worldIds = new Set(WORLDS.map((w) => w.id));
