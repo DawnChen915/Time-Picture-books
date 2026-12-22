@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { PUBLISHED } from "@/library";
+import { PUBLISHED_CHAPTER_BOOKS } from "@/library/chapters";
 import { ageLabel, rangeLabel, STAGES, stageAgeLabel, stageForAge } from "@/lib/stages";
 import { ROLE_LABEL, TEMPLATES } from "@/templates";
 import { useSavedFamily } from "./useSavedFamily";
@@ -30,7 +31,10 @@ export function Catalog({ custom = true }: { custom?: boolean }) {
 
       <ol className="relative space-y-12 border-l-2 border-dashed border-stone-200 pl-6 sm:pl-10">
         {STAGES.map((stage) => {
-          const library = PUBLISHED.filter((b) => b.stage === stage.id);
+          const library = [
+            ...PUBLISHED.map((b) => ({ ...b, length: `${b.pages.length} 页` })),
+            ...PUBLISHED_CHAPTER_BOOKS.map((b) => ({ ...b, length: `${b.chapters} 章 · 文字为主` })),
+          ].filter((b) => b.stage === stage.id);
           const templates = TEMPLATES.filter((t) => t.stage === stage.id);
           const isCurrent = current?.id === stage.id;
           return (
@@ -53,7 +57,7 @@ export function Catalog({ custom = true }: { custom?: boolean }) {
 
               {library.length > 0 && (
                 <>
-                  <h3 className="mb-3 text-sm font-medium text-stone-600">现成绘本 · 免费读</h3>
+                  <h3 className="mb-3 text-sm font-medium text-stone-600">{stage.id === "growing" ? "长篇故事" : "现成绘本"} · 免费读</h3>
                   <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
                     {library.map((b) => {
                       const Cover = b.cover;
@@ -65,7 +69,7 @@ export function Catalog({ custom = true }: { custom?: boolean }) {
                           <div className="p-3">
                             <div className="font-serif font-bold group-hover:text-accent">{b.title}</div>
                             <div className="mt-0.5 text-xs text-stone-400">
-                              {rangeLabel(b.ages)} · {b.pages.length} 页
+                              {rangeLabel(b.ages)} · {b.length}
                             </div>
                           </div>
                         </Link>

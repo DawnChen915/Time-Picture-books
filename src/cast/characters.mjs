@@ -19,7 +19,7 @@ export const CHARACTERS = [
     species: "狐狸（幼崽）",
     role: "小狐狸系列的主角，和妈妈住在大树根下的狐狸洞里",
     worldId: "fox-forest",
-    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf"],
+    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "share-a-winter"],
     look: {
       body: "小小的、圆润的幼狐，四条腿走路；小黑点眼睛，粉脸蛋；大大的、蓬松的尾巴。",
       colors: [
@@ -70,7 +70,7 @@ export const CHARACTERS = [
     species: "狐狸（成年）",
     role: "小狐狸的妈妈",
     worldId: "fox-forest",
-    books: ["red-scarf"],
+    books: ["red-scarf", "share-a-winter"],
     look: {
       body: "和小狐狸一样的长相和颜色，但比小狐狸高一半，腿和嘴巴更长，尾巴又大又蓬；表情比小狐狸柔和，眼神温柔。",
       colors: [
@@ -103,7 +103,7 @@ export const CHARACTERS = [
     species: "小鸟",
     role: "森林里的小鸟，帮大家找东西最积极",
     worldId: "fox-forest",
-    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf"],
+    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "share-a-winter"],
     look: {
       body: "圆滚滚的小鸟，小小的橘色嘴。",
       colors: [
@@ -133,7 +133,7 @@ export const CHARACTERS = [
     species: "兔子",
     role: "小狐狸在《好长好长的红围巾》里认识的新朋友",
     worldId: "fox-forest",
-    books: ["red-scarf", "angry-hedgehog"],
+    books: ["red-scarf", "angry-hedgehog", "share-a-winter"],
     look: {
       body: "跟小狐狸差不多大；长长的竖耳朵，圆圆的白尾巴，粉色小鼻子，小黑点眼睛，粉脸蛋。",
       colors: [
@@ -164,7 +164,7 @@ export const CHARACTERS = [
     species: "松鼠",
     role: "住在树洞里的邻居",
     worldId: "fox-forest",
-    books: ["red-berries", "red-scarf", "angry-hedgehog"],
+    books: ["red-berries", "red-scarf", "angry-hedgehog", "share-a-winter"],
     look: {
       body: "尾巴又大又蓬，比身子还大，卷在身后；耳朵尖上有一小簇毛；小黑点眼睛。",
       colors: [
@@ -192,7 +192,7 @@ export const CHARACTERS = [
     species: "青蛙",
     role: "住在池塘边，最不怕雨",
     worldId: "fox-forest",
-    books: ["rain-splash", "red-berries"],
+    books: ["rain-splash", "red-berries", "share-a-winter"],
     look: {
       body: "圆圆的身子，大圆眼睛长在头顶，粉脸蛋。",
       colors: [
@@ -221,7 +221,7 @@ export const CHARACTERS = [
     species: "蜗牛",
     role: "慢吞吞的朋友",
     worldId: "fox-forest",
-    books: ["rain-splash", "red-berries"],
+    books: ["rain-splash", "red-berries", "share-a-winter"],
     look: {
       body: "两根长长的触角，眼睛是触角顶上的两个小黑点；触角下面的头上只有一张小嘴，没有眼睛。",
       colors: [
@@ -251,7 +251,7 @@ export const CHARACTERS = [
     species: "刺猬（幼崽）",
     role: "《红果子不见了》里迷路的小刺猬，也是《小刺猬生气啦》的主角（这两只算同一只）",
     worldId: "fox-forest",
-    books: ["red-berries", "angry-hedgehog"],
+    books: ["red-berries", "angry-hedgehog", "share-a-winter"],
     look: {
       body: "圆滚滚的小刺猬，粉耳朵，小黑眼睛和小黑鼻子；平常刺是平顺的，都往后躺。",
       colors: [
@@ -294,7 +294,7 @@ export const CHARACTERS = [
     species: "刺猬（成年）",
     role: "小刺猬的妈妈",
     worldId: "fox-forest",
-    books: ["red-berries", "angry-hedgehog"],
+    books: ["red-berries", "angry-hedgehog", "share-a-winter"],
     look: {
       body: "大约是小刺猬的两倍高，刺永远是平顺的；表情柔和，眼睛弯弯的。",
       colors: [
@@ -312,6 +312,73 @@ export const CHARACTERS = [
     prompt: "刺猬妈妈：和小刺猬一样的刺猬，大约是小刺猬的两倍高，刺永远是平顺的，系着淡黄色的小白花围裙，表情柔和，眼睛弯弯的。",
     promptEn:
       "Mother Hedgehog: the same kind of hedgehog but about twice as tall as Little Hedgehog, gentle eyes and a kind smile, a pale yellow apron with small white flowers; her spines are always smooth",
+    guesses: [],
+  },
+
+  {
+    id: "little-reindeer",
+    name: "小驯鹿",
+    species: "驯鹿（幼崽）",
+    role: "冬天才来的朋友：跟着奶奶的队伍从北边来林子里过冬，春天河开以前回去",
+    worldId: "fox-forest",
+    books: ["share-a-winter"],
+    look: {
+      body: "比小狐狸大得多，小狐狸坐着只到它胸口，能驮着小狐狸和小刺猬跑；胖墩墩、毛茸茸，腿上一圈白毛，蹄子又大又圆；大大的圆眼睛。",
+      colors: [
+        { name: "灰棕色的厚毛（没有斑点）", hex: "#9C8268" },
+        { name: "奶白色的脖圈", hex: "#F3EBDC" },
+        { name: "冰蓝色的眼睛（冬天）", hex: "#5FB4D6" },
+        { name: "金色的眼睛（夏天）", hex: "#D9A93A" },
+      ],
+      outfit: "不穿衣服，没有缰绳和铃铛。",
+      props: "两只短短的、毛茸茸的小角；开春时掉一只，送给了小狐狸。",
+    },
+    personality: ["有礼貌，什么都要问一问", "说话直，不知道会让人难过；其实很怕孤单", "认路靠打招呼：每一棵树它都说过“你好”"],
+    ability: "隔着雪也闻得见埋在底下的东西，蹄子一刨就出来；大风雪里靠脚步声不走散。",
+    catchphrases: ["“你好。”（对树、对第一片叶子说）", "“绿的。”（叶子的味道）"],
+    sounds: ["咔嗒，咔嗒（走路时脚腕里响）"],
+    habits: ["见到什么都先说“你好”，再等它回答", "一上没有雪的冰就摔"],
+    likes: ["苔藓", "树", "刚长出来的叶子（没忍住，吃了两片）"],
+    fears: ["那种不会醒的睡：爷爷过了河就没有再醒"],
+    relations: [
+      { who: "grandma-reindeer", note: "奶奶" },
+      { who: "little-fox", note: "约好了明年冬天再来，小狐狸给它留着春天、夏天和秋天" },
+      { who: "little-hedgehog", note: "小刺猬以为它是一个梦" },
+    ],
+    drawingNotes: [
+      "模型很容易画成带白斑点的小梅花鹿，还会画得比小狐狸小：写明 plain coat with NO spots，much bigger than the fox。",
+      "眼睛要写 large bright ice-blue eyes，不然会变成深色。",
+    ],
+    references: [{ file: `${SHEET}小驯鹿.jpg`, note: "设定图：姿势、表情（最后一个是金色眼睛）、和小狐狸比大小、驯鹿奶奶" }],
+    prompt: "小驯鹿：胖墩墩、毛茸茸的驯鹿幼崽，比小狐狸大得多；灰棕色的厚毛，没有斑点，奶白色的脖圈，又大又圆的蹄子，头上两只短短的、毛茸茸的小角，大大的冰蓝色圆眼睛，不穿衣服。",
+    promptEn:
+      "Little Reindeer: a chubby, shaggy reindeer calf, much bigger than the little fox, thick plain grey-brown fur with NO spots, a big creamy-white ruff, big round dark hooves with white fur above them, two short fuzzy antlers, large bright ice-blue eyes; no clothes",
+    guesses: [],
+  },
+  {
+    id: "grandma-reindeer",
+    name: "驯鹿奶奶",
+    aliases: ["奶奶"],
+    species: "驯鹿（年老）",
+    role: "小驯鹿的奶奶，带着驯鹿队伍往南走、再往北回",
+    worldId: "fox-forest",
+    books: ["share-a-winter"],
+    look: {
+      body: "很大很老的驯鹿，角像两棵树，下巴底下一把长长的白胡子，眼睛半闭着。",
+      colors: [
+        { name: "灰棕色的毛，脸发灰", hex: "#8E7D6C" },
+        { name: "白胡子", hex: "#F3EBDC" },
+      ],
+      outfit: "不穿衣服。",
+    },
+    personality: ["慢，话少，喝半天茶才说一句", "耳朵很灵：“我听得见。”", "不讲大道理，只问问题"],
+    ability: "记得路，记得没有太阳的日子以后太阳会回来。",
+    catchphrases: ["“看夜这种事，从来也不是一个人看的。”", "“站到中间来。”"],
+    sounds: ["咔……嗒（走一步，歇一歇）"],
+    relations: [{ who: "little-reindeer", note: "孙辈" }],
+    references: [{ file: `${SHEET}小驯鹿.jpg`, note: "设定图右下角" }],
+    prompt: "驯鹿奶奶：很大很老的驯鹿，又宽又大的角，长长的白胡子一直垂到胸口，脸上的毛发灰，半闭着的蓝眼睛，很安详。",
+    promptEn: "Grandmother Reindeer: a big old reindeer with large wide branching antlers, a long shaggy white beard and ruff, a greying face and kind half-closed blue eyes",
     guesses: [],
   },
 

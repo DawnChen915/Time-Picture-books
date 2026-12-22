@@ -19,6 +19,8 @@
   --color-accent: var(--accent);
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-serif: "Songti SC", "Noto Serif SC", "STSong", serif;
+  /* 楷体, the face Chinese children learn to read in: long stories (ChapterReader). */
+  --font-story: "Kaiti SC", "STKaiti", "KaiTi", "LXGW WenKai", "Noto Serif SC", serif;
 }
 
 body {
@@ -41,6 +43,15 @@ html.tpb-immersive,
 html.tpb-immersive body {
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+/* A chapter's stretch of scarf knits itself in, row by row (KnitScarf). */
+@media (prefers-reduced-motion: no-preference) {
+  .knit-row { animation: knitrow 0.35s ease-out both; }
+}
+@keyframes knitrow {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Story text and buttons in the interactive reader (/play) rise in gently. */

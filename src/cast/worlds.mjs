@@ -27,8 +27,8 @@ export const WORLDS = [
     ],
     style:
       "简单可爱的卡通，松松的水彩加细细的铅笔线，白纸，柔和的湿边，看得见纸纹；动物圆润，小黑点眼睛，粉脸蛋。（系列第一本《小狐狸等天黑》是代码画的剪纸风，之后都是水彩，新书用水彩。）",
-    recurringCast: ["little-fox", "fox-mom", "bluebird", "little-rabbit", "squirrel", "little-frog", "little-snail", "little-hedgehog", "hedgehog-mom"],
-    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "angry-hedgehog"],
+    recurringCast: ["little-fox", "fox-mom", "bluebird", "little-rabbit", "squirrel", "little-frog", "little-snail", "little-hedgehog", "hedgehog-mom", "little-reindeer", "grandma-reindeer"],
+    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "angry-hedgehog", "share-a-winter"],
     rules: [
       "新书优先用森林和小木屋的角色（用户更喜欢小动物主角）。",
       "文字里不写数字：模型数不清篮子里有几个果子。",
@@ -36,8 +36,10 @@ export const WORLDS = [
       "红围巾只在冬天戴。",
       "上一本的东西会在下一本出现：红果子 → 红果子茶、红毛线。",
       "结尾不讲道理。",
+      "谁冬天睡觉、谁醒着是定好的（《分你一个冬天》）：小刺猬一家、小青蛙、小蜗牛从立冬睡到惊蛰打雷；小狐狸、妈妈、小兔子、松鼠、小蓝鸟醒着；小驯鹿只在冬天来。",
     ],
     references: [
+      { file: "代码绘本样张/角色设定/刺猬家里面.jpg", note: "刺猬家里面，冬天睡觉的叶子窝" },
       { file: "代码绘本样张/角色设定/冬天的狐狸洞.jpg", note: "狐狸洞里面，冬天" },
       { file: "代码绘本样张/角色设定/狐狸洞外面-冬天.jpg", note: "狐狸洞外面，冬天黄昏" },
       { file: "代码绘本样张/角色设定/参考/狐狸洞-秋.jpg", note: "狐狸洞里面，秋天" },

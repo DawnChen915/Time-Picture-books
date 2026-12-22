@@ -8,6 +8,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { CHARACTERS, WORLDS } from "@/cast";
 import { getLibraryBook } from "@/library";
+import { getChapterBook } from "@/library/chapters";
 import * as ops from "../../scripts/workbench/ops.mjs";
 import * as draw from "../../scripts/workbench/draw.mjs";
 import { checkLogin, drawImage, geminiSetup, ratioOf } from "../../scripts/workbench/gemini.mjs";
@@ -34,7 +35,7 @@ export function castLibrary() {
   const ids = new Set([...CHARACTERS.flatMap((c) => c.books), ...WORLDS.flatMap((w) => w.books)]);
   const books: Record<string, { title: string; summary: string; cover: string | null }> = {};
   for (const id of ids) {
-    const b = getLibraryBook(id);
+    const b = getLibraryBook(id) ?? getChapterBook(id);
     books[id] = {
       title: b?.title ?? `（找不到 ${id}）`,
       summary: b?.summary ?? "",
