@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { chapterName, getChapterBook } from "@/library/chapters";
 import type { Block, Chapter } from "@/lib/chapters";
+import { ChapterAudio } from "./ChapterAudio";
 import { KnitScarf } from "./KnitScarf";
 import { useReadingProgress } from "./useReadingProgress";
 
@@ -109,6 +110,9 @@ export function ChapterReader({ id, number, chapter, nextTitle }: { id: string; 
             </p>
           )}
           <h1 className="mt-1 text-balance font-serif text-[1.7em] font-bold leading-snug">{chapter.title}</h1>
+          {chapter.audio && number !== "notes" && (
+            <ChapterAudio {...chapter.audio} title={`${chapterName(number)} ${chapter.title}`} book={book.title} cover={`/library/${id}/cover.jpg`} onEnd={() => finish(number)} />
+          )}
         </header>
         <Passage blocks={chapter.blocks} indent={number !== "notes"} />
       </article>
