@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isDrawing } from "@/lib/drawing";
 import { deleteFamilyFiles, isRole, readDescription, replaceMember, savePhoto } from "@/lib/members";
 import { publicFamily } from "@/lib/publicFamily";
 import { loadFamily, updateFamily } from "@/lib/storage";
@@ -26,7 +27,7 @@ export async function PUT(req: Request, { params }: Ctx) {
 
   let orphaned: string[] = [];
   const family = await updateFamily(id, (f) => {
-    if (f.members[role]?.avatar.status === "generating") throw new Error("busy");
+    if (isDrawing(f.members[role]?.avatar)) throw new Error("busy");
     orphaned = replaceMember(f, role, { photo, description: readDescription(form, "description") });
   }).catch((err: Error) => err);
   if (family instanceof Error) {

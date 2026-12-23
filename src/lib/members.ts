@@ -13,13 +13,20 @@ export interface PhotoUpload {
   mimeType: string;
 }
 
+/** What is wrong with an uploaded photo, or null when it is fine (or none was sent). */
+export function photoProblem(role: Role, photo: FormDataEntryValue | null): string | null {
+  if (!(photo instanceof File) || photo.size === 0) return null;
+  if (!PHOTO_TYPES[photo.type]) return `${ROLE_LABEL[role]}的照片请用 JPG、PNG 或 WebP`;
+  if (photo.size > MAX_PHOTO_BYTES) return `${ROLE_LABEL[role]}的照片太大了，请小于 10MB`;
+  return null;
+}
+
 /** Validate and store an uploaded photo. Returns null when no photo was sent, or an error message. */
 export async function savePhoto(familyId: string, role: Role, photo: FormDataEntryValue | null): Promise<PhotoUpload | null | string> {
   if (!(photo instanceof File) || photo.size === 0) return null;
-  const ext = PHOTO_TYPES[photo.type];
-  if (!ext) return `${ROLE_LABEL[role]}的照片请用 JPG、PNG 或 WebP`;
-  if (photo.size > MAX_PHOTO_BYTES) return `${ROLE_LABEL[role]}的照片太大了，请小于 10MB`;
-  const file = `photo-${role}-${Date.now()}.${ext}`;
+  const problem = photoProblem(role, photo);
+  if (problem) return problem;
+  const file = `photo-${role}-${Date.now()}.${PHOTO_TYPES[photo.type]}`;
   await saveAsset("families", familyId, file, Buffer.from(await photo.arrayBuffer()));
   return { file, mimeType: photo.type };
 }

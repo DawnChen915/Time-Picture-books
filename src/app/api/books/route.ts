@@ -1,6 +1,7 @@
 import { nanoid } from "nanoid";
 import { NextResponse } from "next/server";
-import { deleteFamilyFiles, readDescription, replaceMember, savePhoto, type PhotoUpload } from "@/lib/members";
+import { isDrawing } from "@/lib/drawing";
+import { deleteFamilyFiles, photoProblem, readDescription, replaceMember, savePhoto, type PhotoUpload } from "@/lib/members";
 import { listBooks, loadFamily, saveBook, saveFamily, updateFamily } from "@/lib/storage";
 import { ChildInfoSchema, getSlot, type Book, type BookSummary, type Family } from "@/lib/types";
 import { fillName, getTemplate, type Role } from "@/templates";
@@ -68,6 +69,12 @@ export async function POST(req: Request) {
   const now = new Date().toISOString();
   const familyId = existing?.id ?? nanoid(12);
 
+  // Check every photo before storing any, so a rejected form leaves no photos behind.
+  for (const role of template.cast) {
+    const problem = photoProblem(role, form.get(`photo_${role}`));
+    if (problem) return bad(problem);
+  }
+
   // Store new photos first (outside the record lock), then apply all changes in one update.
   const uploads: Partial<Record<Role, { photo: PhotoUpload | null; description: string }>> = {};
   for (const role of template.cast) {
@@ -83,7 +90,11 @@ export async function POST(req: Request) {
   const apply = (f: Family) => {
     if (info.success) Object.assign(f, info.data);
     for (const [role, input] of Object.entries(uploads) as [Role, NonNullable<(typeof uploads)[Role]>][]) {
-      if (f.members[role]?.avatar.status === "generating") continue; // being redrawn right now; keep that one
+      if (isDrawing(f.members[role]?.avatar)) {
+        // Being redrawn right now: keep that one and drop the photo just uploaded.
+        if (input.photo) orphaned.push(input.photo.file);
+        continue;
+      }
       orphaned.push(...replaceMember(f, role, input));
     }
     f.updatedAt = now;

@@ -2,12 +2,10 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getCharacter, getWorld } from "@/cast";
 import { getTemplate, guestsFor, HOUSE_STYLE, ROLE_TOKEN, type Role } from "@/templates";
-import { generateImage, MAX_GENERATION_MS } from "./images";
+import { isDrawing } from "./drawing";
+import { generateImage } from "./images";
 import { deleteAsset, loadFamily, readAsset, saveAsset, updateBook, updateFamily } from "./storage";
 import { getSlot, type Family, type Illustration } from "./types";
-
-// A job still marked "generating" after this long was interrupted (server restart, crash) and can be restarted.
-const STALE_MS = MAX_GENERATION_MS;
 
 export class IllustrationBusyError extends Error {}
 
@@ -89,9 +87,8 @@ async function runIllustration(opts: {
   label: string;
 }) {
   const { state, ill } = await opts.claim((ill) => {
-    const busy = ill.status === "generating" && ill.startedAt && Date.now() - Date.parse(ill.startedAt) < STALE_MS;
     if (ill.status === "done") return "done";
-    if (busy) return "busy";
+    if (isDrawing(ill)) return "busy";
     ill.status = "generating";
     ill.startedAt = new Date().toISOString();
     ill.error = undefined;
