@@ -27,8 +27,11 @@ export interface ImageProvider {
 export const MAX_ATTEMPTS = Math.max(1, Number(process.env.IMAGE_MAX_ATTEMPTS ?? 3));
 const BACKOFF_MS = [3_000, 10_000, 20_000];
 
-/** Longest one generateImage call can take, used to tell a stuck job from a slow one. */
-export const MAX_GENERATION_MS = MAX_ATTEMPTS * TIMEOUT_MS + BACKOFF_MS.slice(0, MAX_ATTEMPTS - 1).reduce((a, b) => a + b, 0) + 60_000;
+/**
+ * Longest a live job can go without a sign of life: `onRetry` fires before each wait, so that is one
+ * wait plus one attempt, with a minute to spare. Used to tell an interrupted job from a slow one.
+ */
+export const MAX_ATTEMPT_GAP_MS = Math.max(...BACKOFF_MS) + TIMEOUT_MS + 60_000;
 
 /**
  * Pick the image backend. Set IMAGE_PROVIDER=placeholder to develop without an
