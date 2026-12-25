@@ -31,7 +31,7 @@ function Passage({ blocks, indent }: { blocks: Block[]; indent: boolean }) {
         <figure key={i} className="my-[1.6em] sm:-mx-12">
           {/* The pictures fade out into white paper; multiplying makes that paper the page's own colour. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.src} alt={b.caption} width={1600} height={1067} className="h-auto w-full mix-blend-multiply" />
+          <img src={b.src} alt={b.caption} width={1600} height={1067} loading="lazy" className="h-auto w-full mix-blend-multiply" />
         </figure>
       );
     return (

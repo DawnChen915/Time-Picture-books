@@ -1,0 +1,144 @@
+// 把一章里剪出来的朗读和插图合成一集竖屏短视频（1080×1920，30 帧）。
+//
+//   node 合成.mjs 7             → 第七集-假春天.mp4 和 第七集-封面.jpg
+//   node 合成.mjs 7 --stills    只出每句一张的静帧，存进 .drafts/video/07/，看排版用
+//
+// 剪辑表是 07.json：每句从整章录音（.drafts/narration/share-a-winter/07/chapter.wav）的几秒剪到几秒、
+// 后面停多久、字幕怎么断行、镜头推到哪。画面怎么画在 画面.html，围巾的颜色取自 src/library/chapters.ts。
+// 用本机的 Chrome 或 Edge 画帧；ffmpeg 取 $FFMPEG，或者 Python 的 imageio-ffmpeg。
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, "../../..");
+const n = Number(process.argv[2]), nn = String(n).padStart(2, "0"), stills = process.argv.includes("--stills");
+if (!n) throw new Error("用法：node 合成.mjs <第几章> [--stills]");
+const ep = JSON.parse(readFileSync(path.join(here, `${nn}.json`), "utf8"));
+const work = path.join(repo, ".drafts/video", nn);
+mkdirSync(work, { recursive: true });
+const FPS = 30, TABS = 3, name = path.join(here, `${ep.episode}-`);
+const ffmpeg = process.env.FFMPEG || execFileSync("python", ["-c", "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"], { env: { ...process.env, PYTHONIOENCODING: "utf-8" } }).toString("utf8").trim();
+
+// ---------- 声音 ----------
+const wav = readFileSync(path.join(repo, ".drafts/narration/share-a-winter", nn, "chapter.wav")), RATE = wav.readUInt32LE(24);
+const voice = new Int16Array(wav.buffer.slice(wav.byteOffset + 44, wav.byteOffset + 44 + ((wav.length - 44) & ~1)));
+let t = 0.3;
+for (const s of ep.shots) {
+  for (const l of s.lines) { l.start = t; l.end = t + l.cut[1] - l.cut[0]; t = l.end + l.after; }
+  s.start = s === ep.shots[0] ? 0 : s.lines[0] ? s.lines[0].start - (s.hard ? 0.04 : 0.15) : t;
+  t += s.seconds ?? 0; // 没有朗读的画面（织围巾）自己说停多久
+}
+ep.shots.forEach((s, i) => (s.end = ep.shots[i + 1]?.start ?? t));
+ep.seconds = t;
+const mix = new Float32Array(Math.ceil(t * RATE));
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+for (const l of ep.shots.flatMap((s) => s.lines)) {
+  const from = Math.round(l.cut[0] * RATE), len = Math.round((l.cut[1] - l.cut[0]) * RATE), at = Math.round(l.start * RATE), f = RATE * 0.012;
+  for (let i = 0; i < len; i++) mix[at + i] += (voice[from + i] / 32768) * Math.min(1, i / f, (len - i) / f);
+  if (l.crack) for (let c = 0; c < 9; c++) { // 冰裂：一串越来越稀的脆响
+    const p = at + Math.round((c ** 1.4 * 0.022 + 0.01) * RATE), a = 0.16 * 0.78 ** c, d = RATE * 0.012; let last = 0;
+    for (let i = 0; i < d * 6 && p + i < mix.length; i++) { const v = rnd(); mix[p + i] += a * (v - last) * Math.exp(-i / d); last = v; }
+  }
+}
+for (const l of ep.shots.flatMap((s) => s.lines)) if (l.rustle) { // 叶子哗啦一下
+  const at = Math.round((l.start + 0.05) * RATE); let a = 0, b = 0;
+  for (let i = 0; i < RATE * 1.1 && at + i < mix.length; i++) { const s = i / RATE, v = rnd(); a += 0.45 * (v - a); b += 0.08 * (v - b); mix[at + i] += (a - b) * 0.2 * Math.min(1, s / 0.03) * Math.exp(-s * 4.2) * (0.6 + 0.4 * Math.sin(s * 47) * Math.sin(s * 23)); }
+}
+{ // 很轻的风声，垫在下面，句子之间不至于死静
+  let a = 0, b = 0, loud = 1;
+  for (let i = 0; i < mix.length; i++) {
+    if (i % 200 === 0) loud += ((ep.shots.findLast((x) => i / RATE >= x.start)?.wind ?? 1) - loud) * (200 / RATE / 0.6); // 一幕可以要大一点的风，慢慢变
+    const s = i / RATE, k = 0.035 + 0.02 * Math.sin(s * 0.7) + 0.012 * Math.sin(s * 1.9 + 1);
+    a += k * (rnd() - a); b += k * (a - b);
+    mix[i] += b * loud * (0.075 + 0.03 * Math.sin(s * 0.53 + 2)) * Math.min(1, s / 0.6, (t - s) / 0.9);
+  }
+}
+const pcm = Buffer.alloc(44 + mix.length * 2);
+wav.copy(pcm, 0, 0, 44); pcm.writeUInt32LE(36 + mix.length * 2, 4); pcm.writeUInt32LE(mix.length * 2, 40);
+mix.forEach((v, i) => pcm.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), 44 + i * 2));
+const sound = path.join(work, "声音.wav");
+writeFileSync(sound, pcm);
+console.log(`${ep.episode} ${ep.title}：${t.toFixed(1)} 秒，${ep.shots.flatMap((s) => s.lines).length} 句`);
+
+// ---------- 页面 ----------
+ep.scarf = Function(`return ${readFileSync(path.join(repo, "src/library/chapters.ts"), "utf8").match(/scarf: (\[[\s\S]*?\n {2}\]),/)[1]}`)();
+const missing = [];
+ep.images = Object.fromEntries([...new Set([...ep.shots.map((s) => s.img), ep.cover.img].filter(Boolean))].map((f) => {
+  const file = path.join(here, f);
+  if (!existsSync(file)) { missing.push(f); return [f, `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000"><rect width="1500" height="1000" fill="#d8e4ea"/></svg>')}`]; }
+  return [f, `data:image/jpeg;base64,${readFileSync(file).toString("base64")}`];
+}));
+if (missing.length) { console.log(`还没有的图先用灰底代替：${missing.join("、")}`); if (!stills) process.exit(1); }
+const html = path.join(work, "画面.html");
+writeFileSync(html, readFileSync(path.join(here, "画面.html"), "utf8").replace("/*EP*/null", () => JSON.stringify(ep)));
+
+const browser = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
+const open = []; // 每个画帧的浏览器单独开一个：同一个浏览器里的几个标签页会挤在一个核上
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function tab() {
+  const port = 9400 + Math.floor(Math.random() * 20000), profile = mkdtempSync(path.join(os.tmpdir(), "tpb-video-"));
+  const chrome = spawn(browser, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--mute-audio", "--no-first-run", "--no-default-browser-check", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "about:blank"], { stdio: "ignore" });
+  open.push({ chrome, profile });
+  let target;
+  for (let k = 0; k < 60 && !target; k++) target = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" }).then((r) => r.json()).catch(() => sleep(250));
+  if (!target) throw new Error("浏览器没有启动");
+  const ws = new WebSocket(target.webSocketDebuggerUrl), waiting = new Map(); let id = 0;
+  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+  ws.onmessage = (e) => { const m = JSON.parse(e.data), w = waiting.get(m.id); if (w) { waiting.delete(m.id); m.error ? w[1](new Error(m.error.message)) : w[0](m.result); } };
+  const send = (method, params = {}) => new Promise((ok, no) => {
+    const me = ++id, late = setTimeout(() => { waiting.delete(me); no(new Error("浏览器 20 秒没有回应")); }, 20000);
+    waiting.set(me, [(v) => (clearTimeout(late), ok(v)), (e) => (clearTimeout(late), no(e))]);
+    ws.send(JSON.stringify({ id: me, method, params }));
+  });
+  const run = async (expression) => { const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
+  await send("Page.navigate", { url: `${pathToFileURL(html).href}#take` });
+  for (let k = 0; k < 120 && (await run("typeof window.ready").catch(() => "")) !== "object"; k++) await sleep(100);
+  const info = await run("window.ready");
+  if (!info.font) console.log("没有找到 Noto Serif SC，字幕会用别的宋体");
+  return run;
+}
+const jpeg = (url) => Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
+
+try {
+  if (stills) {
+    const run = await tab(), lines = ep.shots.flatMap((s) => s.lines);
+    for (const [i, l] of lines.entries()) writeFileSync(path.join(work, `句${String(i + 1).padStart(2, "0")}.jpg`), jpeg(await run(`renderAt(${l.end - 0.05}, 0.85)`)));
+    writeFileSync(path.join(work, "句99-结尾.jpg"), jpeg(await run(`renderAt(${ep.seconds - 0.5}, 0.85)`)));
+    writeFileSync(path.join(work, "封面.jpg"), jpeg(await run("renderCover()")));
+    console.log(`静帧在 ${work}`);
+  } else {
+    // 响度：抖音这类平台大约 -16 LUFS，先量再调
+    const norm = "loudnorm=I=-16:TP=-1.5:LRA=11", log = spawnSync(ffmpeg, ["-hide_banner", "-i", sound, "-af", `${norm}:print_format=json`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
+    const m = JSON.parse(log.slice(log.lastIndexOf("{"), log.lastIndexOf("}") + 1));
+    const file = `${name}${ep.title}.mp4`, part = path.join(work, "成片.mp4"), frames = Math.round(ep.seconds * FPS), t0 = Date.now();
+    const enc = spawn(ffmpeg, ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-i", sound,
+      "-af", `${norm}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000`,
+      "-vf", "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+      "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", part], { stdio: ["pipe", "inherit", "inherit"] });
+    const closed = new Promise((r) => enc.on("close", r)), ready = new Map(); let want = 0, next = 0, line = Promise.resolve();
+    const flush = async () => {
+      while (ready.has(want)) { const b = ready.get(want); ready.delete(want++); if (!enc.stdin.write(b)) await new Promise((r) => enc.stdin.once("drain", r)); if (want % 450 === 0) console.log(`${want}/${frames} 帧，${((Date.now() - t0) / 1000).toFixed(0)} 秒`); }
+      if (want === frames) enc.stdin.end();
+    };
+    await Promise.all(Array.from({ length: TABS }, async (_, k) => {
+      const run = await tab();
+      if (!k) writeFileSync(`${name}封面.jpg`, jpeg(await run("renderCover()")));
+      for (let f; (f = next++) < frames; ) {
+        while (f - want > 90) await sleep(20);
+        ready.set(f, jpeg(await run(`renderAt(${f / FPS})`).catch(() => run(`renderAt(${f / FPS})`)))); // 卡住就再画一次：同一个时间画出来的总是一样
+        await (line = line.then(() => (want < frames ? flush() : null)));
+      }
+    }));
+    if (await closed) throw new Error("ffmpeg 出错了");
+    copyFileSync(part, file);
+    console.log(`${path.relative(repo, file)}：${(statSync(file).size / 1048576).toFixed(1)} MB，用了 ${((Date.now() - t0) / 1000).toFixed(0)} 秒`);
+  }
+} finally {
+  for (const o of open) o.chrome.kill();
+  await sleep(800);
+  for (const o of open) try { rmSync(o.profile, { recursive: true, force: true, maxRetries: 5 }); } catch { /* 浏览器还没退干净，系统会清理临时文件夹 */ }
+}
+process.exit(0);

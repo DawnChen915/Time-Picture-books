@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>分你一个冬天 · 短视频画面</title>
+<style>html,body{margin:0;background:#222}canvas{display:block;margin:0 auto;height:100vh;width:auto}</style></head>
+<body><canvas id="out" width="1080" height="1920"></canvas>
+<script>
+// 一集的画面。合成.mjs 把 EP（剪辑表、每句的时间、图片）放进来，再一帧一帧地取；画什么只取决于时间 t。
+const EP = /*EP*/null;
+const W = 1080, H = 1920, PAPER = "#fffaf3", INK = "#3a322d", SOFT = "#8a7d72", ACCENT = "#d9704f";
+const PIC = { y: 238, h: 1050 };         // 图的窗口，左右顶到边
+const SERIF = '"Noto Serif SC", serif';
+const out = document.getElementById("out"), g = out.getContext("2d");
+const pic = Object.assign(document.createElement("canvas"), { width: W, height: PIC.h }), p = pic.getContext("2d");
+g.imageSmoothingQuality = p.imageSmoothingQuality = "high";
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k = clamp(k), k * k * (3 - 2 * k)), out3 = (k) => 1 - (1 - clamp(k)) ** 3;
+const images = {};
+
+/** 镜头：[横, 竖, 放大]，横竖是图上哪一点放在窗口正中（0–1），放大 1 = 图和窗口一样高。 */
+function camera(shot, t) {
+  let c = shot.cam;
+  for (const l of shot.lines) {
+    if (!l.cam || t < l.start) continue;
+    const long = l.fast ? 0.45 : l.end - l.start + Math.min(l.after, 0.5);
+    const k = l.fast ? out3((t - l.start) / long) : ease((t - l.start) / long);
+    c = c.map((v, i) => mix(v, l.cam[i], k));
+  }
+  // 一直有一点点往里推，画面不会死住
+  return [c[0], c[1], c[2] * (1 + 0.035 * clamp((t - shot.start) / Math.max(8, shot.end - shot.start)))];
+}
+
+function drawPicture(shot, t, alpha) {
+  const im = images[shot.img], [cx, cy, z] = camera(shot, t);
+  const h = PIC.h * z, w = (h * im.width) / im.height;
+  let x = W / 2 - cx * w, y = PIC.h / 2 - cy * h;
+  if (w >= W) x = clamp(x, W - w, 0);
+  if (h >= PIC.h) y = clamp(y, PIC.h - h, 0);
+  if (shot.shake) { const s = t - shot.start, a = 16 * Math.exp(-s * 7); x += a * Math.sin(s * 71); y += a * Math.cos(s * 83); }
+  p.globalAlpha = alpha;
+  p.drawImage(im, x, y, w, h);
+  p.globalAlpha = 1;
+  // 冷天里呼出来的白气
+  for (const [bx, by, dir] of shot.breath ?? []) for (let n = 0; n < 3; n++) {
+    const age = ((t - shot.start + 2.7 + n * 0.9) % 2.7) / 2.7, r = (18 + 60 * age) * z;
+    const px = x + bx * w + dir * 70 * age * z, py = y + by * h - 46 * age * z, a = 0.5 * alpha * Math.sin(Math.PI * age) ** 1.5;
+    const q = p.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(1, "rgba(255,255,255,0)");
+    p.fillStyle = q; p.fillRect(px - r, py - r, 2 * r, 2 * r);
+  }
+}
+
+// ---- 围巾：和网站 KnitScarf.tsx 一样的针脚，横着放 ----
+const ACROSS = 7, SW = 9, SH = 8;
+const blend = (a, b, k) => { const n = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), [x, y] = [n(a), n(b)]; return `rgb(${x.map((v, i) => Math.round(mix(v, y[i], k))).join(",")})`; };
+function row(band, r, rows, at, alpha) {
+  const squeeze = band.tight ? 0.74 : 1, wobble = Math.sin(at * 0.13) * 1.1, mid = (ACROSS * SW) / 2;
+  const P = (u, v) => `${v.toFixed(1)} ${((u - mid) * squeeze + mid + wobble + 3).toFixed(1)}`;
+  const color = (s) => (band.lastRow && r === rows - 1 ? band.lastRow : band.thread && r === Math.floor(rows / 2) ? band.thread : band.eyes && r === Math.floor(rows / 2) && (s === 2 || s === 4) ? band.eyes : band.color);
+  g.globalAlpha = alpha;
+  for (let s = 0; s < ACROSS; s++) {
+    const u = s * SW, v = at, c = color(s);
+    g.fillStyle = blend(c, "#4B3A35", 0.3);
+    g.fill(new Path2D(`M${P(u, v)}L${P(u + SW, v)}L${P(u + SW, v + SH + 0.6)}L${P(u, v + SH + 0.6)}Z`));
+    g.strokeStyle = blend(c, "#FFFFFF", 0.12); g.lineWidth = 3; g.lineCap = "round";
+    g.stroke(new Path2D(`M${P(u + 1.7, v + 0.6)}Q${P(u + 3.4, v + 3.4)} ${P(u + SW / 2 - 0.5, v + SH - 0.6)}M${P(u + SW - 1.7, v + 0.6)}Q${P(u + SW - 3.4, v + 3.4)} ${P(u + SW / 2 + 0.5, v + SH - 0.6)}`));
+  }
+  g.globalAlpha = 1;
+}
+function drawScarf(t, start, alpha) {
+  const bands = EP.scarf, all = bands.filter((b) => b && !b.fresh).reduce((n, b) => n + b.rows, 0) * SH;
+  const scale = 880 / all, left = (W - 880) / 2, top = 800;
+  g.save(); g.translate(left, top); g.scale(scale, scale);
+  if (bands.slice(0, EP.chapter).some(Boolean)) {
+    g.globalAlpha = 0.7 * alpha; g.strokeStyle = "#D6C9BA"; g.lineWidth = 1.5; g.setLineDash([3, 6]);
+    g.stroke(new Path2D(`M0 3H${all}M0 ${ACROSS * SW + 3}H${all}`));
+  } else { // 一行还没织：一条空围巾的样子，两头带穗子
+    g.globalAlpha = alpha; g.fillStyle = "#F6ECDF"; g.strokeStyle = "#B7A390"; g.lineWidth = 2; g.setLineDash([8, 7]);
+    const p = new Path2D(); p.roundRect(16, 3, all - 32, ACROSS * SW, 6); g.fill(p); g.stroke(p); g.setLineDash([]);
+    for (let k = 0; k < 6; k++) g.stroke(new Path2D(`M14 ${9 + k * 10.4}h-14M${all - 14} ${9 + k * 10.4}h14`));
+  }
+  g.setLineDash([]); g.globalAlpha = 1;
+  let at = 0;
+  bands.slice(0, EP.chapter).forEach((b, i) => {
+    if (!b || b.fresh) return;
+    for (let r = 0; r < b.rows; r++) {
+      const fresh = i === EP.chapter - 1 ? clamp((t - start - 0.35 - r * 0.15) / 0.2) : 1;
+      if (b.skipped) { g.globalAlpha = alpha * fresh; g.strokeStyle = "#B7A390"; g.lineWidth = 1.4; for (const u of [14, 34, 54]) g.stroke(new Path2D(`M${at + r * SH} ${u}h${SH}`)); g.globalAlpha = 1; }
+      else if (fresh > 0) row(b, r, b.rows, at + r * SH, alpha * fresh);
+    }
+    if (b.hole) { g.globalAlpha = alpha; g.fillStyle = PAPER; g.beginPath(); g.arc(at + (b.rows * SH) / 2, (ACROSS * SW) / 2 + 3, 12.5, 0, 7); g.fill(); g.globalAlpha = 1; }
+    at += b.rows * SH;
+  });
+  g.restore();
+}
+
+function words(text, x, y, font, color, alpha = 1, gap = 1.45) {
+  const size = +font.match(/(\d+)px/)[1], rows = text.split("|");
+  g.font = font; g.fillStyle = color; g.globalAlpha = alpha; g.textAlign = "center"; g.textBaseline = "middle";
+  rows.forEach((r, i) => {
+    // 行首的引号悬在外面，字才看着居中
+    const hang = (r.startsWith("“") ? g.measureText("“").width : 0) - (r.match(/[，。！？”]+$/) ? g.measureText(r.match(/[，。！？”]+$/)[0]).width : 0);
+    g.fillText(r, x - hang / 2, y + (i - (rows.length - 1) / 2) * size * gap);
+  });
+  g.globalAlpha = 1;
+}
+
+function header(alpha = 1) {
+  words("分你一个冬天", W / 2, 150, `700 46px ${SERIF}`, INK, alpha);
+  words(`${EP.episode} · ${EP.title}`, W / 2, 210, `500 30px ${SERIF}`, SOFT, alpha);
+}
+
+function paint(t) {
+  g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  const shots = EP.shots, now = shots.findLastIndex((s) => t >= s.start), s = shots[Math.max(0, now)];
+  const next = shots[now + 1], FADE = 0.45, k = next && !next.hard ? clamp((t - (next.start - FADE)) / FADE) : 0;
+  if (s.img) {
+    p.fillStyle = "#fff"; p.fillRect(0, 0, W, PIC.h);
+    drawPicture(s, t, 1);
+    if (k && next.img) drawPicture(next, t, k);
+    if (k && !next.img) { p.fillStyle = `rgba(255,255,255,${k})`; p.fillRect(0, 0, W, PIC.h); }
+    for (const [from, to] of [[0, 90], [PIC.h, PIC.h - 90]]) { const q = p.createLinearGradient(0, from, 0, to); q.addColorStop(0, "#fff"); q.addColorStop(1, "rgba(255,255,255,0)"); p.fillStyle = q; p.fillRect(0, Math.min(from, to), W, 90); }
+    g.globalCompositeOperation = "multiply"; g.drawImage(pic, 0, PIC.y); g.globalCompositeOperation = "source-over";
+  }
+  if (s.scarf) {
+    const a = ease((t - s.start) / 0.5);
+    drawScarf(t, s.start, a);
+    words(EP.card?.[0] ?? "今天织上去的：", W / 2, 650, `500 38px ${SERIF}`, SOFT, a);
+    words(EP.card?.[1] ?? EP.scarf[EP.chapter - 1].label, W / 2, 722, `700 50px ${SERIF}`, INK, a);
+    words(`下一集：${EP.next}`, W / 2, 1080, `700 50px ${SERIF}`, ACCENT, ease((t - s.start - 1.1) / 0.4));
+  }
+  header(1);
+  const lines = shots.flatMap((x) => x.lines), l = lines.findLast((x) => t >= x.start - 0.05);
+  if (l) {
+    const stay = Math.min(l.after, 0.9), a = Math.min(clamp((t - l.start + 0.05) / 0.12), 1 - clamp((t - l.end - stay + 0.12) / 0.12));
+    if (l.big) { const z = Math.round(92 * (1 + 0.22 * Math.exp(-(t - l.start + 0.05) * 9))); words(l.text, W / 2, 1392, `800 ${z}px ${SERIF}`, INK, a); }
+    else words(l.text, W / 2, 1392, `600 62px ${SERIF}`, INK, a);
+  }
+  words("时光绘本", W / 2, 1530, `700 34px ${SERIF}`, SOFT);
+  const end = EP.seconds; if (t > end - 0.25) { g.globalAlpha = ease((t - end + 0.25) / 0.25); g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+}
+
+/** 封面：一张图，一句话，集数。 */
+function cover() {
+  const c = EP.cover, shot = { img: c.img, cam: c.cam, lines: [], start: 0, end: 1 };
+  g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  p.fillStyle = "#fff"; p.fillRect(0, 0, W, PIC.h); drawPicture(shot, 0, 1);
+  for (const [from, to] of [[0, 90], [PIC.h, PIC.h - 90]]) { const q = p.createLinearGradient(0, from, 0, to); q.addColorStop(0, "#fff"); q.addColorStop(1, "rgba(255,255,255,0)"); p.fillStyle = q; p.fillRect(0, Math.min(from, to), W, 90); }
+  g.globalCompositeOperation = "multiply"; g.drawImage(pic, 0, 575); g.globalCompositeOperation = "source-over";
+  words(c.text.join("|"), W / 2, 470, `900 118px ${SERIF}`, INK, 1, 1.35);
+  words("分你一个冬天", W / 2, 285, `700 46px ${SERIF}`, SOFT);
+  words(`${EP.episode} · ${EP.title}`, W / 2, 1646, `700 52px ${SERIF}`, ACCENT);
+}
+const shot = (q) => out.toDataURL("image/jpeg", q);
+window.renderAt = (t, q = 0.95) => (paint(t), shot(q));
+window.renderCover = () => (cover(), shot(0.93));
+window.ready = (async () => {
+  await Promise.all(Object.entries(EP.images).map(async ([k, src]) => {
+    const im = new Image(); im.src = src; await im.decode();
+    // 水彩纸不是纯白：提到纯白，叠在米色页面上才看不出方框（同 install.py）
+    const c = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height }), x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
+    for (let i = 0; i < d.data.length; i++) if (i % 4 < 3) d.data[i] = Math.min(255, (d.data[i] * 255) / 240);
+    x.putImageData(d, 0, 0); images[k] = await createImageBitmap(c);
+  }));
+  await Promise.all([500, 600, 700, 800, 900].map((w) => document.fonts.load(`${w} 40px ${SERIF}`, "冬")));
+  return { font: document.fonts.check(`600 40px "Noto Serif SC"`, "冬") };
+})();
+if (!location.hash) window.ready.then(() => { const t0 = performance.now(); (function f() { paint(((performance.now() - t0) / 1000) % EP.seconds); requestAnimationFrame(f); })(); });
+</script></body></html>
