@@ -766,3 +766,26 @@ export function playSpit() {
   breath(a, out, a.currentTime, 0.34, 2600, 700, 0.42, 0.7);
   playSplash(0.32);
 }
+
+/** 嗯——: a hum with the mouth shut. long: somebody trying hard; otherwise a short “nn-nn” for not yet. */
+export function playMm(low = false, long = false, delay = 0) {
+  const p = low ? 140 : 300;
+  if (long) voice({ pitch: [[0, p], [0.5, p * 1.18], [1.25, p * 1.3], [1.4, p * 0.95]], vowel: [[0, 260], [1.4, 380]], shake: [17, 0.35], level: 0.42, q: 1.3 }, delay);
+  else for (const [d, k] of [[0, 1.1], [0.34, 0.9]]) voice({ pitch: [[0, p * k], [0.24, p * k * 0.92]], vowel: [[0, 320], [0.24, 280]], level: 0.36, q: 1.3 }, delay + d);
+}
+
+/** 扑通！ something drops into water. */
+export function playPlop() {
+  voice({ pitch: [[0, 420], [0.06, 130], [0.16, 260]], vowel: [[0, 700], [0.16, 400]], level: 0.55, q: 0.9, wave: "sine" });
+  playSplash(0.09);
+}
+
+/** 哗啦啦: the water rushes down, then gurgles away. */
+export function playFlush() {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  breath(a, out, a.currentTime, 1.5, 900, 2100, 0.34, 0.6);
+  breath(a, out, a.currentTime + 0.9, 1.3, 1800, 420, 0.26, 0.8);
+  for (let i = 0; i < 5; i++) voice({ pitch: [[0, 150 + 26 * i], [0.08, 260 + 30 * i]], vowel: [[0, 420], [0.08, 700]], level: 0.22, q: 1.2, wave: "sine" }, 1.8 + i * 0.12);
+}

@@ -205,7 +205,7 @@ const brushTeeth: LibraryBook = {
 // Going to the toilet, in a house cut open: unhurried on the left, a growing queue on the right, then the roles swap.
 // Paper cut, drawn in code: 代码绘本样张/咚咚咚，好了吗/. The snail sets off for the queue on page 3 and never gets there.
 
-const pottyArt = pic("knock-knock-potty");
+const pottyArt = movingPic("knock-knock-potty");
 
 const knockPotty: LibraryBook = {
   id: "knock-knock-potty",

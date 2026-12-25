@@ -5,14 +5,20 @@ import {
   playAhh,
   playBaa,
   playBrush,
+  playClap,
   playClick,
   playCluck,
   playCroak,
+  playFlush,
   playGurgle,
+  playKnock,
   playMeow,
+  playMm,
   playMoo,
+  playPlop,
   playPop,
   playQuack,
+  playRumble,
   playSneeze,
   playSparkle,
   playSpit,
@@ -24,7 +30,7 @@ import {
 import { PageStateContext, type PageState } from "./pageState";
 
 /** What a tap on a page sets off; `again` starts the page over. */
-type Hit = { sound: keyof typeof SOUNDS; bird?: number; soft?: boolean; delay?: number; splash?: number; low?: boolean; slow?: boolean; shine?: boolean; again?: boolean };
+type Hit = { sound: keyof typeof SOUNDS; bird?: number; soft?: boolean; delay?: number; splash?: number; low?: boolean; slow?: boolean; shine?: boolean; long?: boolean; again?: boolean };
 
 /** The sounds a book.js can ask for. Nothing sounds until a tap. */
 const SOUNDS = {
@@ -53,6 +59,17 @@ const SOUNDS = {
   gurgle: (h: Hit) => playGurgle(h.low),
   spit: () => playSpit(),
   sparkle: () => playSparkle(),
+  /** Three knocks; `low`: a big animal answers from inside. */
+  knock: (h: Hit) => {
+    playKnock();
+    playMm(h.low, false, 2.3);
+  },
+  /** 嗯——; `long`: with all its might. */
+  mm: (h: Hit) => playMm(h.low, h.long),
+  rumble: () => playRumble(),
+  plop: () => playPlop(),
+  flush: () => playFlush(),
+  clap: () => playClap(),
 };
 
 /** One page of a book's motion.js. Times are in seconds, x and y in the page's own units (w × h). */

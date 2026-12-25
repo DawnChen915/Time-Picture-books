@@ -23,7 +23,7 @@
 | 小青蛙在哪儿 | where-is-frog（剪纸，代码画的；**会动**） |
 | 喵！汪！蛋动了！ | meow-woof（剪纸，代码画的；**会动**） |
 | 刷刷刷，啊—— | brush-teeth（剪纸，代码画的；**会动**） |
-| 咚咚咚，好了吗 | knock-knock-potty（剪纸，代码画的） |
+| 咚咚咚，好了吗 | knock-knock-potty（剪纸，代码画的；**会动**） |
 | 嘘——都睡着啦 | hush-goodnight（剪纸，代码画的） |
 | 分你一个冬天 | share-a-winter（长篇，正文在 `content/share-a-winter/`） |
 | 影子请假的那一天 | 还没上网站 |
