@@ -5,7 +5,7 @@
  * twist, pictures that add something the words don't (a hidden ladybug), and lines made for reading aloud.
  */
 import type { LibraryBook } from "./index";
-import { pic } from "./stories";
+import { movingPic, pic } from "./stories";
 
 // ——————————————————— 大大小小 ———————————————————
 // Every page hides a little ladybug; page 6 shows only two big legs, page 7 reveals the elephant.
@@ -89,7 +89,7 @@ const peekaboo: LibraryBook = {
 // Paper cut, drawn in code so every count is exact: 代码绘本样张/叽叽叽，来了几只/.
 // "两只" for how many, "二" only when counting out loud. The number on the sun is the number of birds on the branch.
 
-const chirpArt = pic("chirp-count");
+const chirpArt = movingPic("chirp-count");
 
 const chirpCount: LibraryBook = {
   id: "chirp-count",
@@ -110,7 +110,7 @@ const chirpCount: LibraryBook = {
     { text: "一、二、三、四、五，五只小鸟！\n叽叽叽叽叽！\n咦，树枝挠到了谁的鼻子？", art: chirpArt("p07") },
     { text: "阿——嚏！", art: chirpArt("p08"), layout: "full" },
     { text: "扑棱棱，都飞走啦。\n树枝上，还有几只小鸟？\n一只也没有啦。", art: chirpArt("p09") },
-    { text: "天黑了，小鸟们飞回来睡觉。\n一、二、三、四、五，都到齐啦。\n这回停在哪儿？停在小狐狸的背上。", art: chirpArt("p10") },
+    { text: "天黑了，小鸟们飞回来睡觉。\n一、二、三、四、五，都到齐啦。\n这回停在哪儿？小狐狸的背上。", art: chirpArt("p10") },
   ],
 };
 

@@ -12,6 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { curlFrame, type Corner } from "./pageCurl";
+import { PageStateContext, type PageState } from "./pageState";
 
 export interface TurnerApi {
   /** Turn to page `target` (any distance: one page curls over to reveal it). */
@@ -66,7 +67,8 @@ function usePrefersReducedMotion() {
  *
  * Every frame of a turn is applied straight to the DOM (clip-path and transform on a few layers), not
  * through React state, so it stays smooth on phones. The current page and its neighbours stay mounted
- * (hidden), so their pictures are loaded before the turn starts.
+ * (hidden), so their pictures are loaded before the turn starts. PageStateContext tells each page which of
+ * these it is, so that pictures that move only play on the open page.
  */
 export function PageTurner({
   totalPages,
@@ -326,6 +328,7 @@ export function PageTurner({
         .sort((a, b) => a - b)
         .map((i) => {
           const role = turn ? (i === turn.top ? "top" : i === turn.under ? "under" : "off") : i === index ? "flat" : "off";
+          const state: PageState = reduced ? "still" : role === "flat" ? "open" : role === "off" ? "away" : "turning";
           return (
             <div
               key={i}
@@ -337,7 +340,7 @@ export function PageTurner({
               className={`absolute inset-0 ${role === "flat" && reduced ? "animate-[pagefade_.25s_ease]" : ""}`}
               style={{ zIndex: role === "top" ? 3 : 1, visibility: role === "off" ? "hidden" : undefined }}
             >
-              {renderPage(i)}
+              <PageStateContext.Provider value={state}>{renderPage(i)}</PageStateContext.Provider>
             </div>
           );
         })}

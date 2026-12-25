@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // minified by 代码绘本样张/剪纸绘本/build.mjs
+      "public/library/*/motion.js",
     ],
   },
 ];

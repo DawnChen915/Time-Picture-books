@@ -9,6 +9,7 @@
  * The story workbench (npm run story, scripts/workbench/rules.mjs) writes and checks new books to these rules.
  */
 import type { ComponentType } from "react";
+import { MovingPicture } from "@/components/MovingPicture";
 import type { LibraryBook } from "./index";
 
 function photo(src: string): ComponentType {
@@ -19,6 +20,13 @@ function photo(src: string): ComponentType {
 }
 
 export const pic = (book: string) => (name: string) => photo(`/library/${book}/${name}.jpg`);
+
+/** Like pic, for a paper-cut book that moves in the reader (public/library/<id>/motion.js next to its pictures). */
+export const movingPic = (book: string) => (name: string): ComponentType => {
+  const Moving = () => <MovingPicture book={book} name={name} />;
+  Moving.displayName = `Moving(${book}/${name})`;
+  return Moving;
+};
 
 // ——————————————————— 魔法手电筒 (3–5) ———————————————————
 // Fear of the dark, three times "a scary shadow → click → a friend", then the big shadow at the door.

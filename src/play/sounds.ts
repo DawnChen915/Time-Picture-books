@@ -534,6 +534,26 @@ export function playChirp(delay = 0) {
   }
 }
 
+/** 叽: one single chirp, so that one tap is one count. Each of the five birds has its own pitch, the smallest the highest. */
+export function playTweet(bird = 0, soft = false) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime;
+  const k = [1, 1.12, 0.92, 1.05, 1.36][bird] ?? 1;
+  const o = a.createOscillator();
+  o.frequency.setValueAtTime(2300 * k, t);
+  o.frequency.exponentialRampToValueAtTime(3400 * k, t + 0.05);
+  o.frequency.exponentialRampToValueAtTime(2500 * k, t + 0.15);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(soft ? 0.03 : 0.08, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + 0.18);
+}
+
 /** The rainbow: a rising run of soft bell notes. */
 export function playSparkle(delay = 0) {
   const ok = ready();
