@@ -17,8 +17,8 @@ type MotionPage = {
 };
 type Motion = { open(name: string, width: number): MotionPage };
 
-/** Sharp enough for any screen, light enough for a phone. */
-const MAX_WIDTH = 1920;
+/** Still sharp on a large screen; at 1920 a small laptop graphics card dropped below 60 frames a second. */
+const MAX_WIDTH = 1440;
 
 const books = new Map<string, Promise<Motion>>();
 /** The drawing code of a book, written by 代码绘本样张/剪纸绘本/build.mjs. Loaded once, when the book is opened. */
