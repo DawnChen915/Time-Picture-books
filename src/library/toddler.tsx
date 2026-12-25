@@ -114,4 +114,33 @@ const chirpCount: LibraryBook = {
   ],
 };
 
-export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount];
+// ——————————————————— 小青蛙在哪儿？ ———————————————————
+// Position words in pairs: 上面/下面, 里面/外面, 前面/后面, then 里面/外面 once more when it rains.
+// Paper cut, drawn in code: 代码绘本样张/小青蛙在哪儿/. A snail crosses the book and reaches the box on the last page.
+
+const frogArt = pic("where-is-frog");
+
+const whereIsFrog: LibraryBook = {
+  id: "where-is-frog",
+  title: "小青蛙在哪儿？",
+  summary: "草地上有一个大箱子。小青蛙一会儿在上面，一会儿在下面，一会儿在里面……下雨了，它又跑到哪儿去啦？",
+  stage: "babble",
+  ages: [2, 3],
+  accent: "#D2A36B",
+  dedication: "送给爱躲猫猫的你：\n不管你在哪儿，\n我都找得到你。",
+  cover: frogArt("cover"),
+  pages: [
+    { text: "草地上，有一个大箱子。\n小青蛙蹦过来啦。呱！", art: frogArt("p01") },
+    { text: "小青蛙在哪儿？\n在箱子上面！", art: frogArt("p02") },
+    { text: "小青蛙在哪儿？\n在箱子下面！", art: frogArt("p03") },
+    { text: "小青蛙在哪儿？\n在箱子里面！", art: frogArt("p04") },
+    { text: "小青蛙在哪儿？\n跳到箱子外面啦！", art: frogArt("p05") },
+    { text: "小青蛙在哪儿？\n在箱子前面！", art: frogArt("p06") },
+    { text: "咦？\n小青蛙在哪儿？", art: frogArt("p07") },
+    { text: "在箱子后面！\n呱！", art: frogArt("p08") },
+    { text: "滴答，滴答，下雨啦！\n大家都躲到箱子里面。\n咦？小青蛙在哪儿？", art: frogArt("p09") },
+    { text: "在箱子外面！\n小青蛙最喜欢下雨啦。呱！呱！呱！", art: frogArt("p10"), layout: "full" },
+  ],
+};
+
+export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount, whereIsFrog];

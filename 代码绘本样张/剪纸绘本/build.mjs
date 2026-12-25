@@ -5,7 +5,7 @@
 //   node build.mjs --install       -> full size into Time-Picture-books/public/library/fox-waits-for-dark
 //   node build.mjs --book ../<folder> [...]  -> another paper-cut book: its book.js starts with a line
 //       "// id: <library id> | title: <title>" and holds only its own pages; the paper pieces, the
-//       characters and renderPage come from this folder's book.js. Everything is written to that folder.
+//       characters and renderPage come from this folder's book.js and 动物.js. Everything is written to that folder.
 // book.html also works on its own: open it in a browser to see every page.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -29,7 +29,8 @@ if (bookDir !== here) {
   const from = pages.indexOf('// ---------- the pages ----------'), to = pages.indexOf('// Paints page i at scale s');
   if (!m || from < 0 || to < 0) throw new Error('book.js markers not found');
   meta = { id: m[1], title: m[2].trim() };
-  pages = `${pages.slice(0, from)}\n${own}\n${pages.slice(to)}`;
+  const animals = fs.readFileSync(path.join(here, '动物.js'), 'utf8');
+  pages = `${pages.slice(0, from)}\n${animals}\n${own}\n${pages.slice(to)}`;
 }
 const outDir = install ? path.resolve(root, '../public/library', meta.id) : path.join(bookDir, 'out');
 const scale = install ? 1.2 : 0.6;      // 16:9 pages: 1920x1080 installed, 960x540 proofs
