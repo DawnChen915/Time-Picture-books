@@ -1,7 +1,20 @@
 "use client";
 
 import { useContext, useEffect, useRef, type MouseEvent } from "react";
-import { playCroak, playPop, playSneeze, playSplash, playTweet, unlockAudio } from "@/play/sounds";
+import {
+  playBaa,
+  playCluck,
+  playCroak,
+  playMeow,
+  playMoo,
+  playPop,
+  playQuack,
+  playSneeze,
+  playSplash,
+  playTweet,
+  playWoof,
+  unlockAudio,
+} from "@/play/sounds";
 import { PageStateContext, type PageState } from "./pageState";
 
 /** What a tap on a page sets off; `again` starts the page over. */
@@ -18,6 +31,12 @@ const SOUNDS = {
     playCroak(h.soft);
     if (h.splash) playSplash(h.splash);
   },
+  cat: () => playMeow(),
+  dog: () => playWoof(),
+  sheep: () => playBaa(),
+  cow: () => playMoo(),
+  duck: () => playQuack(),
+  hen: (h: Hit) => playCluck(h.soft),
 };
 
 /** One page of a book's motion.js. Times are in seconds, x and y in the page's own units (w × h). */

@@ -150,6 +150,65 @@ function puppet(c,o){
  if(hold)hold(c,k);
  c.restore()}
 
+// ---------- the hen, the duckling and the chick, with joints ----------
+// Walking birds: `walk` counts steps (it runs on while they walk and stands still when they stop), so feet and head move together.
+const birdLegs=(c,X,h,w,col,walk,air=0)=>both(sd=>{const u=wag(walk,.5,sd<0?0:.5),lift=Math.max(0,wag(walk,.5,(sd<0?0:.5)+.25)),a=walk?u*.42*(1-air)+air*.7:air*.7;spin(c,X+sd*(air?7:12),-h,a,1,1,()=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';const y=h-2-(walk?lift*h*.34:0);
+ c.beginPath();c.moveTo(0,0);c.lineTo(0,y);c.moveTo(-w*1.8,y+2);c.lineTo(0,y-w*.8);c.lineTo(w*2.2,y+2);c.stroke()})});
+/* hen() of 动物.js: side view facing right, feet at (x,y), about 185 tall.
+   head turns the neck (down is positive), look moves the eye, say 0..1 opens the beak, wing 0 folded .. 1 lifted, flap -1..1 beats both
+   wings (null: folded), air 0..1 legs trail, sit: no legs, worm: it holds one. henWing() is the wing that goes round somebody:
+   draw it after them, k 0 lifted .. 1 round them. */
+const HENC={col:'#fff8ea',dk:'#e9d3b2',wg:'#f0dcbc',red:'#dd4f45',leg:'#ee9a35'};
+function henny(c,o){const{x,y,s=1,flip=false,rot=0,squash=0,breath=0,walk=0,head=0,look=0,say=0,blink=0,eyes='open',wing=0,flap=null,air=0,tail=0,sit=false,worm=0,folded=true}=o,
+ part=(n,box,f,k=s)=>stamp(c,piece('hen'+n,box,k,f)),{col,dk,wg,red,leg}=HENC;
+ spin(c,x,y,rot,(flip?-s:s)*(1+squash*.5),s*(1-squash)*(1+breath*.012),()=>{
+  if(flap!=null)spin(c,22,-84,.25,1,.25+.8*flap,()=>part('far',[-96,-100,16,14],g=>cut(g,'M 6 8 C -30 -8 -78 -34 -90 -92 C -58 -92 -8 -66 12 -14 Z',shade(wg,-.1),{blur:4})));
+  if(!sit)birdLegs(c,4,26,5,leg,walk,air);
+  spin(c,-40,-84,tail,1,1,()=>part('tail',[-60,-78,28,16],g=>{g.translate(40,84);cut(g,'M -46 -74 C -86 -92 -104 -132 -92 -150 C -78 -142 -72 -134 -66 -126 C -66 -142 -58 -156 -46 -158 C -36 -130 -30 -108 -20 -92 Z',dk)}));
+  part('body',[-82,-116,80,-14],g=>cut(g,'M -76 -84 C -44 -66 -16 -80 2 -100 C 26 -112 58 -112 68 -92 C 80 -54 56 -20 0 -18 C -48 -18 -80 -48 -76 -84 Z',col));
+  spin(c,36,-92,head,1,1,()=>{c.translate(-36,92);
+   part('comb',[20,-184,74,-144],g=>cut(g,'M 26 -154 C 22 -172 34 -180 40 -170 C 44 -184 58 -182 56 -168 C 66 -174 74 -164 66 -152 Z',red,{blur:4}));
+   if(worm>0)spin(c,93,-130,.12*Math.sin(worm*9),1,1,()=>part('worm',[-14,-6,14,44],g=>limb(g,'M 0 0 C 8 10 -8 18 2 28 C 8 34 4 38 0 42',7.5,'#e58a86',{blur:3})));
+   spin(c,72,-130,say*.42,1,1,()=>part('low',[-6,-8,26,12],g=>cut(g,'M -2 -4 L 22 1 L -2 8 Z','#d98528',{blur:3})));
+   spin(c,72,-133,-say*.36,1,1,()=>part('up',[-6,-12,30,8],g=>cut(g,'M -2 -9 L 25 2 L -2 6 Z','#f0a13c',{blur:3})));
+   part('neck',[0,-164,82,-62],g=>{cut(g,'M 6 -96 C 8 -140 24 -160 48 -160 C 74 -158 82 -134 73 -112 C 74 -94 72 -82 62 -76 C 40 -66 10 -72 6 -96 Z',col,{blur:4,a:.16});g.fillStyle='rgba(238,110,100,.3)';g.fill(el(48,-124,7,4.6))});
+   part('wattle',[58,-126,78,-98],g=>cut(g,el(68,-112,7,11),red,{blur:3}));
+   if(eyes==='open'&&blink<.7){spin(c,56,-138+look*2,0,1,1-blink,()=>{c.fillStyle=INK;c.fill(el(0,0,4.8));c.fillStyle='#fff';c.fill(el(1.6,-2,1.6))})}else pen(c,eyes==='happy'?'M 49 -135 Q 55 -143 61 -135':'M 49 -139 Q 55 -133 61 -139',3)});
+  if(flap!=null)spin(c,16,-78,.1,1,.25+.85*flap,()=>part('open',[-100,-104,18,16],g=>{cut(g,'M 10 10 C -30 -4 -80 -34 -94 -96 C -60 -96 -6 -68 14 -14 Z',wg);cut(g,'M 8 8 C -22 -2 -52 -24 -62 -62 C -38 -62 0 -46 10 -10 Z',col,{blur:3,a:.2})}));
+  else if(folded)spin(c,16,-70,wing*.7,1,1,()=>part('wing',[-74,-24,14,34],g=>{g.translate(-16,70);cut(g,'M -48 -78 C -30 -92 14 -84 22 -60 C 10 -36 -30 -34 -46 -52 C -54 -60 -54 -70 -48 -78 Z',wg,{blur:4,a:.22})}));
+ })}
+const henWing=(c,o,k)=>spin(c,o.x,o.y,o.rot||0,(o.flip?-1:1)*o.s*(1+(o.squash||0)*.5),o.s*(1-(o.squash||0)),()=>spin(c,-26,-66,lerp(-1.15,0,k),1,1,()=>stamp(c,piece('henhug',[-16,-34,118,36],o.s,g=>{g.translate(26,66);cut(g,'M -30 -84 C -2 -98 60 -92 84 -64 C 92 -50 80 -40 64 -40 C 40 -32 -6 -34 -28 -52 C -38 -62 -38 -76 -30 -84 Z',HENC.wg,{blur:7,a:.3})}))));
+// A point of the hen (its own units, facing right) in the picture; with the head when head is true.
+function henPoint(o,[a,b],head=false){const{x,y,s=1,flip=false,rot=0,squash=0}=o;if(head){const h=o.head||0,co=Math.cos(h),si=Math.sin(h),u=a-36,v=b+92;[a,b]=[36+u*co-v*si,-92+u*si+v*co]}a*=(flip?-s:s)*(1+squash*.5);b*=s*(1-squash);const co=Math.cos(rot),si=Math.sin(rot);return[x+a*co-b*si,y+a*si+b*co]}
+
+// duck() of 动物.js: side view facing right, feet at (x,y), about 145 tall. wing 0 folded .. 1 lifted; tail turns.
+function duckling(c,o){const{x,y,s=1,flip=false,rot=0,squash=0,breath=0,walk=0,head=0,look=0,say=0,blink=0,eyes='open',wing=0,tail=0,sit=false}=o,part=(n,box,f)=>stamp(c,piece('duckling'+n,box,s,f)),col='#f7cf4f',dk='#e0ab2c';
+ spin(c,x,y,rot,(flip?-s:s)*(1+squash*.5),s*(1-squash)*(1+breath*.012),()=>{
+  if(!sit)both(sd=>{const u=walk?wag(walk,.5,sd<0?0:.5):0,l=walk?Math.max(0,wag(walk,.5,(sd<0?0:.5)+.25)):0;spin(c,4+sd*11,-22,u*.4,1,1,()=>{c.translate(0,-l*6);part('foot',[-10,-2,26,24],g=>{limb(g,'M 0 2 L 0 16',6,'#ee8a35');cut(g,'M -8 22 L 0 12 L 18 22 Z','#ee8a35',{blur:2})})})});
+  part('body',[-70,-112,60,-8],g=>cut(g,'M -66 -72 C -60 -52 -44 -50 -30 -56 C -8 -62 2 -76 4 -94 C 14 -104 40 -106 52 -94 C 52 -82 62 -56 50 -30 C 38 -12 -18 -8 -42 -24 C -58 -34 -66 -52 -66 -72 Z',col));
+  spin(c,28,-94,head,1,1,()=>{c.translate(-28,94);
+   spin(c,52,-110,say*.36,1,1,()=>part('low',[-6,-6,36,10],g=>cut(g,'M -2 0 C 10 -2 22 -2 32 2 C 22 8 8 9 -2 7 Z','#d9742a',{blur:3})));
+   spin(c,52,-112,-say*.3,1,1,()=>part('up',[-6,-10,40,10],g=>cut(g,'M -2 -7 C 12 -6 26 0 34 5 C 22 8 8 8 -2 7 Z','#ee8a35',{blur:3})));
+   part('head',[-8,-160,64,-78],g=>{cut(g,'M 20 -140 C 16 -154 26 -158 32 -152 C 32 -148 30 -144 28 -140 Z',col,{blur:3});cut(g,el(28,-112,33,31),col,{blur:4,a:.2});g.fillStyle='rgba(238,110,100,.32)';g.fill(el(33,-103,7,4.6))});
+   if(eyes==='open'&&blink<.7)spin(c,39+look,-117,0,1,1-blink,()=>{c.fillStyle=INK;c.fill(el(0,0,5));c.fillStyle='#fff';c.fill(el(2,-2,1.7))});else pen(c,eyes==='happy'?'M 33 -114 Q 39 -122 45 -114':'M 33 -118 Q 39 -112 45 -118',3)});
+  spin(c,14,-50,wing*.9,1,1,()=>part('wing',[-58,-22,12,28],g=>{g.translate(-14,50);cut(g,'M -34 -56 C -18 -66 16 -58 20 -40 C 10 -24 -20 -24 -34 -40 C -40 -46 -40 -52 -34 -56 Z',dk,{blur:4,a:.22})}));
+ })}
+
+/* chick() of 动物.js: front view, feet at (x,y), about 105 tall. wings 0 down .. 1 up; hat(c) is drawn on its head and moves with it
+   (origin: the top of the head). */
+function peep(c,o){const{x,y,s=1,rot=0,squash=0,breath=0,say=0,blink=0,eyes='open',look=[0,0],wings=0,feet=true,hat,step=[0,0]}=o,part=(n,box,f)=>stamp(c,piece('peep'+n,box,s,f));
+ spin(c,x,y,rot,s*(1+squash*.5),s*(1-squash)*(1+breath*.016),()=>{
+  if(feet)both(sd=>spin(c,sd*13,-10-6*step[sd<0?0:1],0,1,1,()=>part('foot',[-12,-4,12,14],g=>pen(g,'M 0 0 L 0 9 M -7 10 L 0 6 L 7 10',3.6,'#ee8a35'))));
+  if(!hat)part('tuft',[-30,-116,30,-84],g=>{for(const t of[-.35,0,.35])cut(g,`M ${t*10-4} -92 Q ${t*40} -112 ${t*52} -110 Q ${t*30+3} -100 ${t*10+4} -90 Z`,'#f7cf4f',{blur:2})});
+  part('body',[-46,-98,46,-4],g=>{cut(g,el(0,-51,43,43),'#fbd95f');cut(g,el(0,-34,28,24),'#fdeaa0',{blur:3,a:.15});blush(g,27,-52,7,4.6)});
+  both(sd=>spin(c,sd*36,-58,0,sd,1,()=>spin(c,0,0,lerp(.95,-.35,wings),1,1,()=>part('wing',[-8,-16,50,22],g=>cut(g,'M -2 -4 C 14 -16 36 -16 45 -8 C 38 8 18 20 0 16 Z','#f2bf3e',{blur:3})))));
+  eyesOf(c,eyes,17,-64,5,look,blink);
+  spin(c,0,-52,0,1,1,()=>{if(say>.05){c.fillStyle='#8e2f36';c.fill(el(0,1,7,2+7*say))}
+   spin(c,0,1+say*5,0,1,1,()=>part('low',[-12,-4,12,14],g=>cut(g,'M -8 -1 L 0 9 L 8 -1 L 0 1 Z','#d9742a',{blur:2})));
+   spin(c,0,-say*3,0,1,1-.15*say,()=>part('up',[-12,-14,12,8],g=>cut(g,'M -10 -3 L 0 -11 L 10 -3 L 0 3 Z','#ee8a35',{blur:2})))});
+  if(hat)spin(c,0,-88,0,1,1,()=>hat(c));
+ })}
+
 // ---------- jumping ----------
 /* A jump from A to B that leaves the ground at t0 and lands at t1, h high: a crouch before it, a wobble after it.
    frog: how the legs trail, tuck and reach for the ground, for froggy(). */

@@ -147,7 +147,7 @@ const whereIsFrog: LibraryBook = {
 // Animal sounds for the youngest: one animal more each page, and every sound makes the egg move a little more.
 // Paper cut, drawn in code: 代码绘本样张/喵！汪！蛋动了！/. Mother hen is somewhere on every page, looking for a worm.
 
-const eggArt = pic("meow-woof");
+const eggArt = movingPic("meow-woof");
 
 const meowWoof: LibraryBook = {
   id: "meow-woof",

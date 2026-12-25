@@ -706,3 +706,28 @@ function voice({ pitch, vowel, shake, level = 0.3, q = 2, wave = "sawtooth" }: V
 export function playCroak(soft = false) {
   voice({ pitch: [[0, 210], [0.09, 260], [0.3, 180]], vowel: [[0, 700], [0.1, 1300], [0.3, 800]], shake: [38, 0.8], level: soft ? 0.16 : 0.34 });
 }
+
+/** 汪！汪！ */
+export function playWoof() {
+  for (const d of [0, 0.46]) voice({ pitch: [[0, 210], [0.05, 330], [0.2, 170]], vowel: [[0, 600], [0.06, 1100], [0.2, 520]], level: 0.42, q: 1.2 }, d);
+}
+
+/** 咩—— */
+export function playBaa() {
+  voice({ pitch: [[0, 330], [0.12, 390], [1.05, 340]], vowel: [[0, 900], [0.15, 1700], [1.05, 1400]], shake: [8, 0.75], level: 0.3, q: 1.5 });
+}
+
+/** 哞—— */
+export function playMoo() {
+  voice({ pitch: [[0, 118], [0.35, 158], [0.9, 150], [1.35, 112]], vowel: [[0, 260], [0.4, 640], [1.35, 300]], level: 0.5, q: 1.1 });
+}
+
+/** 嘎！嘎！嘎！ */
+export function playQuack() {
+  for (const d of [0, 0.42, 0.84]) voice({ pitch: [[0, 340], [0.05, 390], [0.22, 270]], vowel: [[0, 1500], [0.08, 1900], [0.22, 1200]], shake: [55, 0.5], level: 0.24, q: 2.4, wave: "square" }, d);
+}
+
+/** 咯咯咯 */
+export function playCluck(soft = false) {
+  for (const d of [0, 0.34, 0.68]) voice({ pitch: [[0, 420], [0.06, 620], [0.18, 380]], vowel: [[0, 900], [0.07, 1500], [0.18, 800]], level: soft ? 0.13 : 0.26, q: 2 }, d);
+}
