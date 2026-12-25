@@ -1,6 +1,6 @@
 /*
- * Concept books for 1–2 year olds: big and small, colours, peekaboo. Pictures painted in Gemini
- * (storyboard and prompts: docs/动物书-重画分镜.md), stored in public/library/<id>/.
+ * Concept books for 1–3 year olds: big and small, colours, peekaboo, counting. Pictures painted in Gemini
+ * (storyboard and prompts: docs/动物书-重画分镜.md) or cut from paper in code (代码绘本样张/), stored in public/library/<id>/.
  * Same four rules as the story books, scaled down: a hook before each page turn, three repeats and a
  * twist, pictures that add something the words don't (a hidden ladybug), and lines made for reading aloud.
  */
@@ -84,4 +84,34 @@ const peekaboo: LibraryBook = {
   ],
 };
 
-export const TODDLER_BOOKS = [bigSmall, colors, peekaboo];
+// ——————————————————— 叽叽叽，来了几只？ ———————————————————
+// Counting to five, one bird and one chirp more each page, while the branch bends down to the sleeping fox's nose.
+// Paper cut, drawn in code so every count is exact: 代码绘本样张/叽叽叽，来了几只/.
+// "两只" for how many, "二" only when counting out loud. The number on the sun is the number of birds on the branch.
+
+const chirpArt = pic("chirp-count");
+
+const chirpCount: LibraryBook = {
+  id: "chirp-count",
+  title: "叽叽叽，来了几只？",
+  summary: "小鸟一只一只飞来，停在长长的树枝上。来了几只，就叫几声“叽”。树枝越来越弯，树底下，小狐狸睡得正香……",
+  stage: "babble",
+  ages: [2, 3],
+  accent: "#EFA04B",
+  dedication: "送给正在数数的你：\n数错了也没关系，\n我们再数一遍。",
+  cover: chirpArt("cover"),
+  pages: [
+    { text: "长长的树枝上，\n一只小鸟也没有。\n树底下，小狐狸睡着啦。呼——", art: chirpArt("p01") },
+    { text: "飞来一只小鸟。\n叽！", art: chirpArt("p02") },
+    { text: "又飞来一只。\n一只，两只。\n叽叽！", art: chirpArt("p03") },
+    { text: "又飞来一只。\n一、二、三，三只小鸟。\n叽叽叽！", art: chirpArt("p04") },
+    { text: "又飞来一只。\n一、二、三、四，四只小鸟。\n叽叽叽叽！树枝弯弯的。", art: chirpArt("p05") },
+    { text: "最后飞来的，\n是最小最小的一只。\n轻一点，轻一点……", art: chirpArt("p06") },
+    { text: "一、二、三、四、五，五只小鸟！\n叽叽叽叽叽！\n咦，树枝挠到了谁的鼻子？", art: chirpArt("p07") },
+    { text: "阿——嚏！", art: chirpArt("p08"), layout: "full" },
+    { text: "扑棱棱，都飞走啦。\n树枝上，还有几只小鸟？\n一只也没有啦。", art: chirpArt("p09") },
+    { text: "天黑了，小鸟们飞回来睡觉。\n一、二、三、四、五，都到齐啦。\n这回停在哪儿？停在小狐狸的背上。", art: chirpArt("p10") },
+  ],
+};
+
+export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount];

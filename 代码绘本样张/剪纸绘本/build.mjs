@@ -3,6 +3,9 @@
 //   node build.mjs                 -> proofs in ./out (small, quick to check)
 //   node build.mjs p03 p07         -> only those pages
 //   node build.mjs --install       -> full size into Time-Picture-books/public/library/fox-waits-for-dark
+//   node build.mjs --book ../<folder> [...]  -> another paper-cut book: its book.js starts with a line
+//       "// id: <library id> | title: <title>" and holds only its own pages; the paper pieces, the
+//       characters and renderPage come from this folder's book.js. Everything is written to that folder.
 // book.html also works on its own: open it in a browser to see every page.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -14,8 +17,21 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const args = process.argv.slice(2);
 const install = args.includes('--install');
-const only = args.filter(a => !a.startsWith('--'));
-const outDir = install ? path.resolve(root, '../public/library/fox-waits-for-dark') : path.join(here, 'out');
+const bookAt = args.indexOf('--book');
+const bookDir = bookAt < 0 ? here : path.resolve(here, args[bookAt + 1]);
+const only = args.filter((a, i) => !a.startsWith('--') && !(bookAt >= 0 && i === bookAt + 1));
+// The pages to draw: this folder's book.js as it is, or its shared parts around another book's pages.
+let pages = fs.readFileSync(path.join(here, 'book.js'), 'utf8');
+let meta = { id: 'fox-waits-for-dark', title: '小狐狸等天黑' };
+if (bookDir !== here) {
+  const own = fs.readFileSync(path.join(bookDir, 'book.js'), 'utf8');
+  const m = own.match(/^\/\/ id: (\S+) \| title: (.+)$/m);
+  const from = pages.indexOf('// ---------- the pages ----------'), to = pages.indexOf('// Paints page i at scale s');
+  if (!m || from < 0 || to < 0) throw new Error('book.js markers not found');
+  meta = { id: m[1], title: m[2].trim() };
+  pages = `${pages.slice(0, from)}\n${own}\n${pages.slice(to)}`;
+}
+const outDir = install ? path.resolve(root, '../public/library', meta.id) : path.join(bookDir, 'out');
 const scale = install ? 1.2 : 0.6;      // 16:9 pages: 1920x1080 installed, 960x540 proofs
 
 // ---- 1. book.html ----
@@ -24,7 +40,7 @@ const a = src.indexOf('/* ---------- random, noise, colour ---------- */');
 const b = src.indexOf('/* ---------- the book ---------- */');
 if (a < 0 || b < 0) throw new Error('drawing-code markers not found in ../index.html');
 const html = `<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>小狐狸等天黑 · 剪纸版</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>${meta.title} · 剪纸版</title>
 <style>body{margin:0;padding:24px;background:#efe6d8;font:15px/1.5 "Microsoft YaHei",sans-serif;color:#4a3b30}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:20px}figure{margin:0}img{width:100%;display:block;border-radius:8px;box-shadow:0 6px 18px rgba(60,40,20,.2)}figcaption{margin-top:6px}</style></head>
 <body><main id="m"></main>
@@ -32,12 +48,12 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:
 {
 let W=1600,H=900;
 ${src.slice(a, b)}
-${fs.readFileSync(path.join(here, 'book.js'), 'utf8')}
+${pages}
 }
 if(location.hash!=='#capture'){const m=document.getElementById('m');let i=0;
  const next=()=>{if(i>=BOOK.length)return;const f=document.createElement('figure');f.innerHTML='<img src="'+renderPage(i,.6)+'"><figcaption>'+BOOK[i]+'</figcaption>';m.append(f);i++;setTimeout(next,0)};next()}
 </script></body></html>`;
-const htmlPath = path.join(here, 'book.html');
+const htmlPath = path.join(bookDir, 'book.html');
 fs.writeFileSync(htmlPath, html);
 
 // ---- 2. headless Chrome over CDP ----

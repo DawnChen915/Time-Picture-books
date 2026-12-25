@@ -19,6 +19,7 @@
 | 小熊自己穿衣服 | bear-gets-dressed |
 | 小刺猬生气啦 | angry-hedgehog |
 | 魔法手电筒 | magic-flashlight（只留了 p03 原图） |
+| 叽叽叽，来了几只 | chirp-count（剪纸，代码画的，没有提示词） |
 | 分你一个冬天 | share-a-winter（长篇，正文在 `content/share-a-winter/`） |
 | 影子请假的那一天 | 还没上网站 |
 
@@ -33,4 +34,5 @@
 ## 怎么用
 
 - 出图：`cd 代码绘本样张/角色设定 && node 生成.mjs --file ../某本书/提示词.md`。登录和代理读仓库根目录的 `.env.local`。
+- 剪纸画风的书用代码画，不用提示词：`cd 代码绘本样张/剪纸绘本 && node build.mjs --book ../某本书 --install`。数量、位置必须准的早教书适合这样做。
 - 装进网站：`python 代码绘本样张/某本书/install.py`，写到 `public/library/<id>/`。
