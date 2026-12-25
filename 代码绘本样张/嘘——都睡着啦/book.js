@@ -65,7 +65,7 @@ function page4(c){nsky(c,4,260);starfield(c,{n:5,dots:60,y1:120,big:[6,10],avoid
  fish(c,700,560,2.3,'#e8935a','#c96f3f');fish(c,1080,690,1.25,'#8fb6d9','#6a93bd',true);fish(c,380,700,1.05,'#e3b75c','#c0903a');
  for(const[x,y,r]of[[912,500,11],[930,456,8],[916,418,14],[958,640,8],[966,604,11]]){cut(c,el(x,y,r),'#a9c8e6',{blur:3,a:.2});c.fillStyle='rgba(255,255,255,.75)';c.fill(el(x-r*.3,y-r*.35,r*.28))}
  for(const[x,y,r,col]of[[280,846,26,'#8d8aa4'],[330,858,18,'#a5a0b4'],[1240,850,30,'#8d8aa4']])cut(c,el(x,y,r,r*.7),col,{blur:5});
- dusk(c,860,470,560,.42);glowbug(c,1160,130,1.15,{look:[-.4,.9],flip:true})}
+ dusk(c,860,470,560,.42);glowbug(c,1160,142,.98,{look:[-.4,.9],flip:true})}
 // 5 · the snail has shut its front door
 function shroom(c,x,y,s,col){at(c,x,y,s,()=>{cut(c,'M -26 0 C -18 -50 -20 -90 -24 -130 L 24 -130 C 20 -90 20 -50 28 0 Z','#e9d8c4');cut(c,'M -120 -116 C -116 -210 -50 -246 0 -246 C 50 -246 116 -210 120 -116 C 70 -96 -70 -96 -120 -116 Z',col,{blur:10,oy:5});for(const[a,b,r]of[[-56,-168,17],[4,-206,20],[60,-160,15],[-4,-142,12]])cut(c,el(a,b,r,r*.86),'#f6e8d6',{blur:3})})}
 function page5(c){nsky(c,5,700);starfield(c,{n:14,dots:200,y1:380,big:[7,14],avoid:(x,y)=>Math.hypot(x-820,y-120)<120||Math.hypot(x-1230,y-360)<240||x<520});moon(c,820,120,52);
@@ -122,8 +122,8 @@ function page10(c){nsky(c,10,760);starfield(c,{n:26,dots:420,y1:470,big:[7,15],a
  flowers(c,LS[2].pts,20,{avoid:[[520,1560],[0,200]],cols:['#8d8cc0','#a58cae','#b5a98a'],mid:'#a08850',sc:'2,4,18',a:.4,y0:60});
  dusk(c,800,420,700,.3);
  // close by, on a leaf: the firefly itself, its lantern dark
- at(c,470,846,1,()=>{cut(c,'M -190 26 C -120 -34 110 -44 230 6 C 120 62 -90 66 -190 26 Z','#3a7a6c',{blur:10,oy:5});pen(c,'M -170 24 Q 20 0 210 7',4,'rgba(190,230,210,.4)')});
- glowbug(c,440,800,1.02,{lit:false,eyes:'shut',rot:-.12,lamp:null});lantern(c,590,800,1.05,false)}
+ at(c,470,802,1,()=>{cut(c,'M -190 26 C -120 -34 110 -44 230 6 C 120 62 -90 66 -190 26 Z','#3a7a6c',{blur:10,oy:5});pen(c,'M -170 24 Q 20 0 210 7',4,'rgba(190,230,210,.4)')});
+ glowbug(c,440,756,1.02,{lit:false,eyes:'shut',rot:-.12,lamp:null});lantern(c,590,756,1.05,false)}
 // Cover (4:3): the firefly with a paw to its mouth. The title goes over the bottom quarter.
 function cover(c){nsky(c,6,760);starfield(c,{n:20,dots:260,y1:520,big:[8,16],avoid:(x,y)=>Math.hypot(x-640,y-330)<330||Math.hypot(x-190,y-150)<130});moon(c,190,160,62);
  const LS=hills(c,[{y:590,a:70,f:.0035,o:4,c:'#2f3b76',t:.35},{y:660,a:50,f:.004,o:3,c:'#253363',t:.45},{fn:x=>716+fbm(x*.004+1,3,3)*18,y:710,c:'#1b3548',tuft:.6,sa:.45}],{sc:'5,8,25',seed:66});

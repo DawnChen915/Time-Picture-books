@@ -632,19 +632,19 @@ function asleep(c,i,x,y,{s=1,rot=0}={}){const b=FLOCK[i],dim=q=>mixc(q,'#26305f'
    Little bear sits on the left the whole time; the queue on the right grows by one a page, and the rabbit does the knocking.
    Not in the words: the snail comes in at the right edge on page 3 and is still on its way on the last page. */
 
-const FL=780,WX=770;                                           // floor line, the wall between the two rooms
+const FL=780,WX=770,UP=42;                                           // floor line, the wall between the two rooms
 const WATER1='#9fd0e4',DROP='M 0 -20 C 12 -2 13 8 0 12 C -13 8 -12 -2 0 -20 Z',TOP='#f0c04a',PANTS='#6d8fb8',PORC='#fffaf0';
 // ---------- the rooms ----------
-function bathroom(c,x0,x1){within(c,`M ${x0} -10 H ${x1} V ${H+10} H ${x0} Z`,()=>{
+function bathroom(c,x0,x1){within(c,`M ${x0} -10 H ${x1} V ${H+60} H ${x0} Z`,()=>{
  c.fillStyle='#cfe4e6';c.fillRect(x0,0,x1-x0,H);
  cut(c,`M ${x0-20} 400 H ${x1+20} V ${H} H ${x0-20} Z`,'#8fbfc8',{blur:6,a:.16});
  for(let r=0;r<5;r++)for(let x=x0-80+(r%2)*43;x<x1+80;x+=86)cut(c,`M ${x+4} ${412+r*76} h 76 q 4 0 4 4 v 60 q 0 4 -4 4 h -76 q -4 0 -4 -4 v -60 q 0 -4 4 -4 Z`,mixc('#b3d9dd','#9fcbd3',R()),{blur:2,ox:.8,oy:1.3,a:.15});
  cut(c,`M ${x0-20} 388 H ${x1+20} v 20 H ${x0-20} Z`,PORC,{blur:5});
- cut(c,`M ${x0-20} ${FL} H ${x1+20} V ${H+20} H ${x0-20} Z`,'#e9d6b6',{blur:8,oy:-2,a:.22})})}
-function hall(c,x0,x1){within(c,`M ${x0} -10 H ${x1} V ${H+10} H ${x0} Z`,()=>{
- c.fillStyle='#f6dfb8';c.fillRect(x0,0,x1-x0,H);for(let x=x0+20;x<x1;x+=92)cut(c,`M ${x} -10 h 40 V ${H} h -40 Z`,'#f9e8c9',{blur:2,a:.08});
- cut(c,`M ${x0-20} ${FL-52} H ${x1+20} v 60 H ${x0-20} Z`,PORC,{blur:5});cut(c,`M ${x0-20} ${FL} H ${x1+20} V ${H+20} H ${x0-20} Z`,'#c98f5c',{blur:8,oy:-2,a:.25});
- for(let i=0;i<3;i++)pen(c,`M ${x0} ${FL+34+i*38} H ${x1}`,2,'rgba(110,65,35,.25)')})}
+ cut(c,`M ${x0-20} ${FL} H ${x1+20} V ${H+60} H ${x0-20} Z`,'#e9d6b6',{blur:8,oy:-2,a:.22})})}
+function hall(c,x0,x1){within(c,`M ${x0} -10 H ${x1} V ${H+60} H ${x0} Z`,()=>{
+ c.fillStyle='#f6dfb8';c.fillRect(x0,0,x1-x0,H);for(let x=x0+20;x<x1;x+=92)cut(c,`M ${x} -10 h 40 V ${H+60} h -40 Z`,'#f9e8c9',{blur:2,a:.08});
+ cut(c,`M ${x0-20} ${FL-52} H ${x1+20} v 60 H ${x0-20} Z`,PORC,{blur:5});cut(c,`M ${x0-20} ${FL} H ${x1+20} V ${H+60} H ${x0-20} Z`,'#c98f5c',{blur:8,oy:-2,a:.25});
+ for(let i=0;i<4;i++)pen(c,`M ${x0} ${FL+34+i*38} H ${x1}`,2,'rgba(110,65,35,.25)')})}
 // a framed paper picture on the wall
 const frame=(c,x,y,w,h,f)=>at(c,x,y,1,()=>{cut(c,`M ${-w/2} ${-h/2} h ${w} v ${h} h ${-w} Z`,'#b57a48',{blur:8});cut(c,`M ${-w/2+12} ${-h/2+12} h ${w-24} v ${h-24} h ${-w+24} Z`,'#fdf3e0',{blur:2});f()});
 const picHeart=c=>cut(c,'M 0 34 C -56 -4 -40 -52 -6 -36 Q 0 -30 0 -24 Q 0 -30 6 -36 C 40 -52 56 -4 0 34 Z','#e8736a',{blur:3});
@@ -723,11 +723,15 @@ function cover(c){const X=640;bathroom(c,-10,X);hall(c,X,W+10);roll(c,110,430,1)
  cut(c,`M ${X-20} -20 h 40 V ${FL-60} h -40 Z`,'#fdf3e0',{blur:12,ox:4,a:.36});cut(c,`M ${X-13} 220 h 26 V ${FL-60} h -26 Z`,'#c4773f',{blur:4});for(const sd of[-1,1])cut(c,el(X+sd*22,470,10,13),'#f3c95c',{blur:3});cut(c,`M ${X-30} 204 h 60 v 20 h -60 Z`,'#c4773f',{blur:4});
  seated(c,350,FL-60,2.05,{look:[.8,0],mouth:'o'});critter(c,{kind:'rabbit',x:850,y:FL-52,s:1.95,pose:'stand',mouth:'wobble',look:[-.7,0],L:[-62,-108],R:[10,-34]});knock(c,722,480)}
 
+/* The site trims a page picture at the top and bottom: 30 units each, 52 on a phone when the text has three lines.
+   The cutaway pages are painted UP higher, so that the snail at the bottom is never trimmed away. */
+const raised=f=>c=>{c.save();c.translate(0,-UP);f(c);c.restore()};
+
 // ---------- the book ----------
 const INDOOR={grain:.28,mottle:.06,vig:.2};
 const BOOK=[{name:'cover',w:1200,paint:cover,seed:12,fin:INDOOR},
- ...[page1,page2,page3,page4,page5,page6].map((paint,i)=>({name:`p0${i+1}`,w:1600,paint,seed:919,fin:INDOOR})),
- {name:'p07',w:1200,paint:page7,seed:27,fin:INDOOR},{name:'p08',w:1600,paint:page8,seed:919,fin:INDOOR},{name:'p09',w:1600,paint:page9,seed:919,fin:INDOOR},{name:'p10',w:1600,paint:page10,seed:919,fin:INDOOR}];
+ ...[page1,page2,raised(page3),raised(page4),raised(page5),page6].map((paint,i)=>({name:`p0${i+1}`,w:1600,paint,seed:919,fin:INDOOR})),
+ {name:'p07',w:1200,paint:page7,seed:27,fin:INDOOR},{name:'p08',w:1600,paint:page8,seed:919,fin:INDOOR},{name:'p09',w:1600,paint:raised(page9),seed:919,fin:INDOOR},{name:'p10',w:1600,paint:raised(page10),seed:919,fin:INDOOR}];
 
 // Paints page i at scale s (device px per design px) and returns a JPEG data URL.
 function renderPage(i,s=1.2){const b=BOOK[i];W=b.w;H=900;S=s;

@@ -669,7 +669,7 @@ const COME=[
  (c,t)=>{critter(c,{kind:'dog',x:512,y:806,s:1.42,...eyeOn(-1),mouth:t?'big':'smile',R:[52,-34],flip:false});if(t)voice(c,584,646,1,'#a8693f',1.1,.35)},
  (c,t)=>{critter(c,{kind:'sheep',x:1352,y:764,s:1.55,...eyeOn(1),mouth:t?'big':'smile',R:[34,-40]});if(t)voice(c,1274,584,-1,'#fffaf0',1.25,-.4)},
  (c,t)=>{critter(c,{kind:'cow',x:236,y:772,s:1.9,...eyeOn(-1),mouth:t?'big':'smile'});if(t)voice(c,432,508,1,'#4f4541',1.3,-.3)},
- (c,t)=>{duck(c,{x:612,y:892,s:1.16,open:t});if(t)voice(c,716,756,1,'#d9742a',1,-.12)},
+ (c,t)=>{duck(c,{x:612,y:860,s:1.16,open:t});if(t)voice(c,716,724,1,'#d9742a',1,-.12)},
 ];
 function visit(n,{rot=0,stage=0,wobbles=0,sunY,henX,henFlip,found}){return c=>{const LS=yard(c,{sunY,morning:n/6});if(henX)far(c,LS,henX,{flip:henFlip});if(found)worm(c,henX+(henFlip?-40:40),yAt(LS[1].pts,henX)-52,.36);fence(c,650);ground(c);
  for(const i of[3,2,1,0])if(i<n)COME[i](c,i===n-1);
