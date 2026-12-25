@@ -45,6 +45,14 @@ function drawPicture(shot, t, alpha) {
     const q = p.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(1, "rgba(255,255,255,0)");
     p.fillStyle = q; p.fillRect(px - r, py - r, 2 * r, 2 * r);
   }
+  // 不慌不忙往下落的雪：近的大、落得快，远的小、落得慢；边上淡掉，不落到留白的纸上
+  for (let n = 0; n < (shot.snow ?? 0); n++) {
+    const h1 = (n * 0.6180339) % 1, h2 = (n * 0.7548776) % 1, near = ((n * 0.5698402) % 1) ** 2, r = (2.5 + 6.5 * near) * z ** 0.5;
+    const v = (h2 + (t * (0.05 + 0.07 * near))) % 1, u = h1 + 0.012 * Math.sin(t * (0.5 + h2) + n), px = x + (0.05 + 0.9 * u) * w, py = y + (0.07 + 0.83 * v) * h;
+    p.globalAlpha = alpha * (0.55 + 0.4 * near) * clamp(v / 0.08) * clamp((1 - v) / 0.12) * clamp(u / 0.05) * clamp((1 - u) / 0.05);
+    p.fillStyle = "#fff"; p.beginPath(); p.arc(px, py, r, 0, 7); p.fill();
+  }
+  p.globalAlpha = 1;
 }
 
 // ---- 围巾：和网站 KnitScarf.tsx 一样的针脚，横着放 ----
