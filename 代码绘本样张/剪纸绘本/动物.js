@@ -172,3 +172,8 @@ function hen(c,{x,y,s=1,flip=false,rot=0,open=false,eyes='open',sit=false,look=0
  if(eyes==='open'){c.fillStyle=INK;c.fill(el(56,-138+look*2,4.8));c.fillStyle='#fff';c.fill(el(57.6,-140+look*2,1.6))}else pen(c,eyes==='shut'?'M 49 -139 Q 55 -133 61 -139':'M 49 -135 Q 55 -143 61 -135',3);
  c.fillStyle='rgba(238,110,100,.3)';c.fill(el(48,-124,7,4.6));
  cut(c,'M -48 -78 C -30 -92 14 -84 22 -60 C 10 -36 -30 -34 -46 -52 C -54 -60 -54 -70 -48 -78 Z','#f0dcbc',{blur:4,a:.22});},rot,flip)}
+// A paper music note.
+function note(c,x,y,s,col,rot=0){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);
+ const p=new Path2D();p.ellipse(0,0,10,7.4,-.35,0,6.2832);p.moveTo(6,-2);p.lineTo(6,-38);p.lineTo(10.5,-38);p.lineTo(10.5,-2);p.closePath();
+ p.moveTo(8,-38);p.bezierCurveTo(12,-28,24,-28,22,-12);p.bezierCurveTo(19,-20,12,-22,9,-24);p.closePath();
+ pf(c,p,col,{blur:4,ox:1,oy:2,a:.3,sc:'35,30,40'});c.restore()}

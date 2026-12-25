@@ -44,12 +44,6 @@ function asleep(c,i,x,y,{s=1,rot=0}={}){const b=FLOCK[i],dim=q=>mixc(q,'#26305f'
  pf(c,new Path2D('M 20 -29 L 32 -23 L 20 -19 Z'),dim(b.beak||'#f2a541'),{...sh,blur:2});
  c.strokeStyle='#2a2028';c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.arc(12,-32,4.6,.35,2.8);c.stroke();
  c.restore()}
-// One paper note per chirp, so the notes count too.
-function note(c,x,y,s,col,rot=0){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);
- const p=new Path2D();p.ellipse(0,0,10,7.4,-.35,0,6.2832);p.moveTo(6,-2);p.lineTo(6,-38);p.lineTo(10.5,-38);p.lineTo(10.5,-2);p.closePath();
- p.moveTo(8,-38);p.bezierCurveTo(12,-28,24,-28,22,-12);p.bezierCurveTo(19,-20,12,-22,9,-24);p.closePath();
- pf(c,p,col,{blur:4,ox:1,oy:2,a:.3,sc:'35,30,40'});c.restore()}
-
 // ---------- the number on the sun ----------
 const DIGIT=['M 0 -56 C 48 -56 48 56 0 56 C -48 56 -48 -56 0 -56 Z','M -20 -32 L 8 -54 L 8 54','M -34 -24 C -34 -68 36 -68 34 -20 C 32 8 -20 26 -36 54 L 38 54',
  'M -32 -42 C -14 -66 34 -60 30 -28 C 28 -6 4 -4 -6 -4 C 12 -4 38 2 36 28 C 34 64 -18 64 -36 38','M 16 54 L 16 -54 L -40 24 L 42 24','M 32 -54 L -22 -54 L -28 -6 C -10 -20 38 -20 38 18 C 38 60 -16 64 -36 40'];

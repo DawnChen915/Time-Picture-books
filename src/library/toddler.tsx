@@ -143,4 +143,33 @@ const whereIsFrog: LibraryBook = {
   ],
 };
 
-export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount, whereIsFrog];
+// ——————————————————— 喵！汪！蛋动了！ ———————————————————
+// Animal sounds for the youngest: one animal more each page, and every sound makes the egg move a little more.
+// Paper cut, drawn in code: 代码绘本样张/喵！汪！蛋动了！/. Mother hen is somewhere on every page, looking for a worm.
+
+const eggArt = pic("meow-woof");
+
+const meowWoof: LibraryBook = {
+  id: "meow-woof",
+  title: "喵！汪！蛋动了！",
+  summary: "草窝里有一个圆圆的蛋。小猫来叫一声，小狗来叫两声……咦，蛋动了！蛋壳里是谁呀？",
+  stage: "babble",
+  ages: [1, 2],
+  accent: "#F3BD6A",
+  dedication: "送给刚学会出声的你：\n你说的每一声，\n我们都听见啦。",
+  cover: eggArt("cover"),
+  pages: [
+    { text: "草窝里，有一个圆圆的蛋。\n一动也不动。", art: eggArt("p01") },
+    { text: "小猫来了。喵！\n蛋，一动也不动。", art: eggArt("p02") },
+    { text: "小狗来了。汪！汪！\n咦，蛋晃了一下。", art: eggArt("p03") },
+    { text: "小羊来了。咩——\n蛋，又晃了两下。", art: eggArt("p04") },
+    { text: "奶牛来了。哞——\n哎呀，裂开一条缝！", art: eggArt("p05") },
+    { text: "小鸭来了。嘎！嘎！嘎！\n咔嚓，咔嚓……", art: eggArt("p06") },
+    { text: "蛋壳里，\n是谁呀？", art: eggArt("p07") },
+    { text: "叽！\n是小鸡！", art: eggArt("p08"), layout: "full" },
+    { text: "鸡妈妈跑回来啦。咯咯咯！\n抱一抱，暖暖的。", art: eggArt("p09") },
+    { text: "喵！汪！咩！哞！嘎！咯！叽！\n你也来叫一叫！", art: eggArt("p10") },
+  ],
+};
+
+export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount, whereIsFrog, meowWoof];
