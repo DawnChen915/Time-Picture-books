@@ -87,13 +87,16 @@ if (meta.motion && install) {
 }
 
 // ---- 2. headless Chrome over CDP ----
-const browser = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']
-  .find(p => fs.existsSync(p));
-if (!browser) throw new Error('Chrome or Edge not found');
+const browser = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && fs.existsSync(p));
+if (!browser) throw new Error('Chrome or Edge not found: set CHROME to the browser\'s full path');
 const port = 9333 + Math.floor(Math.random() * 500);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'tpb-book-'));
 const chrome = spawn(browser, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-  '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  '--no-first-run', '--no-default-browser-check',
+  // Chrome refuses to start as root (cloud machines) with its sandbox on; it only opens our own book.html.
+  ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 let chromeErr = ''; chrome.stderr.on('data', d => { chromeErr = (chromeErr + d).slice(-4000); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let wsUrl = null;
