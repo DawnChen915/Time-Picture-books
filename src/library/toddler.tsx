@@ -172,4 +172,33 @@ const meowWoof: LibraryBook = {
   ],
 };
 
-export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount, whereIsFrog, meowWoof];
+// ——————————————————— 刷刷刷，啊—— ———————————————————
+// Brushing teeth: two teeth, four, so many, none. "啊——" on every other page gets the mouth open.
+// Paper cut, drawn in code: 代码绘本样张/刷刷刷，啊——/. The blue bird waits on the window sill with its own tiny brush.
+
+const brushArt = pic("brush-teeth");
+
+const brushTeeth: LibraryBook = {
+  id: "brush-teeth",
+  title: "刷刷刷，啊——",
+  summary: "小兔子两颗牙，小河马牙大大，小鳄鱼的牙好多好多，刷呀刷不完！小蓝鸟也来刷牙，张开嘴——啊——",
+  stage: "babble",
+  ages: [1, 3],
+  accent: "#7FB9B6",
+  dedication: "送给今天晚上的你：\n啊——张大嘴，\n真好看的小牙。",
+  cover: brushArt("cover"),
+  pages: [
+    { text: "天黑啦，要睡觉啦。\n谁来刷牙呀？", art: brushArt("p01") },
+    { text: "小兔子，两颗牙。\n刷刷刷——啊——刷好啦！", art: brushArt("p02") },
+    { text: "小河马，大大的牙。\n刷——刷——刷——啊——刷好啦！", art: brushArt("p03") },
+    { text: "小鳄鱼，好多好多牙！\n刷刷刷刷刷刷刷刷……", art: brushArt("p04") },
+    { text: "还没刷完呢！大家来帮忙：\n上面刷一刷，下面刷一刷，\n里面刷一刷，外面刷一刷。", art: brushArt("p05") },
+    { text: "小蓝鸟也来啦。啊——\n咦？一颗牙也没有！", art: brushArt("p06") },
+    { text: "没关系，一起来漱口。\n咕噜咕噜，咕噜咕噜……", art: brushArt("p07") },
+    { text: "噗！", art: brushArt("p08"), layout: "full" },
+    { text: "啊——\n看，白白的，亮亮的！", art: brushArt("p09") },
+    { text: "现在，轮到你啦。\n啊——让我看看你的牙。", art: brushArt("p10") },
+  ],
+};
+
+export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount, whereIsFrog, meowWoof, brushTeeth];
