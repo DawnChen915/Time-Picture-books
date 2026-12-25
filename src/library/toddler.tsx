@@ -230,4 +230,33 @@ const knockPotty: LibraryBook = {
   ],
 };
 
-export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount, whereIsFrog, meowWoof, brushTeeth, knockPotty];
+// ——————————————————— 嘘——都睡着啦 ———————————————————
+// Bedtime: a firefly with a lantern says good night from home to home, each page darker than the last, then puts out its own light.
+// Paper cut, drawn in code: 代码绘本样张/嘘——都睡着啦/. The five birds are the ones from 《叽叽叽，来了几只？》, in the same order.
+
+const hushArt = pic("hush-goodnight");
+
+const hushGoodnight: LibraryBook = {
+  id: "hush-goodnight",
+  title: "嘘——都睡着啦",
+  summary: "小萤火虫提着小灯笼，一家一家去看：小鸟挤在一起睡，小鱼睁着眼睛睡，小蜗牛关上小门睡……咦，树上那两只亮晶晶的大眼睛是谁？",
+  stage: "babble",
+  ages: [1, 3],
+  accent: "#4A5590",
+  dedication: "送给今晚的你：\n灯关上了，我还在这儿。\n晚安。",
+  cover: hushArt("cover"),
+  pages: [
+    { text: "天黑啦。小萤火虫提着小灯笼，\n一家一家去看看：\n大家都睡着了吗？", art: hushArt("p01") },
+    { text: "小鸟，挤在一起睡。\n嘘——晚安，小鸟。", art: hushArt("p02") },
+    { text: "小鸭子，把嘴巴藏在翅膀里睡。\n嘘——晚安，小鸭子。", art: hushArt("p03") },
+    { text: "小鱼，睁着眼睛睡。\n嘘——晚安，小鱼。", art: hushArt("p04") },
+    { text: "小蜗牛，关上小门睡。\n嘘——晚安，小蜗牛。", art: hushArt("p05") },
+    { text: "小狐狸，抱着大尾巴睡。\n嘘——晚安，小狐狸。", art: hushArt("p06") },
+    { text: "咦？树上有两只大眼睛，\n亮晶晶的！\n谁还没睡呀？", art: hushArt("p07") },
+    { text: "是猫头鹰。咕——咕——\n“你们睡吧，我来看着月亮。”", art: hushArt("p08"), layout: "full" },
+    { text: "小熊，要妈妈抱着睡。\n嘘——晚安，小熊。", art: hushArt("p09") },
+    { text: "小萤火虫也困啦。\n它把小灯笼，轻轻地关上……\n晚安。", art: hushArt("p10") },
+  ],
+};
+
+export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount, whereIsFrog, meowWoof, brushTeeth, knockPotty, hushGoodnight];

@@ -4,16 +4,7 @@
    The daytime pages share one scene and one seed, so only the birds and the branch change from page to page.
    What has to be counted is never random: every bird comes from FLOCK, in order, left to right. */
 
-// ---------- the five birds ----------
-const FLOCK=[
- {col:'#4c8fc6',dk:'#346a9e',belly:'#fdebcf',s:1.5},              // 1 · the blue bird of the fox books
- {col:'#f2bf41',dk:'#cf9226',belly:'#fff6dc',s:1.5,crest:1},      // 2
- {col:'#dd604d',dk:'#b0443a',belly:'#ffe6d6',s:1.5},              // 3
- {col:'#8d76c0',dk:'#6a569b',belly:'#efe7f8',s:1.5,crest:1},      // 4
- {col:'#f0a0b4',dk:'#d4758f',belly:'#fff1ef',s:.92,beak:'#e8823c'},// 5 · the smallest
-];
-const SH={blur:5,ox:1.5,oy:2.5,a:.32,sc:'35,30,40'};
-function crest(c,b){pf(c,new Path2D('M 10 -53 C 4 -62 -4 -66 -10 -65 C -6 -60 -2 -56 2 -50 Z M 15 -55 C 12 -66 6 -72 0 -74 C 2 -66 4 -60 8 -53 Z'),b.dk,SH)}
+// ---------- the five birds (FLOCK, crest and asleep are in 剪纸绘本/动物.js) ----------
 // Perched, singing or quiet; rot leans it with the branch.
 function perch(c,i,x,y,{rot=0,flip=false,open=true,s=FLOCK[i].s}={}){const b=FLOCK[i];
  c.save();c.translate(x,y);c.rotate(rot);
@@ -32,17 +23,6 @@ function flying(c,i,x,y,{rot=0,flip=false,open=true,s=FLOCK[i].s,wing=1}={}){con
  else pf(c,new Path2D('M 32 -15 L 47 -10 L 32 -5 Z'),beak,{...SH,blur:2});
  c.fillStyle='#2a2020';c.beginPath();c.arc(26,-13,2.9,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(27,-14,1,0,7);c.fill();
  c.fillStyle='rgba(240,120,110,.35)';c.beginPath();c.ellipse(23,-4,4,2.4,0,0,7);c.fill();
- c.restore()}
-// Asleep: a round ball of feathers, eye shut, beak tucked in.
-function asleep(c,i,x,y,{s=1,rot=0}={}){const b=FLOCK[i],dim=q=>mixc(q,'#26305f',.18),sh={...SH,sc:'5,8,25',a:.45};
- c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);
- pf(c,new Path2D('M -18 -16 C -30 -16 -40 -8 -46 0 C -36 3 -24 0 -14 -6 Z'),dim(b.dk),sh);
- if(b.crest){c.save();c.translate(-6,4);crest(c,{dk:dim(b.dk)});c.restore()}
- const body=P(circ(0,-24,26,48));pf(c,body,dim(b.col),sh);
- c.save();c.clip(body);pf(c,new Path2D('M -12 6 C -8 -18 12 -26 30 -20 L 34 8 Z'),dim(b.belly),{...sh,blur:3,a:.25});c.restore();
- pf(c,new Path2D('M -20 -30 C -14 -42 4 -40 6 -26 C 4 -12 -12 -8 -22 -14 Z'),dim(b.dk),sh);
- pf(c,new Path2D('M 20 -29 L 32 -23 L 20 -19 Z'),dim(b.beak||'#f2a541'),{...sh,blur:2});
- c.strokeStyle='#2a2028';c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.arc(12,-32,4.6,.35,2.8);c.stroke();
  c.restore()}
 // ---------- the number on the sun ----------
 const DIGIT=['M 0 -56 C 48 -56 48 56 0 56 C -48 56 -48 -56 0 -56 Z','M -20 -32 L 8 -54 L 8 54','M -34 -24 C -34 -68 36 -68 34 -20 C 32 8 -20 26 -36 54 L 38 54',

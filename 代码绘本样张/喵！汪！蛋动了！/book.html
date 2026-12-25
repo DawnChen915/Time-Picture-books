@@ -527,7 +527,7 @@ function critter(c,{kind,x,y,s=1,flip=false,rot=0,tilt=0,nod=0,eyes='open',mouth
  c.translate(0,up);
  if(k.tail&&tail)k.tail(c,k);
  if(k.wool){const p=new Path2D();blob(p,0,-52,60,13,.3);cut(c,p,k.fur)}else{cut(c,BODY,k.fur);within(c,BODY,()=>{if(k.body)k.body(c,k);cut(c,el(0,-38,33,40),k.belly,{blur:3,a:.16});
-  if(pants)cut(c,'M -70 -34 L 70 -34 L 70 20 L -70 20 Z',pants,{blur:3,a:.2});if(top)cut(c,'M -70 -120 L 70 -120 L 70 -26 Q 0 -18 -70 -26 Z',top,{blur:4,a:.25})})}
+  if(pants)cut(c,'M -70 -34 L 70 -34 L 70 20 L -70 20 Z',pants,{blur:3,a:.2});if(top)cut(c,pose==='bust'?'M -70 -120 L 70 -120 L 70 20 L -70 20 Z':'M -70 -120 L 70 -120 L 70 -26 Q 0 -18 -70 -26 Z',top,{blur:4,a:.25})})}
  if(wear)wear(c,k);
  if(pose==='sit')both(sd=>{cut(c,el(sd*33,-10,22,13,sd*.12),k.foot||k.fur);if(!k.foot)cut(c,el(sd*35,-9,10,6.5),k.belly,{blur:2,a:.15})});
  if(!front){arm(-1,L);arm(1,R)}
@@ -604,6 +604,28 @@ function note(c,x,y,s,col,rot=0){c.save();c.translate(x,y);c.rotate(rot);c.scale
  const p=new Path2D();p.ellipse(0,0,10,7.4,-.35,0,6.2832);p.moveTo(6,-2);p.lineTo(6,-38);p.lineTo(10.5,-38);p.lineTo(10.5,-2);p.closePath();
  p.moveTo(8,-38);p.bezierCurveTo(12,-28,24,-28,22,-12);p.bezierCurveTo(19,-20,12,-22,9,-24);p.closePath();
  pf(c,p,col,{blur:4,ox:1,oy:2,a:.3,sc:'35,30,40'});c.restore()}
+
+// ---------- the five birds of 《叽叽叽，来了几只？》 ----------
+const FLOCK=[
+ {col:'#4c8fc6',dk:'#346a9e',belly:'#fdebcf',s:1.5},              // 1 · the blue bird of the fox books
+ {col:'#f2bf41',dk:'#cf9226',belly:'#fff6dc',s:1.5,crest:1},      // 2
+ {col:'#dd604d',dk:'#b0443a',belly:'#ffe6d6',s:1.5},              // 3
+ {col:'#8d76c0',dk:'#6a569b',belly:'#efe7f8',s:1.5,crest:1},      // 4
+ {col:'#f0a0b4',dk:'#d4758f',belly:'#fff1ef',s:.92,beak:'#e8823c'},// 5 · the smallest
+];
+const SH={blur:5,ox:1.5,oy:2.5,a:.32,sc:'35,30,40'};
+function crest(c,b){pf(c,new Path2D('M 10 -53 C 4 -62 -4 -66 -10 -65 C -6 -60 -2 -56 2 -50 Z M 15 -55 C 12 -66 6 -72 0 -74 C 2 -66 4 -60 8 -53 Z'),b.dk,SH)}
+// Asleep: a round ball of feathers, eye shut, beak tucked in.
+function asleep(c,i,x,y,{s=1,rot=0}={}){const b=FLOCK[i],dim=q=>mixc(q,'#26305f',.18),sh={...SH,sc:'5,8,25',a:.45};
+ c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);
+ pf(c,new Path2D('M -18 -16 C -30 -16 -40 -8 -46 0 C -36 3 -24 0 -14 -6 Z'),dim(b.dk),sh);
+ if(b.crest){c.save();c.translate(-6,4);crest(c,{dk:dim(b.dk)});c.restore()}
+ const body=P(circ(0,-24,26,48));pf(c,body,dim(b.col),sh);
+ c.save();c.clip(body);pf(c,new Path2D('M -12 6 C -8 -18 12 -26 30 -20 L 34 8 Z'),dim(b.belly),{...sh,blur:3,a:.25});c.restore();
+ pf(c,new Path2D('M -20 -30 C -14 -42 4 -40 6 -26 C 4 -12 -12 -8 -22 -14 Z'),dim(b.dk),sh);
+ pf(c,new Path2D('M 20 -29 L 32 -23 L 20 -19 Z'),dim(b.beak||'#f2a541'),{...sh,blur:2});
+ c.strokeStyle='#2a2028';c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.arc(12,-32,4.6,.35,2.8);c.stroke();
+ c.restore()}
 
 // id: meow-woof | title: 喵！汪！蛋动了！
 /* Animal sounds. One animal more each page, and every sound makes the egg move a little more.
