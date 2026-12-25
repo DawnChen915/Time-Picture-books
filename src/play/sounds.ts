@@ -723,8 +723,8 @@ export function playMoo() {
 }
 
 /** 嘎！嘎！嘎！ */
-export function playQuack() {
-  for (const d of [0, 0.42, 0.84]) voice({ pitch: [[0, 340], [0.05, 390], [0.22, 270]], vowel: [[0, 1500], [0.08, 1900], [0.22, 1200]], shake: [55, 0.5], level: 0.24, q: 2.4, wave: "square" }, d);
+export function playQuack(soft = false) {
+  for (const d of soft ? [0] : [0, 0.42, 0.84]) voice({ pitch: [[0, 340], [0.05, 390], [0.22, 270]], vowel: [[0, 1500], [0.08, 1900], [0.22, 1200]], shake: [55, 0.5], level: soft ? 0.1 : 0.24, q: 2.4, wave: "square" }, d);
 }
 
 /** 咯咯咯 */
@@ -788,4 +788,25 @@ export function playFlush() {
   breath(a, out, a.currentTime, 1.5, 900, 2100, 0.34, 0.6);
   breath(a, out, a.currentTime + 0.9, 1.3, 1800, 420, 0.26, 0.8);
   for (let i = 0; i < 5; i++) voice({ pitch: [[0, 150 + 26 * i], [0.08, 260 + 30 * i]], vowel: [[0, 420], [0.08, 700]], level: 0.22, q: 1.2, wave: "sine" }, 1.8 + i * 0.12);
+}
+
+/** 嘘—— */
+export function playShh() {
+  const ok = ready();
+  if (!ok) return;
+  breath(ok.a, ok.out, ok.a.currentTime, 1.5, 3600, 2900, 0.12, 0.9);
+}
+
+/** Asleep: one slow breath in, one longer breath out. */
+export function playSnore(low = false) {
+  const ok = ready();
+  if (!ok) return;
+  const k = low ? 0.6 : 1;
+  breath(ok.a, ok.out, ok.a.currentTime, 1, 420 * k, 760 * k, 0.16, 1.4);
+  breath(ok.a, ok.out, ok.a.currentTime + 1.25, 1.5, 700 * k, 300 * k, 0.2, 1.2);
+}
+
+/** 咕——咕—— */
+export function playHoot() {
+  for (const d of [0, 1.2]) voice({ pitch: [[0, 300], [0.15, 345], [0.75, 310]], vowel: [[0, 330], [0.75, 330]], shake: [7, 0.3], level: 0.34, q: 1, wave: "sine" }, d);
 }

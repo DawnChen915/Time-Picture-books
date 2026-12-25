@@ -83,7 +83,7 @@ function lyingFox(c,o){const{x,y,s,flip=false,up=0,ears=[0,0],eye='shut',look=[0
    else{const lid=eye==='peek'?.7:1;c.save();c.translate(270,108);c.scale(1,lid);c.beginPath();c.ellipse(0,0,8.6,10.4,.12,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(3+look[0]*3.4,-3.6+look[1]*3.8,2.9,2.9/lid,0,0,7);c.fill();c.restore()}
   });
   // the tail comes round in front; a paw holds it
-  spin(c,96,410,-tail*.05,1,1,()=>{c.translate(-96,-410);part('tail',[24,358,400,446],g=>{const t=new Path2D('M 76 366 C 36 380 30 424 86 432 C 152 441 262 440 332 428 C 374 420 398 404 390 389 C 382 377 358 383 332 395 C 272 413 172 415 112 403 C 96 399 86 390 86 378 Z');pf(g,t,C.fur,SHF);
+  spin(c,96,410,-tail*.05,1,1,()=>{c.translate(-96,-410);part('tail',[24,358,400,446],g=>{const t=new Path2D('M 76 366 C 36 380 30 424 86 432 C 152 441 262 440 332 428 C 374 420 398 404 390 389 C 382 377 358 383 332 395 C 272 413 172 415 112 403 C 96 399 86 390 86 378 Z');pf(g,t,C.tail||C.fur,SHF);
    g.save();g.clip(t);pf(g,new Path2D('M 322 360 C 308 376 318 388 306 402 C 318 410 306 424 316 450 L 430 452 L 430 366 Z'),C.cream,IN);g.restore()})});
   part('paw',[248,384,312,424],g=>pf(g,new Path2D('M 252 398 C 254 387 268 384 284 387 C 300 390 310 398 307 408 C 304 418 290 420 278 418 C 262 416 250 410 252 398 Z'),C.sock,IN));
  })}

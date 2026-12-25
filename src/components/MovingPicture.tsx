@@ -9,8 +9,11 @@ import {
   playClick,
   playCluck,
   playCroak,
+  playDoor,
+  playDrip,
   playFlush,
   playGurgle,
+  playHoot,
   playKnock,
   playMeow,
   playMm,
@@ -19,7 +22,9 @@ import {
   playPop,
   playQuack,
   playRumble,
+  playShh,
   playSneeze,
+  playSnore,
   playSparkle,
   playSpit,
   playSplash,
@@ -47,7 +52,7 @@ const SOUNDS = {
   dog: () => playWoof(),
   sheep: () => playBaa(),
   cow: () => playMoo(),
-  duck: () => playQuack(),
+  duck: (h: Hit) => playQuack(h.soft),
   hen: (h: Hit) => playCluck(h.soft),
   click: () => playClick(),
   brush: (h: Hit) => playBrush(h.slow),
@@ -70,6 +75,12 @@ const SOUNDS = {
   plop: () => playPlop(),
   flush: () => playFlush(),
   clap: () => playClap(),
+  shh: () => playShh(),
+  /** `low`: a big animal. */
+  snore: (h: Hit) => playSnore(h.low),
+  hoot: () => playHoot(),
+  drip: () => playDrip(),
+  door: () => playDoor(),
 };
 
 /** One page of a book's motion.js. Times are in seconds, x and y in the page's own units (w × h). */

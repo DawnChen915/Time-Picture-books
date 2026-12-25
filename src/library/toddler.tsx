@@ -234,7 +234,7 @@ const knockPotty: LibraryBook = {
 // Bedtime: a firefly with a lantern says good night from home to home, each page darker than the last, then puts out its own light.
 // Paper cut, drawn in code: 代码绘本样张/嘘——都睡着啦/. The five birds are the ones from 《叽叽叽，来了几只？》, in the same order.
 
-const hushArt = pic("hush-goodnight");
+const hushArt = movingPic("hush-goodnight");
 
 const hushGoodnight: LibraryBook = {
   id: "hush-goodnight",
