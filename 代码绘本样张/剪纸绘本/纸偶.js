@@ -87,3 +87,128 @@ function lyingFox(c,o){const{x,y,s,flip=false,up=0,ears=[0,0],eye='shut',look=[0
    g.save();g.clip(t);pf(g,new Path2D('M 322 360 C 308 376 318 388 306 402 C 318 410 306 424 316 450 L 430 452 L 430 366 Z'),C.cream,IN);g.restore()})});
   part('paw',[248,384,312,424],g=>pf(g,new Path2D('M 252 398 C 254 387 268 384 284 387 C 300 390 310 398 307 408 C 304 418 290 420 278 418 C 262 416 250 410 252 398 Z'),C.sock,IN));
  })}
+
+
+// ---------- limbs, faces and voices that move ----------
+const tinted=(night,f)=>night?g=>{f(g);g.globalCompositeOperation='source-atop';g.fillStyle=rgba(NIGHT,night);g.fillRect(-4000,-4000,8000,8000);g.globalCompositeOperation='source-over'}:f;
+// limb() for a strip that bends: its shadow is a few pale wider strokes, because a blur every frame is slow on a phone.
+function reach(c,d,w,col,{sc=CSH.sc,a=.34}={}){const p=typeof d==='string'?new Path2D(d):d;c.save();c.lineCap=c.lineJoin='round';c.translate(1.2,2.2);for(const[e,k]of[[8,.16],[4.5,.22],[1.5,.34]]){c.strokeStyle=`rgba(${sc},${a*k})`;c.lineWidth=w+e;c.stroke(p)}c.translate(-1.2,-2.2);c.strokeStyle=col;c.lineWidth=w;c.stroke(p);c.restore()}
+// eyePair() with lids: blink 0 open .. 1 shut, and nothing in it that needs a blur.
+function eyesOf(c,type,dx,y,r=5.6,[lx,ly]=[0,0],blink=0,x0=0,night=0){
+ if(type!=='open'&&type!=='wide')return eyePair(c,type,dx,y,r,[0,0],x0);
+ const up=1-blink;if(up<.2)return eyePair(c,'shut',dx,y+r*.2,r,[0,0],x0);
+ both(sd=>spin(c,x0+sd*dx,y,0,1,up,()=>{if(type==='wide'){c.fillStyle='rgba(35,30,40,.16)';c.fill(el(.6,1.2,r*2.14));c.fillStyle=dimmed('#fffdf6',night);c.fill(el(0,0,r*2))}
+  c.fillStyle=INK;c.fill(el(lx*r,ly*r,r));c.fillStyle=dimmed('#ffffff',night);c.fill(el(lx*r+r*.35,ly*r-r*.38,r*.34))}))}
+// mouthAt() that opens: say 0 closed (drawn as type) .. 1 wide open.
+function lipsAt(c,type,x,y,w=10,say=0){if(type==='open')say=Math.max(say,.5);if(type==='big')say=1;
+ if(say<=.04){if(type==='o'){c.fillStyle='#8e2f36';c.fill(el(x,y+w*.6,w*.55,w*.7))}else mouthAt(c,type,x,y,w);return}
+ const k=lerp(.75,1.75,say),h=w*lerp(.5,2.5,say),p=new Path2D(`M ${x-w*k} ${y} Q ${x} ${y+w*.3} ${x+w*k} ${y} C ${x+w*k*1.05} ${y+h} ${x-w*k*1.05} ${y+h} ${x-w*k} ${y} Z`);
+ c.fillStyle='#8e2f36';c.fill(p);within(c,p,()=>{c.fillStyle='#ee8b8b';c.fill(el(x,y+h*.8,w*k*.62,h*.36))})}
+// A voice: paper arcs that open out of a mouth, pointing along angle a. u: seconds since it started, len: how long it lasts.
+function voiceAt(c,x,y,a,col,u,{s=1,len=.7,n=3}={}){if(u<=0||u>=len+.35)return;spin(c,x,y,a,s,s,()=>{for(let i=0;i<n;i++){const r=26+i*24,h=.62-i*.05,k=pop(seg(u,i*.09,i*.09+.2))*(1-seg(u,len,len+.3));if(k<=.02)continue;c.globalAlpha=Math.min(1,k);reach(c,`M ${Math.cos(-h*k)*r} ${Math.sin(-h*k)*r} A ${r} ${r} 0 0 1 ${Math.cos(h*k)*r} ${Math.sin(h*k)*r}`,9-i,col,{a:.24})}c.globalAlpha=1})}
+
+// ---------- critter() with joints ----------
+/* The animals of 动物.js, cut into parts: same numbers as critter(), plus
+   say 0..1 how far the mouth is open; blink 0..1; ears [left, right] turn outwards; tail turns; squash 0 none .. 1 flat
+   (below 0: stretched); breath 0..1; step [left, right] how high each foot is lifted (pose 'stand'); night 0..1 dims it.
+   An arm never gets longer than ARM: a hand that is asked too far stops short. handOf() says where a hand really is. */
+const EARAT={bear:[38,-164],rabbit:[24,-172],cat:[34,-156],squirrel:[34,-160],fox:[36,-154],mouse:[38,-162],hippo:[38,-172],pig:[36,-160],cow:[48,-152],dog:[42,-164]};
+const TAILAT={rabbit:[38,-20],cat:[38,-16],dog:[38,-18],cow:[42,-24],squirrel:[34,-12],fox:[36,-22],mouse:[40,-12]};
+const ARM=88,armTo=(sd,h,len=ARM)=>{const sx=sd*38,sy=-84,k=Math.min(1,len/(Math.hypot(h[0]-sx,h[1]-sy)||1));return[sx+(h[0]-sx)*k,sy+(h[1]-sy)*k]};
+// A point of the animal (its own units) in the picture; head: it moves with the head.
+function critterPoint(o,[a,b],head=false){const{x,y,s=1,flip=false,rot=0,squash=0,breath=0,tilt=0,nod=0,pose='sit'}=o;
+ if(head){const co=Math.cos(tilt),si=Math.sin(tilt),v=b+100;[a,b]=[a*co-v*si,a*si+v*co-100+nod]}
+ if(pose==='stand')b-=24;a*=(flip?-s:s)*(1+squash*.5);b*=s*(1-squash)*(1+breath*.012);const co=Math.cos(rot),si=Math.sin(rot);return[x+a*co-b*si,y+a*si+b*co]}
+const handOf=(o,sd)=>critterPoint(o,armTo(sd,sd<0?o.L||[-34,-44]:o.R||[34,-44]));
+function puppet(c,o){
+ const{kind,x,y,s=1,flip=false,rot=0,squash=0,tilt=0,nod=0,eyes='open',blink=0,look=[0,0],mouth,say=0,mw=10,pose='sit',L=[-34,-44],R=[34,-44],front=false,top=null,pants=null,wear,hold,cheeks=true,pal={},tail=0,ears=[0,0],breath=0,step=[0,0],night=0,legs=true}=o,
+  k={...KIND[kind],...pal},H0=k.head||HEAD,up=pose==='stand'?-24:0,id=['critter',kind,pose==='bust'?'bust':'',top,pants,cheeks,night,...Object.values(pal)].join('|');
+ const part=(name,box,f)=>stamp(c,piece(id+name,box,s,tinted(night,f)));
+ const arm=(sd,h)=>{if(!h)return;h=armTo(sd,h);const sx=sd*38,sy=-84,mx=(sx+h[0])/2+sd*(Math.abs(h[1]-sy)<30?6:14),my=(sy+h[1])/2+4;
+  reach(c,`M ${sx} ${sy} Q ${mx} ${my} ${h[0]} ${h[1]}`,21,dimmed(top||k.fur,night));if(top||k.hand)spin(c,h[0],h[1],0,1,1,()=>part('hand',[-13,-13,13,13],g=>cut(g,el(0,0,11.5),k.hand||k.fur,{blur:3})))};
+ c.save();c.translate(x,y);c.rotate(rot);c.scale((flip?-s:s)*(1+squash*.5),s*(1-squash)*(1+breath*.012));
+ if(pose==='stand'&&legs)both(sd=>spin(c,0,-16*step[sd<0?0:1],0,sd,1,()=>part('leg',[4,-56,50,6],g=>{limb(g,'M 22 -40 L 22 -12',27,pants||k.fur);cut(g,el(25,-7,21,10),k.foot||k.dk)})));
+ c.translate(0,up);
+ if(k.tail&&tail!==null){const[a,b]=TAILAT[kind];spin(c,a,b,tail,1,1,()=>{c.translate(-a,-b);part('tail',[16,-172,142,22],g=>k.tail(g,k))})}
+ part('body',[-78,-124,78,14],c=>{
+  if(k.wool){const p=new Path2D();blob(p,0,-52,60,13,.3);cut(c,p,k.fur)}else{cut(c,BODY,k.fur);within(c,BODY,()=>{if(k.body)k.body(c,k);cut(c,el(0,-38,33,40),k.belly,{blur:3,a:.16});
+   if(pants)cut(c,'M -70 -34 L 70 -34 L 70 20 L -70 20 Z',pants,{blur:3,a:.2});if(top)cut(c,pose==='bust'?'M -70 -120 L 70 -120 L 70 20 L -70 20 Z':'M -70 -120 L 70 -120 L 70 -26 Q 0 -18 -70 -26 Z',top,{blur:4,a:.25})})}});
+ if(wear)wear(c,k);
+ if(pose==='sit'&&legs)both(sd=>spin(c,0,-10*step[sd<0?0:1],0,sd,1,()=>part('foot',[8,-26,60,6],g=>{cut(g,el(33,-10,22,13,.12),k.foot||k.fur);if(!k.foot)cut(g,el(35,-9,10,6.5),k.belly,{blur:2,a:.15})})));
+ if(!front){arm(-1,L);arm(1,R)}
+ c.save();c.translate(0,-100+nod);c.rotate(tilt);c.translate(0,100);
+ // each ear is the half of the drawing on its own side, so it can turn by itself; a cow's horns stay where they are
+ const inner=kind==='cow'?43.5:0,half=(sd,name,f)=>{const[a,b]=EARAT[kind];spin(c,sd*a,b,sd*ears[sd<0?0:1],1,1,()=>{c.translate(-sd*a,-b);part(name+sd,sd<0?[-120,-284,-inner,-84]:[inner,-284,120,-84],g=>{g.save();g.beginPath();g.rect(sd<0?-400:inner,-600,400-inner,900);g.clip();f(g);g.restore()})})};
+ if(kind==='sheep')part('back',[-92,-214,92,-70],g=>k.back(g,k));
+ else if(kind!=='dog'){if(inner)part('horns',[-46,-212,46,-160],g=>{g.save();g.beginPath();g.rect(-inner,-600,2*inner,900);g.clip();k.back(g,k);g.restore()});both(sd=>half(sd,'ear',g=>k.back(g,k)))}
+ part('head',[-72,-194,72,-78],g=>{cut(g,H0,k.hcol||k.fur);k.face(g,k,H0);if(cheeks)blush(g,kind==='sheep'?26:kind==='hippo'?44:38,k.eyeY+(kind==='hippo'?14:18))});
+ if(k.whiteEye&&eyes==='open')eyesOf(c,'wide',23,k.eyeY,4.6,look,blink,0,night);else eyesOf(c,eyes,kind==='sheep'?17:23,k.eyeY,5.6,look,blink,0,night);
+ lipsAt(c,mouth||k.mouth||'smile',0,k.mouthY,mw,say);
+ if(k.front){if(kind==='dog')both(sd=>half(sd,'ear',g=>k.front(g,k)));else part('front',[-40,-212,40,-138],g=>k.front(g,k))}
+ c.restore();
+ if(front){arm(-1,L);arm(1,R)}
+ if(hold)hold(c,k);
+ c.restore()}
+
+// ---------- jumping ----------
+/* A jump from A to B that leaves the ground at t0 and lands at t1, h high: a crouch before it, a wobble after it.
+   frog: how the legs trail, tuck and reach for the ground, for froggy(). */
+function leap(t,t0,t1,A,B,h){const u=(t-t0)/(t1-t0),dir=Math.sign(B[0]-A[0]);
+ if(u<=0)return{x:A[0],y:A[1],u:0,air:0,rot:0,squash:.24*io(seg(t,t0-.28,t0-.05)),feet:null,ground:A[1]};
+ if(u>=1){const v=t-t1;return{x:B[0],y:B[1],u:1,air:0,rot:0,squash:.27*Math.exp(-6.5*v)*Math.cos(11*v),feet:null,ground:B[1]}}
+ const up=seg(u,0,.22),dn=seg(u,.68,1),far=mix2([58,30],[70,8],io(seg(u,.2,.55)));
+ return{x:lerp(A[0],B[0],u),y:lerp(A[1],B[1],u)-4*h*u*(1-u),u,air:4*u*(1-u),rot:dir*.17*Math.sin(Math.PI*u),squash:lerp(-.13,0,seg(u,.05,.5)),feet:mix2(mix2(mix2([66,-4],[50,46],up),far,seg(u,.25,.6)),[64,14],dn),ground:lerp(A[1],B[1],u)}}
+// Several jumps in a row, each [t0, t1, A, B, h].
+function leaps(t,list){let i=0;while(i+1<list.length&&t>=list[i+1][0]-.28)i++;return leap(t,...list[i])}
+
+// ---------- the little frog ----------
+/* frog() with joints. L, R: hands; feet: where the right foot is (the left one mirrors it), or null when it sits;
+   puff 0..1: the bag under its chin swells when it says 呱. */
+const FROGC={g:'#a9c645',dk:'#86a634',lt:'#eef1b6'};
+function froggy(c,o){const{x,y,s=1,rot=0,squash=0,tilt=0,eyes='open',blink=0,look=[0,0],mouth='smile',say=0,L=[-30,-6],R=[30,-6],front=false,feet=null,legs=true,puff=0,breath=0}=o,{g:G,dk,lt}=FROGC;
+ const part=(name,box,f)=>stamp(c,piece('frog'+name,box,s,f));
+ const arm=(sd,h)=>{if(!h)return;const sx=sd*34,sy=-62,d=Math.hypot(h[0]-sx,h[1]-sy),k=Math.min(1,126/(d||1));h=[sx+(h[0]-sx)*k,sy+(h[1]-sy)*k];reach(c,`M ${sx} ${sy} Q ${(sx+h[0])/2+sd*10} ${(sy+h[1])/2} ${h[0]} ${h[1]}`,15,G);
+  spin(c,h[0],h[1],Math.atan2(h[1]-sy,h[0]-sx),1,1,()=>part('paw',[-4,-14,16,14],g=>{for(const t of[-.6,0,.6])cut(g,el(Math.cos(t)*8,Math.sin(t)*8,5),G,{blur:2,a:.2})}))};
+ c.save();c.translate(x,y);c.rotate(rot);c.scale(s*(1+squash*.5),s*(1-squash)*(1+breath*.012));
+ if(legs)both(sd=>mir(c,sd,()=>{const h=[26,-16],f=feet||[66,-4],dx=f[0]-h[0],dy=f[1]-h[1],d=Math.max(1,Math.hypot(dx,dy)),b=Math.sqrt(Math.max(0,48*48-d*d/4)),kn=[h[0]+dx/2+dy/d*b,h[1]+dy/2-dx/d*b],fold=clamp((62-d)/18);
+  if(fold<1)reach(c,`M ${h[0]} ${h[1]} Q ${kn[0]} ${kn[1]} ${lerp(kn[0],f[0],.5)} ${lerp(kn[1],f[1],.5)} L ${f[0]} ${f[1]}`,18,dk);
+  if(fold>0)spin(c,30,-8,0,lerp(.5,1,fold),lerp(.5,1,fold),()=>{c.translate(-30,8);part('haunch',[22,-62,94,2],g=>cut(g,'M 26 -6 C 34 -48 70 -58 82 -32 C 90 -14 78 -4 62 -4 Z',dk))});
+  spin(c,f[0],f[1],feet?clamp((f[1]+4)/50)*.9:0,1,1,()=>part('toes',[-14,-7,28,9],g=>{for(const t of[0,1,2])cut(g,el(-4+t*11,1,8,5.5),G,{blur:2,a:.2})}))}));
+ part('body',[-50,-94,50,2],g=>{const b=new Path2D('M 0 -92 C 34 -92 48 -58 48 -34 C 48 -10 30 0 0 0 C -30 0 -48 -10 -48 -34 C -48 -58 -34 -92 0 -92 Z');cut(g,b,G);within(g,b,()=>cut(g,el(0,-28,32,36),lt,{blur:3,a:.15}))});
+ if(!front){arm(-1,L);arm(1,R)}
+ c.save();c.translate(0,-80);c.rotate(tilt);c.translate(0,80);
+ if(puff>.02)spin(c,0,-88,0,lerp(.5,1.15,puff),lerp(.3,1.2,puff),()=>part('puff',[-34,-24,34,30],g=>cut(g,el(0,2,32,25),lt,{blur:4})));
+ part('head',[-68,-174,68,-72],g=>{both(sd=>cut(g,el(sd*31,-150,21),G));cut(g,el(0,-114,63,39),G);blush(g,45,-106,9,6.5)});
+ const lid=eyes==='open'||eyes==='wide'?1-blink:0;
+ if(lid>.2)both(sd=>spin(c,sd*31,-151,0,1,lid,()=>{part('eye',[-16,-16,16,16],g=>cut(g,el(0,0,14.5),'#fffdf4',{blur:2,a:.2}));c.fillStyle='#2c2420';c.fill(el(look[0]*5.5,1+look[1]*5.5,eyes==='wide'?7:8.5));c.fillStyle='#fff';c.fill(el(look[0]*5.5+3,-2+look[1]*5.5,2.8))}));
+ else eyePair(c,eyes==='happy'?'happy':'shut',31,-149,7);
+ if(say>.04||mouth==='open')lipsAt(c,'none',0,-110,15,Math.max(say,mouth==='open'?.8:0));
+ else if(mouth==='smile')pen(c,'M -34 -108 Q 0 -80 34 -108',3.4);
+ else lipsAt(c,mouth,0,-104,12);
+ c.restore();
+ if(front){arm(-1,L);arm(1,R)}
+ c.restore()}
+
+// ---------- the snail ----------
+// crawl: a clock that runs while it creeps; home 0 out .. 1 tucked into its shell; blink. Facing right, feet at (x,y).
+function creeper(c,{x,y,s=1,flip=false,crawl=0,home=0,blink=0,rot=0,night=0}){const part=(n,box,f)=>stamp(c,piece('snail'+n+night,box,s,tinted(night,f))),pull=wag(crawl,.55),out=1-home;
+ spin(c,x,y,rot,flip?-s:s,s,()=>{
+  if(out>.03)spin(c,-6,0,0,lerp(.25,1+.045*pull,out),lerp(.35,1-.03*pull,out),()=>{c.translate(6,0);
+   for(const[a,b,i]of[[50,46,0],[64,72,1]])spin(c,a,-56,.09*wag(crawl,.4,i*.3),1,lerp(.4,1,out),()=>{const dx=b-a;reach(c,`M 0 0 L ${dx} -30`,4.5,dimmed('#f6e3bd',night));spin(c,dx,-32,0,1,1,()=>{part('eye',[-8,-8,8,8],g=>cut(g,el(0,0,6.5),'#fffdf4',{blur:2}));if(blink<.6){c.fillStyle=INK;c.fill(el(1.5,0,3.4,3.4*(1-blink)))}else pen(c,'M -4 0 Q 0 4 4 0',2.2)})});
+   part('body',[-64,-64,76,4],g=>{cut(g,'M -62 0 C -50 -14 10 -18 26 -26 C 34 -44 40 -62 56 -62 C 74 -62 76 -40 68 -24 C 62 -8 56 0 40 0 Z','#f6e3bd');pen(g,'M 60 -38 Q 66 -34 71 -39',2.4);g.fillStyle='rgba(238,110,100,.3)';g.fill(el(55,-38,5,3.4))})});
+  spin(c,-8,-4,.03*pull*out,1,1,()=>{c.translate(8,4);part('shell',[-48,-82,32,-3],g=>{cut(g,el(-8,-42,38,37),'#e8b23c');cut(g,el(-6,-41,28,27),'#f3c95c',{blur:3,a:.2});pen(g,'M 20 -28 C 8 -8 -34 -14 -32 -44 C -30 -68 8 -68 10 -44 C 10 -28 -14 -26 -14 -42 C -14 -50 -4 -52 -2 -44',4,'#c98a26')})})})}
+
+// ---------- sky, sun and small flowers ----------
+// Clouds drift to the right and come round again: list of [x, y, width, speed].
+function cloudsOver(c,T,list,{col='#fffaf3',a=.16,range=W/Z}={}){list.forEach(([x,y,w,v],i)=>{const X=((x+T*v+260)%(range+520)+range+520)%(range+520)-260;spin(c,X,y+3*wag(T,.07,i*.4),0,1,1,()=>stamp(c,piece(`sky${i}-${w}${col}`,[0,-w*.1,w,w*.4],1,g=>cloud(g,0,0,w,{a,col}))))})}
+// A paper sun whose rays turn slowly.
+function sunOver(c,x,y,T,k=1){const sh={blur:10,ox:2,oy:3,a:.2,sc:'45,30,25'};
+ spin(c,x,y,T*.05,1,1,()=>stamp(c,piece('sunrays'+k,[-128*k,-128*k,128*k,128*k],1,g=>{const p=new Path2D();for(let i=0;i<=96;i++){const u=i/96*6.2832,r=(114+7*Math.cos(u*16))*k;i?p.lineTo(Math.cos(u)*r,Math.sin(u)*r):p.moveTo(r,0)}p.closePath();pf(g,p,'#fde7b4',sh)})));
+ spin(c,x,y,0,1,1,()=>stamp(c,piece('sundisc'+k,[-96*k,-96*k,96*k,96*k],1,g=>{pf(g,P(circ(0,0,94*k,72)),'#fbcf7c',sh);pf(g,P(circ(0,0,75*k,72)),'#f3a04a',sh)})))}
+const dayLight=(c,x,y,{top='#9fd0e6',mid='#e2ecdf',low='#f9ecce',y1=680,warm='255,234,184',k=1}={})=>{sky(c,[[0,top],[.6,mid],[1,low]],0,y1);const g=c.createRadialGradient(x,y,40,x,y,720*k);g.addColorStop(0,`rgba(${warm},.8)`);g.addColorStop(.5,`rgba(${warm},.3)`);g.addColorStop(1,`rgba(${warm},0)`);c.fillStyle=g;c.fillRect(0,0,W,H)};
+function bloom(c,x,y,r,col,sc='25,45,35',k=0){const p=new Path2D();for(let i=0;i<5;i++){const t=i/5*6.2832+k,px=x+Math.cos(t)*r*.62,py=y+Math.sin(t)*r*.62;p.moveTo(px+r*.52,py);p.arc(px,py,r*.52,0,6.2832)}pf(c,p,col,{blur:4,ox:1,oy:2,a:.3,sc});pf(c,P(circ(x,y,r*.34,14)),'#f2a541',{blur:2,ox:.5,oy:1,a:.3,sc})}
+// Small flowers on an even scatter over [x0,y0,x1,y1], none on another and none where skip(x,y) says so.
+function blooms(c,[x0,y0,x1,y1],n,{skip=()=>false,cols=['#fffaf0','#f7c1b6','#f9dc8a'],r=[5,10],sc,gap=[46,90]}={}){const put=[];for(let k=0;k<n*40&&put.length<n;k++){const x=rnd(x0,x1),y=rnd(y0,y1);if(skip(x,y)||put.some(([a,b])=>Math.hypot(a-x,(b-y)*1.6)<rnd(...gap)))continue;put.push([x,y]);bloom(c,x,y,lerp(r[0],r[1],(y-y0)/(y1-y0))*rnd(.85,1.15),cols[put.length%cols.length],sc,put.length)}}
+function grass(c,x0,x1,y0,col,sc='25,45,35',[h0,h1]=[14,34],gap=8,jump=0){const g=new Path2D();for(let x=x0;x<x1;x+=gap*rnd(.6,1.4)){const y=y0+rnd(0,jump),h=rnd(h0,h1),l=rnd(-7,7);g.moveTo(x-3.2,y+6);g.quadraticCurveTo(x-1+l*.2,y-h*.5,x+l,y-h);g.quadraticCurveTo(x+2.5+l*.3,y-h*.45,x+3.4,y+6);g.closePath()}pf(c,g,col,{blur:5,ox:1.5,oy:-1,a:.26,sc})}
+// Which of the tappable things [x, y, r] is under a tap, nearest first; -1 for none.
+const tapped=(list,x,y)=>{let best=-1,d0=1e9;list.forEach((b,i)=>{if(!b)return;const d=Math.hypot(x-b[0],y-b[1]);if(d<b[2]&&d/b[2]<d0){best=i;d0=d/b[2]}});return best};

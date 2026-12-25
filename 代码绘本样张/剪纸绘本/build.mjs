@@ -21,6 +21,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const args = process.argv.slice(2);
+// Windows checkouts have CRLF line ends: without this book.html would change on every other machine.
+const readText = f => fs.readFileSync(f, 'utf8').replaceAll('\r\n', '\n');
 const install = args.includes('--install');
 const bookAt = args.indexOf('--book');
 const bookDir = bookAt < 0 ? here : path.resolve(here, args[bookAt + 1]);
@@ -28,15 +30,15 @@ const frames = args.includes('--frames');
 const atAt = args.indexOf('--at');
 const only = args.filter((a, i) => !a.startsWith('--') && !(bookAt >= 0 && i === bookAt + 1) && !(atAt >= 0 && i === atAt + 1));
 // The pages to draw: this folder's book.js as it is, or its shared parts around another book's pages.
-let pages = fs.readFileSync(path.join(here, 'book.js'), 'utf8');
+let pages = readText(path.join(here, 'book.js'));
 let meta = { id: 'fox-waits-for-dark', title: '小狐狸等天黑', motion: false };
 if (bookDir !== here) {
-  const own = fs.readFileSync(path.join(bookDir, 'book.js'), 'utf8');
+  const own = readText(path.join(bookDir, 'book.js'));
   const m = own.match(/^\/\/ id: (\S+) \| title: (.+?)( \| motion)?\s*$/m);
   const from = pages.indexOf('// ---------- the pages ----------'), to = pages.indexOf('// Paints page i at scale s');
   if (!m || from < 0 || to < 0) throw new Error('book.js markers not found');
   meta = { id: m[1], title: m[2].trim(), motion: !!m[3] };
-  const parts = ['动物.js', ...(meta.motion ? ['动画.js', '纸偶.js'] : [])].map(f => fs.readFileSync(path.join(here, f), 'utf8'));
+  const parts = ['动物.js', ...(meta.motion ? ['动画.js', '纸偶.js'] : [])].map(f => readText(path.join(here, f)));
   // A moving book's still pictures are moments of its pages, so it has its own renderPage.
   const render = `function renderPage(i,s=1.2,t){const b=BOOK[i],p=openPage(b.name,b.w*s),cv=makeCanvas(p.w*s,p.h*s);
  p.frame(cv.getContext('2d'),t??p.still,t??0);return cv.toDataURL('image/jpeg',.9)}
@@ -47,7 +49,7 @@ const outDir = install ? path.resolve(root, '../public/library', meta.id) : path
 const scale = install ? 1.2 : 0.6;      // 16:9 pages: 1920x1080 installed, 960x540 proofs
 
 // ---- 1. book.html ----
-const src = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const src = readText(path.join(root, 'index.html'));
 const a = src.indexOf('/* ---------- random, noise, colour ---------- */');
 const b = src.indexOf('/* ---------- the book ---------- */');
 if (a < 0 || b < 0) throw new Error('drawing-code markers not found in ../index.html');

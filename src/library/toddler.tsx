@@ -118,7 +118,7 @@ const chirpCount: LibraryBook = {
 // Position words in pairs: 上面/下面, 里面/外面, 前面/后面, then 里面/外面 once more when it rains.
 // Paper cut, drawn in code: 代码绘本样张/小青蛙在哪儿/. A snail crosses the book and reaches the box on the last page.
 
-const frogArt = pic("where-is-frog");
+const frogArt = movingPic("where-is-frog");
 
 const whereIsFrog: LibraryBook = {
   id: "where-is-frog",
@@ -139,7 +139,7 @@ const whereIsFrog: LibraryBook = {
     { text: "咦？\n小青蛙在哪儿？", art: frogArt("p07") },
     { text: "在箱子后面！\n呱！", art: frogArt("p08") },
     { text: "滴答，滴答，下雨啦！\n大家都躲到箱子里面。\n咦？小青蛙在哪儿？", art: frogArt("p09") },
-    { text: "在箱子外面！\n小青蛙最喜欢下雨啦。呱！呱！呱！", art: frogArt("p10"), layout: "full" },
+    { text: "在箱子外面！\n小青蛙最喜欢下雨啦。\n呱！呱！呱！", art: frogArt("p10"), layout: "full" },
   ],
 };
 

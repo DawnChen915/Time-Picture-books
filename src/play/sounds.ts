@@ -643,3 +643,66 @@ export function playBurp(delay = 0) {
   o.stop(t + 0.4);
   lfo.stop(t + 0.4);
 }
+
+// ——————————————————— the moving paper-cut books (MovingPicture) ———————————————————
+// Animal voices for a tap: short and soft, a buzzy tone through one or two vowel-like filters.
+
+type Voice = {
+  /** [seconds, pitch in Hz] points the voice glides through. */
+  pitch: [number, number][];
+  /** Centre of the vowel filter, same form. */
+  vowel: [number, number][];
+  /** How fast and how much the voice shakes (a bleat, a croak). */
+  shake?: [number, number];
+  level?: number;
+  q?: number;
+  wave?: OscillatorType;
+};
+
+function voice({ pitch, vowel, shake, level = 0.3, q = 2, wave = "sawtooth" }: Voice, delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const end = pitch[pitch.length - 1][0];
+  const o = a.createOscillator();
+  o.type = wave;
+  const f = a.createBiquadFilter();
+  f.type = "bandpass";
+  f.Q.value = q;
+  for (const [param, points] of [
+    [o.frequency, pitch],
+    [f.frequency, vowel],
+  ] as const) {
+    param.setValueAtTime(points[0][1], t);
+    for (const [at, hz] of points.slice(1)) param.exponentialRampToValueAtTime(hz, t + at);
+  }
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(level, t + Math.min(0.05, end * 0.2));
+  g.gain.setValueAtTime(level, t + end * 0.6);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + end);
+  let last: AudioNode = o.connect(f);
+  if (shake) {
+    // The shake is in the loudness, as in a real bleat or croak.
+    const [rate, depth] = shake;
+    const trem = a.createGain();
+    trem.gain.value = 1 - depth / 2;
+    const lfo = a.createOscillator();
+    lfo.frequency.value = rate;
+    const d = a.createGain();
+    d.gain.value = depth / 2;
+    lfo.connect(d).connect(trem.gain);
+    lfo.start(t);
+    lfo.stop(t + end + 0.02);
+    last = last.connect(trem);
+  }
+  last.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + end + 0.02);
+}
+
+/** 呱！ */
+export function playCroak(soft = false) {
+  voice({ pitch: [[0, 210], [0.09, 260], [0.3, 180]], vowel: [[0, 700], [0.1, 1300], [0.3, 800]], shake: [38, 0.8], level: soft ? 0.16 : 0.34 });
+}

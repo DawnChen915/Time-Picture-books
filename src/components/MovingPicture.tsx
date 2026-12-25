@@ -1,11 +1,24 @@
 "use client";
 
 import { useContext, useEffect, useRef, type MouseEvent } from "react";
-import { playSneeze, playTweet, unlockAudio } from "@/play/sounds";
+import { playCroak, playPop, playSneeze, playSplash, playTweet, unlockAudio } from "@/play/sounds";
 import { PageStateContext, type PageState } from "./pageState";
 
 /** What a tap on a page sets off; `again` starts the page over. */
-type Hit = { sound: "chirp" | "sneeze"; bird?: number; soft?: boolean; delay?: number; again?: boolean };
+type Hit = { sound: keyof typeof SOUNDS; bird?: number; soft?: boolean; delay?: number; splash?: number; again?: boolean };
+
+/** The sounds a book.js can ask for. Nothing sounds until a tap. */
+const SOUNDS = {
+  chirp: (h: Hit) => playTweet(h.bird ?? 0, h.soft),
+  sneeze: (h: Hit) => playSneeze(h.delay),
+  pop: (h: Hit) => playPop(h.delay),
+  splash: (h: Hit) => playSplash(h.delay),
+  /** `splash`: how long after its croak the frog lands in the puddle. */
+  frog: (h: Hit) => {
+    playCroak(h.soft);
+    if (h.splash) playSplash(h.splash);
+  },
+};
 
 /** One page of a book's motion.js. Times are in seconds, x and y in the page's own units (w × h). */
 type MotionPage = {
@@ -117,8 +130,7 @@ function Stage({ book, name, state }: { book: string; name: string; state: Exclu
     if (!hit) return;
     if (hit.again) time.current = 0;
     unlockAudio();
-    if (hit.sound === "sneeze") playSneeze(hit.delay);
-    else playTweet(hit.bird ?? 0, hit.soft);
+    SOUNDS[hit.sound]?.(hit);
   }
 
   return <canvas ref={ref} onClick={onClick} className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-200" />;
