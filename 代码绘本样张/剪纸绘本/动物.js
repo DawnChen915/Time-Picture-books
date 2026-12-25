@@ -75,10 +75,11 @@ const KIND={
   back(c,k){both(sd=>mir(c,sd,()=>{cut(c,'M 16 -172 C 26 -196 40 -216 48 -222 C 56 -196 54 -168 48 -150 Z',k.fur);cut(c,'M 28 -174 C 34 -188 40 -198 44 -202 C 48 -188 46 -172 42 -162 Z',k.belly,{blur:3,a:.2})}))},
   face(c,k){cut(c,el(0,-118,28,17),k.belly,{blur:3,a:.18});cut(c,el(0,-128,6,4.4),'#5a3226',{blur:2})},
   tail(c,k){cut(c,'M 30 -6 C 90 6 128 -40 116 -100 C 108 -150 60 -160 46 -132 C 74 -130 76 -98 56 -78 C 40 -58 30 -30 30 -6 Z',k.dk);cut(c,'M 48 -14 C 90 -14 108 -56 98 -100 C 92 -128 70 -138 58 -130 C 84 -118 84 -86 66 -66 C 52 -48 46 -30 48 -14 Z',k.fur,{blur:4,a:.2})}},
- fox:{fur:'#e2783a',dk:'#c85f2a',belly:'#fff4e4',eyeY:-142,mouthY:-114,mouth:'smile',foot:'#4a3129',hand:'#4a3129',
+ fox:{fur:'#e2783a',dk:'#c85f2a',belly:'#fff4e4',eyeY:-142,mouthY:-112,mouth:'smile',foot:'#4a3129',hand:'#4a3129',
   back(c,k){both(sd=>mir(c,sd,()=>{cut(c,'M 8 -170 L 50 -222 C 62 -192 62 -160 56 -136 Z',k.fur);within(c,'M 8 -170 L 50 -222 C 62 -192 62 -160 56 -136 Z',()=>{c.fillStyle='#4a3129';c.fill(el(52,-216,26,20))});cut(c,'M 26 -174 L 47 -196 C 52 -180 52 -164 49 -152 Z',k.belly,{blur:3,a:.2})}))},
   head:new Path2D('M 0 -186 C 34 -186 58 -166 60 -142 C 60 -124 36 -98 0 -92 C -36 -98 -60 -124 -60 -142 C -58 -166 -34 -186 0 -186 Z'),
-  face(c,k,h){within(c,h,()=>both(sd=>mir(c,sd,()=>cut(c,'M 2 -92 C 0 -110 8 -124 30 -128 C 50 -130 62 -142 66 -152 L 70 -84 Z',k.belly,{blur:3,a:.16}))));cut(c,el(0,-121,7.5,5.6),'#3a2620',{blur:2})},
+  // The white is one piece from cheek to cheek: the orange narrows to a point and ends behind the nose, nothing runs down through the mouth.
+  face(c,k,h){within(c,h,()=>cut(c,'M -66 -152 C -62 -142 -50 -131 -32 -129 C -17 -128 -8 -126 0 -120 C 8 -126 17 -128 32 -129 C 50 -131 62 -142 66 -152 L 70 -84 L -70 -84 Z',k.belly,{blur:3,a:.16}));cut(c,el(0,-125,8,5.8),'#3a2620',{blur:2})},
   tail(c,k){const p=new Path2D('M 34 -8 C 92 6 122 -34 116 -84 C 114 -108 88 -112 86 -90 C 88 -62 66 -42 36 -40 Z');cut(c,p,k.fur);within(c,p,()=>cut(c,el(106,-104,34,34),k.belly,{blur:3,a:.2}))}},
  mouse:{fur:'#b4bac8',dk:'#939bad',belly:'#f0f1f4',eyeY:-136,mouthY:-114,
   back(c,k){both(sd=>{cut(c,el(sd*46,-178,29),k.fur);cut(c,el(sd*46,-177,19),PINK,{blur:3,a:.2})})},
