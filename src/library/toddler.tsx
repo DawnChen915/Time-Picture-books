@@ -176,7 +176,7 @@ const meowWoof: LibraryBook = {
 // Brushing teeth: two teeth, four, so many, none. "啊——" on every other page gets the mouth open.
 // Paper cut, drawn in code: 代码绘本样张/刷刷刷，啊——/. The blue bird waits on the window sill with its own tiny brush.
 
-const brushArt = pic("brush-teeth");
+const brushArt = movingPic("brush-teeth");
 
 const brushTeeth: LibraryBook = {
   id: "brush-teeth",
@@ -190,7 +190,7 @@ const brushTeeth: LibraryBook = {
   pages: [
     { text: "天黑啦，要睡觉啦。\n谁来刷牙呀？", art: brushArt("p01") },
     { text: "小兔子，两颗牙。\n刷刷刷——啊——刷好啦！", art: brushArt("p02") },
-    { text: "小河马，大大的牙。\n刷——刷——刷——啊——刷好啦！", art: brushArt("p03") },
+    { text: "小河马，大大的牙。\n刷——刷——刷——\n啊——刷好啦！", art: brushArt("p03") },
     { text: "小鳄鱼，好多好多牙！\n刷刷刷刷刷刷刷刷……", art: brushArt("p04") },
     { text: "还没刷完呢！大家来帮忙：\n上面刷一刷，下面刷一刷，\n里面刷一刷，外面刷一刷。", art: brushArt("p05") },
     { text: "小蓝鸟也来啦。啊——\n咦？一颗牙也没有！", art: brushArt("p06") },

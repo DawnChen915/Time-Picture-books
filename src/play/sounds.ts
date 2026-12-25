@@ -731,3 +731,38 @@ export function playQuack() {
 export function playCluck(soft = false) {
   for (const d of [0, 0.34, 0.68]) voice({ pitch: [[0, 420], [0.06, 620], [0.18, 380]], vowel: [[0, 900], [0.07, 1500], [0.18, 800]], level: soft ? 0.13 : 0.26, q: 2 }, d);
 }
+
+/** 刷刷刷: the bristles going to and fro. slow: a big brush on big teeth. */
+export function playBrush(slow = false) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const step = slow ? 0.34 : 0.15;
+  for (let i = 0; i < (slow ? 5 : 8); i++) {
+    const [from, to] = i % 2 ? [2600, 3900] : [3700, 2300];
+    breath(a, out, a.currentTime + i * step, step * 0.85, slow ? from * 0.6 : from, slow ? to * 0.6 : to, 0.16, 1.4);
+  }
+}
+
+/** 啊——: a mouth wide open. low: a big animal's. */
+export function playAhh(low = false) {
+  const p = low ? 150 : 360;
+  voice({ pitch: [[0, p * 0.92], [0.15, p * 1.06], [0.9, p]], vowel: [[0, low ? 500 : 800], [0.18, low ? 780 : 1250], [0.9, low ? 700 : 1150]], level: low ? 0.42 : 0.26, q: 1.6, wave: low ? "sawtooth" : "triangle" });
+}
+
+/** 咕噜咕噜: water going round in full cheeks. */
+export function playGurgle(low = false) {
+  for (let i = 0; i < 9; i++) {
+    const p = (low ? 170 : 300) * (1 + 0.35 * Math.random());
+    voice({ pitch: [[0, p], [0.07, p * 1.7]], vowel: [[0, 500], [0.07, 900]], level: 0.3, q: 1.2, wave: "sine" }, i * 0.105 + Math.random() * 0.03);
+  }
+}
+
+/** 噗！ and the water comes down. */
+export function playSpit() {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  breath(a, out, a.currentTime, 0.34, 2600, 700, 0.42, 0.7);
+  playSplash(0.32);
+}

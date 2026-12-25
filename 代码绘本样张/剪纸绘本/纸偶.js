@@ -25,7 +25,7 @@ const birdPart={
   g.fillStyle='rgba(240,110,100,.34)';g.beginPath();g.ellipse(13,-23,4.4,2.8,0,0,7);g.fill();cutP(g,'M 21 -30 C 27 -29 31 -26 34 -23 C 29 -21 25 -20 21 -20 Z',b.beak,{blur:2});
   g.strokeStyle='#2a2028';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.arc(12,-32,4.6,.35,2.8);g.stroke()}],
 };
-function songbird(c,i,{x,y,s=FLOCK[i].s,rot=0,flip=false,air=false,flap=0,beak=0,blink=0,head=0,tail=0,wing=0,squash=0,legs=true,ball=false,night=0}){
+function songbird(c,i,{x,y,s=FLOCK[i].s,rot=0,flip=false,air=false,flap=0,beak=0,blink=0,head=0,tail=0,wing=0,squash=0,legs=true,ball=false,night=0,tongue=false}){
  const b=Object.fromEntries(Object.entries({beak:'#f2a541',...FLOCK[i]}).map(([k,v])=>[k,typeof v==='string'?dimmed(v,night):v]));
  const part=(id,X,Y,a=0,sx=1,sy=1)=>spin(c,X,Y,a,sx,sy,()=>stamp(c,piece(`bird${i}${id}${night}`,birdPart[id][0],s,g=>birdPart[id][1](g,b))));
  const crested=(X,Y,a)=>b.crest&&part('crest',X,Y,a);
@@ -36,7 +36,7 @@ function songbird(c,i,{x,y,s=FLOCK[i].s,rot=0,flip=false,air=false,flap=0,beak=0
   if(air){part('far',9,-33,.42,.92,.92*(flap*.9+.1));if(legs){leg(-7,.7,8);leg(2,.55,8)}}
   part('tail',-22,-18,tail+(air?.12:0));crested(10+3*head,-38,head);part('body',0,0);
   spin(c,10,-38,head,1,1,()=>{
-   if(beak>.02){c.fillStyle='#8e2f36';c.beginPath();c.moveTo(17,-9);c.lineTo(17+11,-9-6*beak);c.lineTo(17+9,-6+8*beak);c.closePath();c.fill()}
+   if(beak>.02){c.fillStyle='#8e2f36';c.beginPath();c.moveTo(17,-9);c.lineTo(17+11,-9-6*beak);c.lineTo(17+9,-6+8*beak);c.closePath();c.fill();if(tongue){c.fillStyle='#f0908f';c.beginPath();c.ellipse(21,-5.4+2.4*beak,5.4,1.7+.7*beak,.16+.36*beak,0,7);c.fill()}}
    part('beakL',19,-7,beak*.52);part('beakU',19,-9,-beak*.4);part('head',0,0);
    c.fillStyle='#2a2020';c.beginPath();c.ellipse(11,-13,3.5,Math.max(.7,3.7*(1-blink)),0,0,7);c.fill();if(blink<.4){c.fillStyle='#fff';c.beginPath();c.arc(12.3,-14.5,1.25,0,7);c.fill()}});
   if(air)part('open',3,-29,-.12,1,Math.abs(flap)<.12?.12*Math.sign(flap||1):flap);
@@ -110,7 +110,8 @@ function voiceAt(c,x,y,a,col,u,{s=1,len=.7,n=3}={}){if(u<=0||u>=len+.35)return;s
 // ---------- critter() with joints ----------
 /* The animals of 动物.js, cut into parts: same numbers as critter(), plus
    say 0..1 how far the mouth is open; blink 0..1; ears [left, right] turn outwards; tail turns; squash 0 none .. 1 flat
-   (below 0: stretched); breath 0..1; step [left, right] how high each foot is lifted (pose 'stand'); night 0..1 dims it.
+   (below 0: stretched); breath 0..1; maw(c) draws a mouth of its own (it moves with the head), grip(c) something the paws in front
+   (front) close round, hold(c) something over everything; sag [left, right] how far the elbow hangs; step [left, right] how high each foot is lifted (pose 'stand'); night 0..1 dims it.
    An arm never gets longer than ARM: a hand that is asked too far stops short. handOf() says where a hand really is. */
 const EARAT={bear:[38,-164],rabbit:[24,-172],cat:[34,-156],squirrel:[34,-160],fox:[36,-154],mouse:[38,-162],hippo:[38,-172],pig:[36,-160],cow:[48,-152],dog:[42,-164]};
 const TAILAT={rabbit:[38,-20],cat:[38,-16],dog:[38,-18],cow:[42,-24],squirrel:[34,-12],fox:[36,-22],mouse:[40,-12]};
@@ -121,10 +122,10 @@ function critterPoint(o,[a,b],head=false){const{x,y,s=1,flip=false,rot=0,squash=
  if(pose==='stand')b-=24;a*=(flip?-s:s)*(1+squash*.5);b*=s*(1-squash)*(1+breath*.012);const co=Math.cos(rot),si=Math.sin(rot);return[x+a*co-b*si,y+a*si+b*co]}
 const handOf=(o,sd)=>critterPoint(o,armTo(sd,sd<0?o.L||[-34,-44]:o.R||[34,-44]));
 function puppet(c,o){
- const{kind,x,y,s=1,flip=false,rot=0,squash=0,tilt=0,nod=0,eyes='open',blink=0,look=[0,0],mouth,say=0,mw=10,pose='sit',L=[-34,-44],R=[34,-44],front=false,top=null,pants=null,wear,hold,cheeks=true,pal={},tail=0,ears=[0,0],breath=0,step=[0,0],night=0,legs=true}=o,
+ const{kind,x,y,s=1,flip=false,rot=0,squash=0,tilt=0,nod=0,eyes='open',blink=0,look=[0,0],mouth,say=0,mw=10,pose='sit',L=[-34,-44],R=[34,-44],front=false,top=null,pants=null,wear,hold,grip,maw,cheeks=true,pal={},tail=0,sag=[0,0],ears=[0,0],breath=0,step=[0,0],night=0,legs=true}=o,
   k={...KIND[kind],...pal},H0=k.head||HEAD,up=pose==='stand'?-24:0,id=['critter',kind,pose==='bust'?'bust':'',top,pants,cheeks,night,...Object.values(pal)].join('|');
  const part=(name,box,f)=>stamp(c,piece(id+name,box,s,tinted(night,f)));
- const arm=(sd,h)=>{if(!h)return;h=armTo(sd,h);const sx=sd*38,sy=-84,mx=(sx+h[0])/2+sd*(Math.abs(h[1]-sy)<30?6:14),my=(sy+h[1])/2+4;
+ const arm=(sd,h)=>{if(!h)return;h=armTo(sd,h);const sx=sd*38,sy=-84,mx=(sx+h[0])/2+sd*(Math.abs(h[1]-sy)<30?6:14),my=(sy+h[1])/2+4+sag[sd<0?0:1];
   reach(c,`M ${sx} ${sy} Q ${mx} ${my} ${h[0]} ${h[1]}`,21,dimmed(top||k.fur,night));if(top||k.hand)spin(c,h[0],h[1],0,1,1,()=>part('hand',[-13,-13,13,13],g=>cut(g,el(0,0,11.5),k.hand||k.fur,{blur:3})))};
  c.save();c.translate(x,y);c.rotate(rot);c.scale((flip?-s:s)*(1+squash*.5),s*(1-squash)*(1+breath*.012));
  if(pose==='stand'&&legs)both(sd=>spin(c,0,-16*step[sd<0?0:1],0,sd,1,()=>part('leg',[4,-56,50,6],g=>{limb(g,'M 22 -40 L 22 -12',27,pants||k.fur);cut(g,el(25,-7,21,10),k.foot||k.dk)})));
@@ -143,9 +144,10 @@ function puppet(c,o){
  else if(kind!=='dog'){if(inner)part('horns',[-46,-212,46,-160],g=>{g.save();g.beginPath();g.rect(-inner,-600,2*inner,900);g.clip();k.back(g,k);g.restore()});both(sd=>half(sd,'ear',g=>k.back(g,k)))}
  part('head',[-72,-194,72,-78],g=>{cut(g,H0,k.hcol||k.fur);k.face(g,k,H0);if(cheeks)blush(g,kind==='sheep'?26:kind==='hippo'?44:38,k.eyeY+(kind==='hippo'?14:18))});
  if(k.whiteEye&&eyes==='open')eyesOf(c,'wide',23,k.eyeY,4.6,look,blink,0,night);else eyesOf(c,eyes,kind==='sheep'?17:23,k.eyeY,5.6,look,blink,0,night);
- lipsAt(c,mouth||k.mouth||'smile',0,k.mouthY,mw,say);
+ if(maw)maw(c,k);else lipsAt(c,mouth||k.mouth||'smile',0,k.mouthY,mw,say);
  if(k.front){if(kind==='dog')both(sd=>half(sd,'ear',g=>k.front(g,k)));else part('front',[-40,-212,40,-138],g=>k.front(g,k))}
  c.restore();
+ if(grip)grip(c,k);
  if(front){arm(-1,L);arm(1,R)}
  if(hold)hold(c,k);
  c.restore()}
@@ -208,6 +210,31 @@ function peep(c,o){const{x,y,s=1,rot=0,squash=0,breath=0,say=0,blink=0,eyes='ope
    spin(c,0,-say*3,0,1,1-.15*say,()=>part('up',[-12,-14,12,8],g=>cut(g,'M -10 -3 L 0 -11 L 10 -3 L 0 3 Z','#ee8a35',{blur:2})))});
   if(hat)spin(c,0,-88,0,1,1,()=>hat(c));
  })}
+
+// ---------- the crocodile ----------
+/* It sits up; its head is in profile and faces right, feet at (x,y), about 215 tall; the snout reaches 185 to the right of x.
+   gape 0 shut .. 1 wide open; R: its hand; puff 0..1 full cheeks; look, blink, breath; grip(c): something its paw closes round.
+   layer: 'back' everything behind somebody in its mouth, 'front' the jaws and what is in front of them; nothing: both.
+   9 teeth above and 9 below. crocJaw() says where a point of a jaw is: a along it from the hinge, b off it. */
+const CROC={g:'#6aa86c',dk:'#4d8a57',lt:'#e7e8b4',hinge:[6,-144],up:-.36,dn:.34};
+const crocJaw=({gape=0,nod=0},upper,a,b=0)=>{const r=(upper?CROC.up:CROC.dn)*gape+nod;return[CROC.hinge[0]+Math.cos(r)*a-Math.sin(r)*b,CROC.hinge[1]+Math.sin(r)*a+Math.cos(r)*b]};
+const crocPoint=({x,y,s=1,flip=false},[a,b])=>[x+(flip?-s:s)*a,y+s*b];
+function crocky(c,o,layer){const{x,y,s=1,flip=false,rot=0,squash=0,breath=0,gape=0,nod=0,eyes='open',blink=0,look=[.4,0],R=[62,-70],puff=0,grip}=o,{g:G,dk,lt,hinge:[px,py]}=CROC,part=(n,box,f)=>stamp(c,piece('croc'+n,box,s,f));
+ spin(c,x,y,rot,(flip?-s:s)*(1+squash*.4),s*(1-squash)*(1+breath*.01),()=>{
+  if(layer!=='front'){
+   part('body',[-78,-206,62,8],c=>{cut(c,BODY,G);within(c,BODY,()=>{cut(c,el(16,-40,34,44),lt,{blur:3,a:.16});for(const t of[-66,-48,-30,-12])pen(c,`M -12 ${t} Q 16 ${t+7} 46 ${t}`,2,'rgba(90,110,60,.28)')});both(sd=>cut(c,el(sd*30+6,-10,25,12),dk));
+    for(const[a,b]of[[-50,-150],[-54,-122],[-52,-92],[-54,-62]])cut(c,`M ${a+8} ${b-14} L ${a-14} ${b} L ${a+8} ${b+13} Z`,dk,{blur:3});cut(c,'M -46 -160 C -46 -196 0 -204 26 -190 L 34 -120 C 30 -96 -40 -90 -46 -120 Z',G)});
+   if(gape>.06){const q=[crocJaw(o,true,-2),crocJaw(o,true,150,-4),crocJaw(o,false,146,4)],p=new Path2D(`M ${q[0]} L ${q[1]} L ${q[2]} Z`);c.fillStyle='#8e2f36';c.fill(p);within(c,p,()=>{const t=crocJaw(o,false,64,-9);c.fillStyle='#ee8b8b';c.fill(el(t[0],t[1],62,14,CROC.dn*gape+nod))})}}
+  if(layer==='back')return;
+  spin(c,px,py,CROC.dn*gape+nod,1,1,()=>part('low',[-34,-26,188,46],g=>{for(let i=0;i<9;i++)cut(g,`M ${24+i*16} -3 l 14 0 l -7 -18 Z`,'#fffdf6',{blur:1.5,a:.25});cut(g,'M -30 -6 L 168 -4 C 186 0 184 24 166 26 C 110 36 20 44 -26 34 Z',G);cut(g,'M -20 16 C 40 24 120 18 172 12 C 178 22 172 26 166 26 C 110 36 20 44 -22 34 Z',lt,{blur:2,a:.12})}));
+  if(puff>.03)spin(c,34,-124,0,puff,puff,()=>part('puff',[-38,-32,38,32],g=>cut(g,el(0,0,33,27),G,{blur:4,a:.24})));
+  spin(c,px,py,CROC.up*gape+nod,1,1,()=>{const long=gape>.12;part('up'+long,[-38,-54,186,26],g=>{for(let i=0;i<9;i++)cut(g,`M ${22+i*16} 1 l 14 0 l -7 ${long?19:11} Z`,'#fffdf6',{blur:1.5,a:.25});cut(g,'M -34 -46 C 30 -50 60 -30 110 -30 C 130 -42 166 -44 176 -24 C 184 -6 178 4 166 4 L -20 4 Z',G);g.fillStyle='#3d6a46';g.fill(el(158,-26,5,3.6))})});
+  const e=CROC.up*gape*.35+nod;spin(c,px,py,e,1,1,()=>{c.translate(-px,-py);
+   part('eye',[-8,-216,36,-150],g=>{cut(g,el(14,-194,20),G);g.fillStyle='rgba(238,110,100,.32)';g.fill(el(4,-160,10,7))});
+   const lid=eyes==='open'?1-blink:0;if(lid>.2)spin(c,16,-194,0,1,lid,()=>{part('ball',[-14,-14,14,14],g=>cut(g,el(0,0,13),'#fffdf4',{blur:2,a:.2}));c.fillStyle='#2c2420';c.fill(el(look[0]*5,look[1]*5,7.4));c.fillStyle='#fff';c.fill(el(look[0]*5+2.5,look[1]*5-3,2.5))});
+   else pen(c,eyes==='happy'?'M 7 -189 Q 16 -200 25 -189':eyes==='tight'?'M 7 -202 L 23 -194 L 7 -186':'M 7 -196 Q 16 -187 25 -196',3.4)});
+  if(grip)grip(c);
+  if(R){const d=Math.hypot(R[0]-26,R[1]+84)||1,k=Math.min(1,ARM/d),h=[26+(R[0]-26)*k,-84+(R[1]+84)*k];reach(c,`M 26 -84 Q ${(26+h[0])/2} ${(h[1]-84)/2+10} ${h[0]} ${h[1]}`,18,G)}})}
 
 // ---------- jumping ----------
 /* A jump from A to B that leaves the ground at t0 and lands at t1, h high: a crouch before it, a wobble after it.

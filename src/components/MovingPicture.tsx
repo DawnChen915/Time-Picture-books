@@ -2,14 +2,20 @@
 
 import { useContext, useEffect, useRef, type MouseEvent } from "react";
 import {
+  playAhh,
   playBaa,
+  playBrush,
+  playClick,
   playCluck,
   playCroak,
+  playGurgle,
   playMeow,
   playMoo,
   playPop,
   playQuack,
   playSneeze,
+  playSparkle,
+  playSpit,
   playSplash,
   playTweet,
   playWoof,
@@ -18,7 +24,7 @@ import {
 import { PageStateContext, type PageState } from "./pageState";
 
 /** What a tap on a page sets off; `again` starts the page over. */
-type Hit = { sound: keyof typeof SOUNDS; bird?: number; soft?: boolean; delay?: number; splash?: number; again?: boolean };
+type Hit = { sound: keyof typeof SOUNDS; bird?: number; soft?: boolean; delay?: number; splash?: number; low?: boolean; slow?: boolean; shine?: boolean; again?: boolean };
 
 /** The sounds a book.js can ask for. Nothing sounds until a tap. */
 const SOUNDS = {
@@ -37,6 +43,16 @@ const SOUNDS = {
   cow: () => playMoo(),
   duck: () => playQuack(),
   hen: (h: Hit) => playCluck(h.soft),
+  click: () => playClick(),
+  brush: (h: Hit) => playBrush(h.slow),
+  /** `low`: a big animal; `shine`: its teeth glint as well. */
+  ahh: (h: Hit) => {
+    playAhh(h.low);
+    if (h.shine) playSparkle(0.35);
+  },
+  gurgle: (h: Hit) => playGurgle(h.low),
+  spit: () => playSpit(),
+  sparkle: () => playSparkle(),
 };
 
 /** One page of a book's motion.js. Times are in seconds, x and y in the page's own units (w × h). */

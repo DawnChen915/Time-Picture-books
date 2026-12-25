@@ -16,6 +16,10 @@ const spring=(t,a,f=1.5,d=3)=>t<a?1:Math.exp(-d*(t-a))*Math.cos(6.2832*f*(t-a));
 const kick=(t,a,f=1.5,d=3)=>t<a?0:Math.exp(-d*(t-a))*Math.sin(6.2832*f*(t-a));
 const mix2=(p,q,k)=>[lerp(p[0],q[0],k),lerp(p[1],q[1],k)];
 const bez=([a,b,d,e],k)=>{const m=1-k;return[0,1].map(j=>m*m*m*a[j]+3*m*m*k*b[j]+3*m*k*k*d[j]+k*k*k*e[j])};
+// Numbers that move from one pose to the next: track(t,[[t0,[..]],[t1,[..]],...]) eases between them, and rests before, after and where two are equal.
+const track=(t,ks)=>{let i=0;while(i+1<ks.length&&t>=ks[i+1][0])i++;if(i+1>=ks.length||t<=ks[i][0])return ks[i][1];const k=io(seg(t,ks[i][0],ks[i+1][0]));return ks[i][1].map((v,j)=>lerp(v,ks[i+1][1][j],k))};
+// The same number between 0 and 1 for the same i and salt: chance that doesn't change from one moment to the next.
+const luck=(i,salt=0)=>{const v=Math.sin(i*127.1+salt*311.7+1.3)*43758.5453;return v-Math.floor(v)};
 // A blink now and then, each creature at its own times: 0 open, 1 shut.
 const blinkAt=(T,i)=>{const P=3.1+(i*.77)%1.9,k=(T+i*1.37)%P;return bump(k,P-.22,.2)};
 
