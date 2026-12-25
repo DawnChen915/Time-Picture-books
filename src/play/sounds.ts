@@ -534,6 +534,26 @@ export function playChirp(delay = 0) {
   }
 }
 
+/** 叽: one single chirp, so that one tap is one count. Each of the five birds has its own pitch, the smallest the highest. */
+export function playTweet(bird = 0, soft = false) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime;
+  const k = [1, 1.12, 0.92, 1.05, 1.36][bird] ?? 1;
+  const o = a.createOscillator();
+  o.frequency.setValueAtTime(2300 * k, t);
+  o.frequency.exponentialRampToValueAtTime(3400 * k, t + 0.05);
+  o.frequency.exponentialRampToValueAtTime(2500 * k, t + 0.15);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(soft ? 0.03 : 0.08, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + 0.18);
+}
+
 /** The rainbow: a rising run of soft bell notes. */
 export function playSparkle(delay = 0) {
   const ok = ready();
@@ -622,4 +642,171 @@ export function playBurp(delay = 0) {
   lfo.start(t);
   o.stop(t + 0.4);
   lfo.stop(t + 0.4);
+}
+
+// ——————————————————— the moving paper-cut books (MovingPicture) ———————————————————
+// Animal voices for a tap: short and soft, a buzzy tone through one or two vowel-like filters.
+
+type Voice = {
+  /** [seconds, pitch in Hz] points the voice glides through. */
+  pitch: [number, number][];
+  /** Centre of the vowel filter, same form. */
+  vowel: [number, number][];
+  /** How fast and how much the voice shakes (a bleat, a croak). */
+  shake?: [number, number];
+  level?: number;
+  q?: number;
+  wave?: OscillatorType;
+};
+
+function voice({ pitch, vowel, shake, level = 0.3, q = 2, wave = "sawtooth" }: Voice, delay = 0) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const t = a.currentTime + delay;
+  const end = pitch[pitch.length - 1][0];
+  const o = a.createOscillator();
+  o.type = wave;
+  const f = a.createBiquadFilter();
+  f.type = "bandpass";
+  f.Q.value = q;
+  for (const [param, points] of [
+    [o.frequency, pitch],
+    [f.frequency, vowel],
+  ] as const) {
+    param.setValueAtTime(points[0][1], t);
+    for (const [at, hz] of points.slice(1)) param.exponentialRampToValueAtTime(hz, t + at);
+  }
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(level, t + Math.min(0.05, end * 0.2));
+  g.gain.setValueAtTime(level, t + end * 0.6);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + end);
+  let last: AudioNode = o.connect(f);
+  if (shake) {
+    // The shake is in the loudness, as in a real bleat or croak.
+    const [rate, depth] = shake;
+    const trem = a.createGain();
+    trem.gain.value = 1 - depth / 2;
+    const lfo = a.createOscillator();
+    lfo.frequency.value = rate;
+    const d = a.createGain();
+    d.gain.value = depth / 2;
+    lfo.connect(d).connect(trem.gain);
+    lfo.start(t);
+    lfo.stop(t + end + 0.02);
+    last = last.connect(trem);
+  }
+  last.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + end + 0.02);
+}
+
+/** 呱！ */
+export function playCroak(soft = false) {
+  voice({ pitch: [[0, 210], [0.09, 260], [0.3, 180]], vowel: [[0, 700], [0.1, 1300], [0.3, 800]], shake: [38, 0.8], level: soft ? 0.16 : 0.34 });
+}
+
+/** 汪！汪！ */
+export function playWoof() {
+  for (const d of [0, 0.46]) voice({ pitch: [[0, 210], [0.05, 330], [0.2, 170]], vowel: [[0, 600], [0.06, 1100], [0.2, 520]], level: 0.42, q: 1.2 }, d);
+}
+
+/** 咩—— */
+export function playBaa() {
+  voice({ pitch: [[0, 330], [0.12, 390], [1.05, 340]], vowel: [[0, 900], [0.15, 1700], [1.05, 1400]], shake: [8, 0.75], level: 0.3, q: 1.5 });
+}
+
+/** 哞—— */
+export function playMoo() {
+  voice({ pitch: [[0, 118], [0.35, 158], [0.9, 150], [1.35, 112]], vowel: [[0, 260], [0.4, 640], [1.35, 300]], level: 0.5, q: 1.1 });
+}
+
+/** 嘎！嘎！嘎！ */
+export function playQuack(soft = false) {
+  for (const d of soft ? [0] : [0, 0.42, 0.84]) voice({ pitch: [[0, 340], [0.05, 390], [0.22, 270]], vowel: [[0, 1500], [0.08, 1900], [0.22, 1200]], shake: [55, 0.5], level: soft ? 0.1 : 0.24, q: 2.4, wave: "square" }, d);
+}
+
+/** 咯咯咯 */
+export function playCluck(soft = false) {
+  for (const d of [0, 0.34, 0.68]) voice({ pitch: [[0, 420], [0.06, 620], [0.18, 380]], vowel: [[0, 900], [0.07, 1500], [0.18, 800]], level: soft ? 0.13 : 0.26, q: 2 }, d);
+}
+
+/** 刷刷刷: the bristles going to and fro. slow: a big brush on big teeth. */
+export function playBrush(slow = false) {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  const step = slow ? 0.34 : 0.15;
+  for (let i = 0; i < (slow ? 5 : 8); i++) {
+    const [from, to] = i % 2 ? [2600, 3900] : [3700, 2300];
+    breath(a, out, a.currentTime + i * step, step * 0.85, slow ? from * 0.6 : from, slow ? to * 0.6 : to, 0.16, 1.4);
+  }
+}
+
+/** 啊——: a mouth wide open. low: a big animal's. */
+export function playAhh(low = false) {
+  const p = low ? 150 : 360;
+  voice({ pitch: [[0, p * 0.92], [0.15, p * 1.06], [0.9, p]], vowel: [[0, low ? 500 : 800], [0.18, low ? 780 : 1250], [0.9, low ? 700 : 1150]], level: low ? 0.42 : 0.26, q: 1.6, wave: low ? "sawtooth" : "triangle" });
+}
+
+/** 咕噜咕噜: water going round in full cheeks. */
+export function playGurgle(low = false) {
+  for (let i = 0; i < 9; i++) {
+    const p = (low ? 170 : 300) * (1 + 0.35 * Math.random());
+    voice({ pitch: [[0, p], [0.07, p * 1.7]], vowel: [[0, 500], [0.07, 900]], level: 0.3, q: 1.2, wave: "sine" }, i * 0.105 + Math.random() * 0.03);
+  }
+}
+
+/** 噗！ and the water comes down. */
+export function playSpit() {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  breath(a, out, a.currentTime, 0.34, 2600, 700, 0.42, 0.7);
+  playSplash(0.32);
+}
+
+/** 嗯——: a hum with the mouth shut. long: somebody trying hard; otherwise a short “nn-nn” for not yet. */
+export function playMm(low = false, long = false, delay = 0) {
+  const p = low ? 140 : 300;
+  if (long) voice({ pitch: [[0, p], [0.5, p * 1.18], [1.25, p * 1.3], [1.4, p * 0.95]], vowel: [[0, 260], [1.4, 380]], shake: [17, 0.35], level: 0.42, q: 1.3 }, delay);
+  else for (const [d, k] of [[0, 1.1], [0.34, 0.9]]) voice({ pitch: [[0, p * k], [0.24, p * k * 0.92]], vowel: [[0, 320], [0.24, 280]], level: 0.36, q: 1.3 }, delay + d);
+}
+
+/** 扑通！ something drops into water. */
+export function playPlop() {
+  voice({ pitch: [[0, 420], [0.06, 130], [0.16, 260]], vowel: [[0, 700], [0.16, 400]], level: 0.55, q: 0.9, wave: "sine" });
+  playSplash(0.09);
+}
+
+/** 哗啦啦: the water rushes down, then gurgles away. */
+export function playFlush() {
+  const ok = ready();
+  if (!ok) return;
+  const { a, out } = ok;
+  breath(a, out, a.currentTime, 1.5, 900, 2100, 0.34, 0.6);
+  breath(a, out, a.currentTime + 0.9, 1.3, 1800, 420, 0.26, 0.8);
+  for (let i = 0; i < 5; i++) voice({ pitch: [[0, 150 + 26 * i], [0.08, 260 + 30 * i]], vowel: [[0, 420], [0.08, 700]], level: 0.22, q: 1.2, wave: "sine" }, 1.8 + i * 0.12);
+}
+
+/** 嘘—— */
+export function playShh() {
+  const ok = ready();
+  if (!ok) return;
+  breath(ok.a, ok.out, ok.a.currentTime, 1.5, 3600, 2900, 0.12, 0.9);
+}
+
+/** Asleep: one slow breath in, one longer breath out. */
+export function playSnore(low = false) {
+  const ok = ready();
+  if (!ok) return;
+  const k = low ? 0.6 : 1;
+  breath(ok.a, ok.out, ok.a.currentTime, 1, 420 * k, 760 * k, 0.16, 1.4);
+  breath(ok.a, ok.out, ok.a.currentTime + 1.25, 1.5, 700 * k, 300 * k, 0.2, 1.2);
+}
+
+/** 咕——咕—— */
+export function playHoot() {
+  for (const d of [0, 1.2]) voice({ pitch: [[0, 300], [0.15, 345], [0.75, 310]], vowel: [[0, 330], [0.75, 330]], shake: [7, 0.3], level: 0.34, q: 1, wave: "sine" }, d);
 }

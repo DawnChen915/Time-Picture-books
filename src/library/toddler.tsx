@@ -5,7 +5,7 @@
  * twist, pictures that add something the words don't (a hidden ladybug), and lines made for reading aloud.
  */
 import type { LibraryBook } from "./index";
-import { pic } from "./stories";
+import { movingPic, pic } from "./stories";
 
 // ——————————————————— 大大小小 ———————————————————
 // Every page hides a little ladybug; page 6 shows only two big legs, page 7 reveals the elephant.
@@ -89,7 +89,7 @@ const peekaboo: LibraryBook = {
 // Paper cut, drawn in code so every count is exact: 代码绘本样张/叽叽叽，来了几只/.
 // "两只" for how many, "二" only when counting out loud. The number on the sun is the number of birds on the branch.
 
-const chirpArt = pic("chirp-count");
+const chirpArt = movingPic("chirp-count");
 
 const chirpCount: LibraryBook = {
   id: "chirp-count",
@@ -110,7 +110,7 @@ const chirpCount: LibraryBook = {
     { text: "一、二、三、四、五，五只小鸟！\n叽叽叽叽叽！\n咦，树枝挠到了谁的鼻子？", art: chirpArt("p07") },
     { text: "阿——嚏！", art: chirpArt("p08"), layout: "full" },
     { text: "扑棱棱，都飞走啦。\n树枝上，还有几只小鸟？\n一只也没有啦。", art: chirpArt("p09") },
-    { text: "天黑了，小鸟们飞回来睡觉。\n一、二、三、四、五，都到齐啦。\n这回停在哪儿？停在小狐狸的背上。", art: chirpArt("p10") },
+    { text: "天黑了，小鸟们飞回来睡觉。\n一、二、三、四、五，都到齐啦。\n这回停在哪儿？小狐狸的背上。", art: chirpArt("p10") },
   ],
 };
 
@@ -118,7 +118,7 @@ const chirpCount: LibraryBook = {
 // Position words in pairs: 上面/下面, 里面/外面, 前面/后面, then 里面/外面 once more when it rains.
 // Paper cut, drawn in code: 代码绘本样张/小青蛙在哪儿/. A snail crosses the book and reaches the box on the last page.
 
-const frogArt = pic("where-is-frog");
+const frogArt = movingPic("where-is-frog");
 
 const whereIsFrog: LibraryBook = {
   id: "where-is-frog",
@@ -139,7 +139,7 @@ const whereIsFrog: LibraryBook = {
     { text: "咦？\n小青蛙在哪儿？", art: frogArt("p07") },
     { text: "在箱子后面！\n呱！", art: frogArt("p08") },
     { text: "滴答，滴答，下雨啦！\n大家都躲到箱子里面。\n咦？小青蛙在哪儿？", art: frogArt("p09") },
-    { text: "在箱子外面！\n小青蛙最喜欢下雨啦。呱！呱！呱！", art: frogArt("p10"), layout: "full" },
+    { text: "在箱子外面！\n小青蛙最喜欢下雨啦。\n呱！呱！呱！", art: frogArt("p10"), layout: "full" },
   ],
 };
 
@@ -147,7 +147,7 @@ const whereIsFrog: LibraryBook = {
 // Animal sounds for the youngest: one animal more each page, and every sound makes the egg move a little more.
 // Paper cut, drawn in code: 代码绘本样张/喵！汪！蛋动了！/. Mother hen is somewhere on every page, looking for a worm.
 
-const eggArt = pic("meow-woof");
+const eggArt = movingPic("meow-woof");
 
 const meowWoof: LibraryBook = {
   id: "meow-woof",
@@ -176,7 +176,7 @@ const meowWoof: LibraryBook = {
 // Brushing teeth: two teeth, four, so many, none. "啊——" on every other page gets the mouth open.
 // Paper cut, drawn in code: 代码绘本样张/刷刷刷，啊——/. The blue bird waits on the window sill with its own tiny brush.
 
-const brushArt = pic("brush-teeth");
+const brushArt = movingPic("brush-teeth");
 
 const brushTeeth: LibraryBook = {
   id: "brush-teeth",
@@ -190,7 +190,7 @@ const brushTeeth: LibraryBook = {
   pages: [
     { text: "天黑啦，要睡觉啦。\n谁来刷牙呀？", art: brushArt("p01") },
     { text: "小兔子，两颗牙。\n刷刷刷——啊——刷好啦！", art: brushArt("p02") },
-    { text: "小河马，大大的牙。\n刷——刷——刷——啊——刷好啦！", art: brushArt("p03") },
+    { text: "小河马，大大的牙。\n刷——刷——刷——\n啊——刷好啦！", art: brushArt("p03") },
     { text: "小鳄鱼，好多好多牙！\n刷刷刷刷刷刷刷刷……", art: brushArt("p04") },
     { text: "还没刷完呢！大家来帮忙：\n上面刷一刷，下面刷一刷，\n里面刷一刷，外面刷一刷。", art: brushArt("p05") },
     { text: "小蓝鸟也来啦。啊——\n咦？一颗牙也没有！", art: brushArt("p06") },
@@ -205,7 +205,7 @@ const brushTeeth: LibraryBook = {
 // Going to the toilet, in a house cut open: unhurried on the left, a growing queue on the right, then the roles swap.
 // Paper cut, drawn in code: 代码绘本样张/咚咚咚，好了吗/. The snail sets off for the queue on page 3 and never gets there.
 
-const pottyArt = pic("knock-knock-potty");
+const pottyArt = movingPic("knock-knock-potty");
 
 const knockPotty: LibraryBook = {
   id: "knock-knock-potty",
@@ -234,7 +234,7 @@ const knockPotty: LibraryBook = {
 // Bedtime: a firefly with a lantern says good night from home to home, each page darker than the last, then puts out its own light.
 // Paper cut, drawn in code: 代码绘本样张/嘘——都睡着啦/. The five birds are the ones from 《叽叽叽，来了几只？》, in the same order.
 
-const hushArt = pic("hush-goodnight");
+const hushArt = movingPic("hush-goodnight");
 
 const hushGoodnight: LibraryBook = {
   id: "hush-goodnight",
