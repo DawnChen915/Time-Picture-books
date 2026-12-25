@@ -100,7 +100,7 @@ function critter(c,{kind,x,y,s=1,flip=false,rot=0,tilt=0,nod=0,eyes='open',mouth
  c.translate(0,up);
  if(k.tail&&tail)k.tail(c,k);
  if(k.wool){const p=new Path2D();blob(p,0,-52,60,13,.3);cut(c,p,k.fur)}else{cut(c,BODY,k.fur);within(c,BODY,()=>{if(k.body)k.body(c,k);cut(c,el(0,-38,33,40),k.belly,{blur:3,a:.16});
-  if(pants)cut(c,'M -70 -34 L 70 -34 L 70 20 L -70 20 Z',pants,{blur:3,a:.2});if(top)cut(c,'M -70 -120 L 70 -120 L 70 -26 Q 0 -18 -70 -26 Z',top,{blur:4,a:.25})})}
+  if(pants)cut(c,'M -70 -34 L 70 -34 L 70 20 L -70 20 Z',pants,{blur:3,a:.2});if(top)cut(c,pose==='bust'?'M -70 -120 L 70 -120 L 70 20 L -70 20 Z':'M -70 -120 L 70 -120 L 70 -26 Q 0 -18 -70 -26 Z',top,{blur:4,a:.25})})}
  if(wear)wear(c,k);
  if(pose==='sit')both(sd=>{cut(c,el(sd*33,-10,22,13,sd*.12),k.foot||k.fur);if(!k.foot)cut(c,el(sd*35,-9,10,6.5),k.belly,{blur:2,a:.15})});
  if(!front){arm(-1,L);arm(1,R)}

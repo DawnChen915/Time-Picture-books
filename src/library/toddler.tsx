@@ -201,4 +201,33 @@ const brushTeeth: LibraryBook = {
   ],
 };
 
-export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount, whereIsFrog, meowWoof, brushTeeth];
+// ——————————————————— 咚咚咚，好了吗？ ———————————————————
+// Going to the toilet, in a house cut open: unhurried on the left, a growing queue on the right, then the roles swap.
+// Paper cut, drawn in code: 代码绘本样张/咚咚咚，好了吗/. The snail sets off for the queue on page 3 and never gets there.
+
+const pottyArt = pic("knock-knock-potty");
+
+const knockPotty: LibraryBook = {
+  id: "knock-knock-potty",
+  title: "咚咚咚，好了吗？",
+  summary: "小熊坐在小马桶上，嗯——。小兔子来敲门：“好了吗？”“还没呢。”门外的队伍越排越长……扑通！",
+  stage: "babble",
+  ages: [2, 3],
+  accent: "#F0C04A",
+  dedication: "送给坐在小马桶上的你：\n拉出来了，真棒！\n没拉出来，也没关系。",
+  cover: pottyArt("cover"),
+  pages: [
+    { text: "小熊的肚子，咕噜噜——\n“我要拉便便！”", art: pottyArt("p01") },
+    { text: "脱下小裤裤，\n坐上小马桶。嗯——", art: pottyArt("p02") },
+    { text: "咚咚咚！小兔子来敲门。\n“好了吗？”\n“还没呢。”", art: pottyArt("p03") },
+    { text: "咚咚咚！松鼠也来了。\n“好了吗？”\n“还没呢。”", art: pottyArt("p04") },
+    { text: "咚咚咚！小狐狸也来了。\n“好了吗？”\n“还——没——呢。”", art: pottyArt("p05") },
+    { text: "不着急，慢慢来。\n嗯————", art: pottyArt("p06") },
+    { text: "扑通！", art: pottyArt("p07"), layout: "full" },
+    { text: "擦擦小屁股，提上小裤裤。\n哗啦啦——便便，再见！", art: pottyArt("p08") },
+    { text: "搓搓小手，洗干净。\n“我好啦！”", art: pottyArt("p09") },
+    { text: "轮到小兔子啦。\n咚咚咚！“好了吗？”\n“还没呢——”", art: pottyArt("p10") },
+  ],
+};
+
+export const TODDLER_BOOKS = [bigSmall, colors, peekaboo, chirpCount, whereIsFrog, meowWoof, brushTeeth, knockPotty];
