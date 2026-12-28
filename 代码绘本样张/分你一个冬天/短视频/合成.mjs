@@ -3,12 +3,17 @@
 //   node 合成.mjs 7             → 第七集-假春天.mp4 和 第七集-封面.jpg
 //   node 合成.mjs 7 --stills    只出每句一张的静帧，存进 .drafts/video/07/，看排版用
 //   node 合成.mjs 7 --cover     只重画封面
+//   node 合成.mjs 7 --part 300-330   只出这几秒，存成 .drafts/video/07/试看.mp4，看会动的镜头用
+//   node 合成.mjs 7 --look 0.5       会动的镜头每 0.5 秒出一张静帧，存进 .drafts/video/07/动/，看动作和台词合不合
 //
 // 剪辑表是 07.json，有两种写法，可以混着用：
 //   - 整章讲完（第三集起）：一个镜头写 "at": "第二天早上"，从这句字幕起，一直用到下一个写了 at 的镜头。
 //     字幕和时间在 句/03.json（分句.py 切的），句子之间照朗读原来的停顿，一句不漏；漏了会报出来。
 //     "cams": [["那脚印可真大", [横, 竖, 放大], { "fast": true }], …] 是念到哪句时镜头推到哪，外加这一句的别的设置。
 //     "from": "02" 用别的章的朗读，"from": "前情" 用开头“上一集”的录音（前情.mjs）；"until" 是用到哪句之前为止。
+//     "clip": "Flow/片段/4-20.mp4" 把这张插图换成会动的片段（Flow 用这张图当首帧做的，16:9），没有这个文件就照旧用插图。
+//     "clipAt": [["小刺猬的肚子", 0.8], ["小刺猬的肚子", 2.3, 5.2], …] 是念到哪句（再过几秒）时片段走到第几秒，中间匀着走，慢放、倒放都行；
+//     秒数写成 [2, 5, 4] 是在第 2 秒和第 5 秒之间来回，4 秒一个来回（呼吸、笑）；不写就从头照放，放完停在最后一帧。
 //   - 自己剪（第一、二、七集）："lines" 里每句写明从整章录音的几秒剪到几秒、后面停多久、字幕怎么断行。
 // 画面怎么画在 画面.html，围巾的颜色取自 src/library/chapters.ts。
 // 用本机的 Chrome 或 Edge 画帧；ffmpeg 取 $FFMPEG，或者 Python 的 imageio-ffmpeg。
@@ -19,7 +24,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, "../../..");
-const n = Number(process.argv[2]), nn = String(n).padStart(2, "0"), stills = process.argv.includes("--stills"), only = process.argv.includes("--cover");
+const n = Number(process.argv[2]), nn = String(n).padStart(2, "0"), stills = process.argv.includes("--stills"), only = process.argv.includes("--cover"), some = process.argv.includes("--part") && process.argv[process.argv.indexOf("--part") + 1].split("-").map(Number);
 if (!n) throw new Error("用法：node 合成.mjs <第几章> [--stills | --cover]");
 const ep = JSON.parse(readFileSync(path.join(here, `${nn}.json`), "utf8"));
 const work = path.join(repo, ".drafts/video", nn);
@@ -89,6 +94,24 @@ const sound = path.join(work, "声音.wav");
 writeFileSync(sound, pcm);
 console.log(`${ep.episode} ${ep.title}：${t.toFixed(1)} 秒，${ep.shots.flatMap((s) => s.lines).length} 句`);
 
+// ---------- 会动的片段 ----------
+for (const s of ep.shots) {
+  if (!s.clip) continue;
+  const file = path.join(here, s.clip), dir = path.join(work, "片段", path.basename(s.clip, ".mp4"));
+  if (!existsSync(file)) { console.log(`还没有的片段先用插图：${s.clip}`); delete s.clip; continue; }
+  console.log(`会动：${s.clip.split("/").pop()} 在 ${s.start.toFixed(1)}–${s.end.toFixed(1)} 秒`);
+  const probe = spawnSync(ffmpeg, ["-hide_banner", "-i", file], { encoding: "utf8" }).stderr, fps = Number(probe.match(/([\d.]+) fps/)[1]);
+  if (!existsSync(path.join(dir, "0001.jpg")) || statSync(path.join(dir, "0001.jpg")).mtimeMs < statSync(file).mtimeMs) {
+    rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+    // 首帧两边补过白纸，这里裁回 3:2，镜头的位置就和插图一样
+    execFileSync(ffmpeg, ["-loglevel", "error", "-i", file, "-an", "-vf", "crop=ih*1.5:ih,scale=1620:1080:flags=lanczos", "-fps_mode", "passthrough", "-q:v", "2", path.join(dir, "%04d.jpg")]);
+  }
+  const words = (l) => l.text.replaceAll("|", "").replace(/^“/, "");
+  const at = (s.clipAt ?? []).map(([text, sec, later = 0]) => { const l = s.lines.find((x) => words(x).startsWith(text.replace(/^“/, ""))); if (!l) throw new Error(`clipAt 里的“${text}”不在这个镜头里`); return [l.start + later, sec]; });
+  at.forEach((a, i) => { if (i && a[0] <= at[i - 1][0]) throw new Error(`clipAt 的时间要往后走：${s.clipAt[i]}`); });
+  s.clip = { base: pathToFileURL(dir).href, fps, frames: readdirSync(dir).length, at: at[0]?.[0] <= s.start + 0.2 ? at : [[s.start, 0], ...at] };
+}
+
 // ---------- 页面 ----------
 ep.scarf = Function(`return ${readFileSync(path.join(repo, "src/library/chapters.ts"), "utf8").match(/scarf: (\[[\s\S]*?\n {2}\]),/)[1]}`)();
 const missing = [];
@@ -97,7 +120,7 @@ ep.images = Object.fromEntries([...new Set([...ep.shots.map((s) => s.img), ep.co
   if (!existsSync(file)) { missing.push(f); return [f, `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000"><rect width="1500" height="1000" fill="#d8e4ea"/></svg>')}`]; }
   return [f, `data:image/jpeg;base64,${readFileSync(file).toString("base64")}`];
 }));
-if (missing.length) { console.log(`还没有的图先用灰底代替：${missing.join("、")}`); if (!stills) process.exit(1); }
+if (missing.length) { console.log(`还没有的图先用灰底代替：${missing.join("、")}`); if (!stills && !process.argv.includes("--look")) process.exit(1); }
 const html = path.join(work, "画面.html");
 writeFileSync(html, readFileSync(path.join(here, "画面.html"), "utf8").replace("/*EP*/null", () => JSON.stringify(ep)));
 
@@ -107,7 +130,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function tab() {
   const port = 9400 + Math.floor(Math.random() * 20000), profile = mkdtempSync(path.join(os.tmpdir(), "tpb-video-"));
-  const chrome = spawn(browser, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--mute-audio", "--no-first-run", "--no-default-browser-check", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "about:blank"], { stdio: "ignore" });
+  const chrome = spawn(browser, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--allow-file-access-from-files", "--mute-audio", "--no-first-run", "--no-default-browser-check", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "about:blank"], { stdio: "ignore" });
   open.push({ chrome, profile });
   let target;
   for (let k = 0; k < 60 && !target; k++) target = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" }).then((r) => r.json()).catch(() => sleep(250));
@@ -133,6 +156,12 @@ try {
   if (only) {
     writeFileSync(`${name}封面.jpg`, jpeg(await (await tab())("renderCover()")));
     console.log("封面重画好了");
+  } else if (process.argv.includes("--look")) {
+    const step = Number(process.argv[process.argv.indexOf("--look") + 1]) || 0.5, dir = path.join(work, "动");
+    rmSync(dir, { recursive: true, force: true }); mkdirSync(dir);
+    const times = ep.shots.flatMap((s, i) => (s.clip ? Array.from({ length: Math.ceil((s.end - s.start) / step) }, (_, k) => [i, s.start + 0.3 + k * step]) : []));
+    await Promise.all(Array.from({ length: TABS }, async () => { const run = await tab(); for (let x; (x = times.shift()); ) writeFileSync(path.join(dir, `${String(x[0]).padStart(2, "0")}-${x[1].toFixed(1).padStart(5, "0")}.jpg`), jpeg(await run(`renderAt(${x[1]}, 0.8)`))); }));
+    console.log(`会动的镜头在 ${dir}`);
   } else if (stills) {
     const run = await tab(), lines = ep.shots.flatMap((s) => s.lines);
     for (const f of readdirSync(work)) if (/^句\d+.*\.jpg$/.test(f)) unlinkSync(path.join(work, f));
@@ -144,8 +173,8 @@ try {
     // 响度：抖音这类平台大约 -16 LUFS，先量再调
     const norm = "loudnorm=I=-16:TP=-1.5:LRA=11", log = spawnSync(ffmpeg, ["-hide_banner", "-i", sound, "-af", `${norm}:print_format=json`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
     const m = JSON.parse(log.slice(log.lastIndexOf("{"), log.lastIndexOf("}") + 1));
-    const file = `${name}${ep.title}.mp4`, part = path.join(work, "成片.mp4"), frames = Math.round(ep.seconds * FPS), t0 = Date.now();
-    const enc = spawn(ffmpeg, ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-i", sound,
+    const file = `${name}${ep.title}.mp4`, part = path.join(work, some ? "试看.mp4" : "成片.mp4"), first = some ? Math.round(some[0] * FPS) : 0, frames = Math.round((some ? Math.min(some[1], ep.seconds) : ep.seconds) * FPS) - first, t0 = Date.now();
+    const enc = spawn(ffmpeg, ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", ...(some ? ["-ss", String(first / FPS), "-t", String(frames / FPS)] : []), "-i", sound,
       "-af", `${norm}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000`,
       "-vf", "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
       "-c:v", "libx264", "-preset", "medium", "-crf", ep.seconds > 180 ? "21" : "19", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", part], { stdio: ["pipe", "inherit", "inherit"] });
@@ -156,16 +185,16 @@ try {
     };
     await Promise.all(Array.from({ length: TABS }, async (_, k) => {
       const run = await tab();
-      if (!k) writeFileSync(`${name}封面.jpg`, jpeg(await run("renderCover()")));
+      if (!k && !some) writeFileSync(`${name}封面.jpg`, jpeg(await run("renderCover()")));
       for (let f; (f = next++) < frames; ) {
         while (f - want > 90) await sleep(20);
-        ready.set(f, jpeg(await run(`renderAt(${f / FPS})`).catch(() => run(`renderAt(${f / FPS})`)))); // 卡住就再画一次：同一个时间画出来的总是一样
+        ready.set(f, jpeg(await run(`renderAt(${(first + f) / FPS})`).catch(() => run(`renderAt(${(first + f) / FPS})`)))); // 卡住就再画一次：同一个时间画出来的总是一样
         await (line = line.then(() => (want < frames ? flush() : null)));
       }
     }));
     if (await closed) throw new Error("ffmpeg 出错了");
-    copyFileSync(part, file);
-    console.log(`${path.relative(repo, file)}：${(statSync(file).size / 1048576).toFixed(1)} MB，用了 ${((Date.now() - t0) / 1000).toFixed(0)} 秒`);
+    if (!some) copyFileSync(part, file);
+    console.log(`${path.relative(repo, some ? part : file)}：${(statSync(part).size / 1048576).toFixed(1)} MB，用了 ${((Date.now() - t0) / 1000).toFixed(0)} 秒`);
   }
 } finally {
   for (const o of open) o.chrome.kill();

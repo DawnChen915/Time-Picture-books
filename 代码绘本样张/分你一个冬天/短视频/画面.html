@@ -28,8 +28,31 @@ function camera(shot, t) {
   return [c[0], c[1], c[2] * (1 + 0.035 * clamp((t - shot.start) / Math.max(8, shot.end - shot.start)))];
 }
 
+/**
+ * 会动的镜头：这一刻放片段的哪一帧；要叠着过渡时给出两帧和比例。at 是 [[片子第几秒, 片段第几秒], …]，中间匀着走，走完停在最后一帧。
+ * 片段第几秒写成 [2, 5, 4] 就是在第 2 秒和第 5 秒之间来回，4 秒一个来回（呼吸、笑）。放得很慢时前后两帧叠着走，不会一格一格地跳；
+ * 前后接不上的地方（来回走完去别处，或者两个时间挨着、片段却差很远）叠化过去。
+ */
+function pictureOf(shot, t) {
+  const c = shot.clip; if (!c) return [shot.img];
+  const file = (sec) => `${c.base}/${String(clamp(Math.floor(sec * c.fps + 1e-3), 0, c.frames - 1) + 1).padStart(4, "0")}.jpg`;
+  const i = Math.max(0, c.at.findLastIndex(([when]) => t >= when)), [t0, c0] = c.at[i], next = c.at[i + 1], first = (v) => (Array.isArray(v) ? v[0] : v);
+  let sec, speed;
+  if (Array.isArray(c0)) {
+    const [lo, hi, round] = c0, turn = (2 * Math.PI * (t - t0)) / round;
+    sec = lo + ((hi - lo) * (1 - Math.cos(turn))) / 2; speed = Math.abs((((hi - lo) * Math.PI) / round) * Math.sin(turn));
+    const k = next ? clamp((t - next[0] + 0.35) / 0.35) : 0;
+    if (k > 0) return [file(sec), file(first(next[1])), k];
+  } else {
+    const [t1, c1] = next ? [next[0], first(next[1])] : [t0 + 1, c0 + 1], k = clamp((t - t0) / (t1 - t0), 0, next ? 1 : 1e9);
+    if (Math.abs(c1 - c0) / (t1 - t0) > 4) return [file(c0), file(c1), k];
+    sec = mix(c0, c1, k); speed = Math.abs(c1 - c0) / (t1 - t0);
+  }
+  const n = clamp(sec * c.fps + 1e-3, 0, c.frames - 1), f = Math.floor(n);
+  return speed < 0.6 && f < c.frames - 1 ? [file(f / c.fps), file((f + 1) / c.fps), n - f] : [file(sec)];
+}
 function drawPicture(shot, t, alpha) {
-  const im = images[shot.img], [cx, cy, z] = camera(shot, t);
+  const [one, two, k] = pictureOf(shot, t), im = images[one], [cx, cy, z] = camera(shot, t);
   const h = PIC.h * z, w = (h * im.width) / im.height;
   let x = W / 2 - cx * w, y = PIC.h / 2 - cy * h;
   if (w >= W) x = clamp(x, W - w, 0);
@@ -37,6 +60,7 @@ function drawPicture(shot, t, alpha) {
   if (shot.shake) { const s = t - shot.start, a = 16 * Math.exp(-s * 7); x += a * Math.sin(s * 71); y += a * Math.cos(s * 83); }
   p.globalAlpha = alpha;
   p.drawImage(im, x, y, w, h);
+  if (two) { p.globalAlpha = alpha * k; p.drawImage(images[two], x, y, w, h); }
   p.globalAlpha = 1;
   // 冷天里呼出来的白气
   for (const [bx, by, dir] of shot.breath ?? []) for (let n = 0; n < 3; n++) {
@@ -146,7 +170,7 @@ function paint(t) {
   const lines = shots.flatMap((x) => x.lines), l = lines.findLast((x) => t >= x.start - 0.05);
   if (l && l.text && !s.title) {
     const stay = Math.min(l.after, 0.9), a = Math.min(clamp((t - l.start + 0.05) / 0.12), 1 - clamp((t - l.end - stay + 0.12) / 0.12));
-    if (l.big) { const z = Math.round(92 * (1 + 0.22 * Math.exp(-(t - l.start + 0.05) * 9))); words(l.text, W / 2, 1392, `800 ${z}px ${SERIF}`, INK, a); }
+    if (l.big) { const z = Math.round((l.big === true ? 92 : l.big) * (1 + 0.22 * Math.exp(-(t - l.start + 0.05) * 9))); words(l.text, W / 2, 1392, `800 ${z}px ${SERIF}`, INK, a); }
     else words(l.text, W / 2, 1392, `600 62px ${SERIF}`, INK, a);
   }
   words("时光绘本", W / 2, 1530, `700 34px ${SERIF}`, SOFT);
@@ -169,11 +193,13 @@ const loading = new Map();
 async function load(name) {
   if (!name) return;
   if (images[name]) { const im = images[name]; delete images[name]; images[name] = im; return; } // 刚用过的排到最后，不会被清掉
-  if (!loading.has(name)) loading.set(name, decode(EP.images[name]));
+  if (!loading.has(name)) loading.set(name, EP.images[name] ? decode(EP.images[name]) : decodeClip(name));
   images[name] = await loading.get(name); loading.delete(name);
   for (const old of Object.keys(images).slice(0, -4)) { images[old].close(); delete images[old]; }
 }
-const near = (t) => { const i = Math.max(0, EP.shots.findLastIndex((s) => t >= s.start)); return Promise.all([load(EP.shots[i].img), load(EP.shots[i + 1]?.img)]); };
+const near = (t) => { const i = Math.max(0, EP.shots.findLastIndex((s) => t >= s.start)); return Promise.all(EP.shots.slice(i, i + 2).flatMap((s) => (s.img ? pictureOf(s, t).slice(0, 2).map(load) : []))); };
+/** 片段的首帧做的时候已经提过白，不再提。 */
+async function decodeClip(src) { const im = new Image(); im.src = src; await im.decode(); return createImageBitmap(im); }
 async function decode(src) {
   const im = new Image(); im.src = src; await im.decode();
   // 水彩纸不是纯白：提到纯白，叠在米色页面上才看不出方框（同 install.py）
