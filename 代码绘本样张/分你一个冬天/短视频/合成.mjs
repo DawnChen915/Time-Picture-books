@@ -2,31 +2,58 @@
 //
 //   node 合成.mjs 7             → 第七集-假春天.mp4 和 第七集-封面.jpg
 //   node 合成.mjs 7 --stills    只出每句一张的静帧，存进 .drafts/video/07/，看排版用
+//   node 合成.mjs 7 --cover     只重画封面
 //
-// 剪辑表是 07.json：每句从整章录音（.drafts/narration/share-a-winter/07/chapter.wav）的几秒剪到几秒、
-// 后面停多久、字幕怎么断行、镜头推到哪。画面怎么画在 画面.html，围巾的颜色取自 src/library/chapters.ts。
+// 剪辑表是 07.json，有两种写法，可以混着用：
+//   - 整章讲完（第三集起）：一个镜头写 "at": "第二天早上"，从这句字幕起，一直用到下一个写了 at 的镜头。
+//     字幕和时间在 句/03.json（分句.py 切的），句子之间照朗读原来的停顿，一句不漏；漏了会报出来。
+//     "cams": [["那脚印可真大", [横, 竖, 放大], { "fast": true }], …] 是念到哪句时镜头推到哪，外加这一句的别的设置。
+//     "from": "02" 用别的章的朗读，"from": "前情" 用开头“上一集”的录音（前情.mjs）；"until" 是用到哪句之前为止。
+//   - 自己剪（第一、二、七集）："lines" 里每句写明从整章录音的几秒剪到几秒、后面停多久、字幕怎么断行。
+// 画面怎么画在 画面.html，围巾的颜色取自 src/library/chapters.ts。
 // 用本机的 Chrome 或 Edge 画帧；ffmpeg 取 $FFMPEG，或者 Python 的 imageio-ffmpeg。
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, "../../..");
-const n = Number(process.argv[2]), nn = String(n).padStart(2, "0"), stills = process.argv.includes("--stills");
-if (!n) throw new Error("用法：node 合成.mjs <第几章> [--stills]");
+const n = Number(process.argv[2]), nn = String(n).padStart(2, "0"), stills = process.argv.includes("--stills"), only = process.argv.includes("--cover");
+if (!n) throw new Error("用法：node 合成.mjs <第几章> [--stills | --cover]");
 const ep = JSON.parse(readFileSync(path.join(here, `${nn}.json`), "utf8"));
 const work = path.join(repo, ".drafts/video", nn);
 mkdirSync(work, { recursive: true });
-const FPS = 30, TABS = 3, name = path.join(here, `${ep.episode}-`);
+const FPS = 30, TABS = Number(process.env.TABS) || 3, name = path.join(here, `${ep.episode}-`);
 const ffmpeg = process.env.FFMPEG || execFileSync("python", ["-c", "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"], { env: { ...process.env, PYTHONIOENCODING: "utf-8" } }).toString("utf8").trim();
 
 // ---------- 声音 ----------
-const wav = readFileSync(path.join(repo, ".drafts/narration/share-a-winter", nn, "chapter.wav")), RATE = wav.readUInt32LE(24);
-const voice = new Int16Array(wav.buffer.slice(wav.byteOffset + 44, wav.byteOffset + 44 + ((wav.length - 44) & ~1)));
+const sources = {};
+/** 一份录音和它的字幕：某一章的朗读，或者开头的“上一集”。 */
+const source = (k) => (sources[k] ??= (() => {
+  const wav = readFileSync(k === "前情" ? path.join(repo, ".drafts/recaps/.drafts/narration/share-a-winter", nn, "chapter.wav") : path.join(repo, ".drafts/narration/share-a-winter", k, "chapter.wav"));
+  const file = path.join(here, "句", k === "前情" ? `${nn}-前情.json` : `${k}.json`);
+  return { wav, voice: new Int16Array(wav.buffer.slice(wav.byteOffset + 44, wav.byteOffset + 44 + ((wav.length - 44) & ~1))), subs: existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [], used: 0 };
+})());
+const RATE = source(nn).wav.readUInt32LE(24);
+const find = (subs, text, from) => { const i = subs.findIndex((l, k) => k >= from && l[2].replaceAll("|", "").replace(/^“/, "").startsWith(text.replace(/^“/, ""))); if (i < 0) throw new Error(`字幕里找不到“${text}”（或者顺序不对）`); return i; };
+ep.shots.forEach((s, i) => {
+  s.from ??= nn;
+  if (s.at) {
+    const src = source(s.from), a = find(src.subs, s.at, src.used), next = s.until ?? ep.shots.slice(i + 1).find((x) => x.at && (x.from ?? nn) === s.from)?.at;
+    const b = next ? find(src.subs, next, a + 1) : src.subs.length;
+    if (src.used && a > src.used) console.log(`漏了 ${a - src.used} 句：${src.subs[src.used][2]}……`);
+    src.used = b;
+    s.lines = src.subs.slice(a, b).map(([from, to, text], k) => ({ cut: [from, to], after: src.subs[a + k + 1] ? src.subs[a + k + 1][0] - to : 1, text }));
+    let k = 0;
+    for (const [text, cam, more] of s.cams ?? []) { k = find(s.lines.map((l) => [0, 0, l.text]), text, k); Object.assign(s.lines[k], cam && { cam }, more); k++; }
+    if (s.after != null) s.lines.at(-1).after = s.after;
+  }
+  s.lines ??= [];
+});
 let t = 0.3;
 for (const s of ep.shots) {
-  for (const l of s.lines) { l.start = t; l.end = t + l.cut[1] - l.cut[0]; t = l.end + l.after; }
+  for (const l of s.lines) { l.start = t; l.end = t + l.cut[1] - l.cut[0]; t = l.end + (l.after ?? 0); }
   s.start = s === ep.shots[0] ? 0 : s.lines[0] ? s.lines[0].start - (s.hard ? 0.04 : 0.15) : t;
   t += s.seconds ?? 0; // 没有朗读的画面（织围巾）自己说停多久
 }
@@ -34,8 +61,8 @@ ep.shots.forEach((s, i) => (s.end = ep.shots[i + 1]?.start ?? t));
 ep.seconds = t;
 const mix = new Float32Array(Math.ceil(t * RATE));
 let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-for (const l of ep.shots.flatMap((s) => s.lines)) {
-  const from = Math.round(l.cut[0] * RATE), len = Math.round((l.cut[1] - l.cut[0]) * RATE), at = Math.round(l.start * RATE), f = RATE * 0.012;
+for (const l of ep.shots.flatMap((s) => s.lines.map((l) => ({ ...l, voice: source(s.from).voice })))) {
+  const voice = l.voice, from = Math.round(l.cut[0] * RATE), len = Math.round((l.cut[1] - l.cut[0]) * RATE), at = Math.round(l.start * RATE), f = RATE * 0.012;
   for (let i = 0; i < len; i++) mix[at + i] += (voice[from + i] / 32768) * Math.min(1, i / f, (len - i) / f);
   if (l.crack) for (let c = 0; c < 9; c++) { // 冰裂：一串越来越稀的脆响
     const p = at + Math.round((c ** 1.4 * 0.022 + 0.01) * RATE), a = 0.16 * 0.78 ** c, d = RATE * 0.012; let last = 0;
@@ -56,7 +83,7 @@ for (const l of ep.shots.flatMap((s) => s.lines)) if (l.rustle) { // 叶子哗�
   }
 }
 const pcm = Buffer.alloc(44 + mix.length * 2);
-wav.copy(pcm, 0, 0, 44); pcm.writeUInt32LE(36 + mix.length * 2, 4); pcm.writeUInt32LE(mix.length * 2, 40);
+source(nn).wav.copy(pcm, 0, 0, 44); pcm.writeUInt32LE(36 + mix.length * 2, 4); pcm.writeUInt32LE(mix.length * 2, 40);
 mix.forEach((v, i) => pcm.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), 44 + i * 2));
 const sound = path.join(work, "声音.wav");
 writeFileSync(sound, pcm);
@@ -103,10 +130,14 @@ async function tab() {
 const jpeg = (url) => Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
 
 try {
-  if (stills) {
+  if (only) {
+    writeFileSync(`${name}封面.jpg`, jpeg(await (await tab())("renderCover()")));
+    console.log("封面重画好了");
+  } else if (stills) {
     const run = await tab(), lines = ep.shots.flatMap((s) => s.lines);
-    for (const [i, l] of lines.entries()) writeFileSync(path.join(work, `句${String(i + 1).padStart(2, "0")}.jpg`), jpeg(await run(`renderAt(${l.end - 0.05}, 0.85)`)));
-    writeFileSync(path.join(work, "句99-结尾.jpg"), jpeg(await run(`renderAt(${ep.seconds - 0.5}, 0.85)`)));
+    for (const f of readdirSync(work)) if (/^句\d+.*\.jpg$/.test(f)) unlinkSync(path.join(work, f));
+    for (const [i, l] of lines.entries()) writeFileSync(path.join(work, `句${String(i + 1).padStart(3, "0")}.jpg`), jpeg(await run(`renderAt(${l.end - 0.05}, 0.85)`)));
+    writeFileSync(path.join(work, "句999-结尾.jpg"), jpeg(await run(`renderAt(${ep.seconds - 0.5}, 0.85)`)));
     writeFileSync(path.join(work, "封面.jpg"), jpeg(await run("renderCover()")));
     console.log(`静帧在 ${work}`);
   } else {
@@ -117,7 +148,7 @@ try {
     const enc = spawn(ffmpeg, ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-i", sound,
       "-af", `${norm}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000`,
       "-vf", "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-      "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", part], { stdio: ["pipe", "inherit", "inherit"] });
+      "-c:v", "libx264", "-preset", "medium", "-crf", ep.seconds > 180 ? "21" : "19", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", part], { stdio: ["pipe", "inherit", "inherit"] });
     const closed = new Promise((r) => enc.on("close", r)), ready = new Map(); let want = 0, next = 0, line = Promise.resolve();
     const flush = async () => {
       while (ready.has(want)) { const b = ready.get(want); ready.delete(want++); if (!enc.stdin.write(b)) await new Promise((r) => enc.stdin.once("drain", r)); if (want % 450 === 0) console.log(`${want}/${frames} 帧，${((Date.now() - t0) / 1000).toFixed(0)} 秒`); }
