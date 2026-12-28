@@ -99,20 +99,23 @@ function drawScarf(t, start, alpha) {
   g.restore();
 }
 
-function words(text, x, y, font, color, alpha = 1, gap = 1.45) {
-  const size = +font.match(/(\d+)px/)[1], rows = text.split("|");
-  g.font = font; g.fillStyle = color; g.globalAlpha = alpha; g.textAlign = "center"; g.textBaseline = "middle";
+function words(text, x, y, font, color, alpha = 1, gap = 1.45, tail = 1) {
+  let size = +font.match(/(\d+)px/)[1]; const rows = text.split("|");
+  g.font = font;
+  const wide = Math.max(...rows.map((r) => g.measureText(r.replace(/[，。！？”]+$/, "")).width)); // 太长的一行整条缩小一点，左右各留 40
+  if (wide > W - 80) { size = Math.floor((size * (W - 80)) / wide); g.font = font.replace(/\d+px/, `${size}px`); } g.fillStyle = color; g.globalAlpha = alpha; g.textAlign = "center"; g.textBaseline = "middle";
   rows.forEach((r, i) => {
     // 行首的引号悬在外面，字才看着居中
-    const hang = (r.startsWith("“") ? g.measureText("“").width : 0) - (r.match(/[，。！？”]+$/) ? g.measureText(r.match(/[，。！？”]+$/)[0]).width : 0);
+    const hang = (r.startsWith("“") ? g.measureText("“").width : 0) - (r.match(/[，。！？”]+$/) ? g.measureText(r.match(/[，。！？”]+$/)[0]).width * tail : 0);
     g.fillText(r, x - hang / 2, y + (i - (rows.length - 1) / 2) * size * gap);
   });
   g.globalAlpha = 1;
 }
 
-function header(alpha = 1) {
+function header(alpha = 1, tag) {
   words("分你一个冬天", W / 2, 150, `700 46px ${SERIF}`, INK, alpha);
-  words(`${EP.episode} · ${EP.title}`, W / 2, 210, `500 30px ${SERIF}`, SOFT, alpha);
+  if (tag) words(tag, W / 2, 212, `700 36px ${SERIF}`, ACCENT, alpha);
+  else words(`${EP.episode} · ${EP.title}`, W / 2, 210, `500 30px ${SERIF}`, SOFT, alpha);
 }
 
 function paint(t) {
@@ -134,9 +137,14 @@ function paint(t) {
     words(EP.card?.[1] ?? EP.scarf[EP.chapter - 1].label, W / 2, 722, `700 50px ${SERIF}`, INK, a);
     words(`下一集：${EP.next}`, W / 2, 1080, `700 50px ${SERIF}`, ACCENT, ease((t - s.start - 1.1) / 0.4));
   }
-  header(1);
+  if (s.title) { // 片名
+    const a = ease((t - s.start) / 0.5);
+    words("分你一个冬天", W / 2, 640, `700 54px ${SERIF}`, SOFT, a);
+    words(EP.title, W / 2, 800, `900 128px ${SERIF}`, INK, a);
+    words(EP.episode, W / 2, 950, `700 54px ${SERIF}`, ACCENT, a);
+  } else header(1, s.tag);
   const lines = shots.flatMap((x) => x.lines), l = lines.findLast((x) => t >= x.start - 0.05);
-  if (l) {
+  if (l && l.text && !s.title) {
     const stay = Math.min(l.after, 0.9), a = Math.min(clamp((t - l.start + 0.05) / 0.12), 1 - clamp((t - l.end - stay + 0.12) / 0.12));
     if (l.big) { const z = Math.round(92 * (1 + 0.22 * Math.exp(-(t - l.start + 0.05) * 9))); words(l.text, W / 2, 1392, `800 ${z}px ${SERIF}`, INK, a); }
     else words(l.text, W / 2, 1392, `600 62px ${SERIF}`, INK, a);
@@ -152,24 +160,34 @@ function cover() {
   p.fillStyle = "#fff"; p.fillRect(0, 0, W, PIC.h); drawPicture(shot, 0, 1);
   for (const [from, to] of [[0, 90], [PIC.h, PIC.h - 90]]) { const q = p.createLinearGradient(0, from, 0, to); q.addColorStop(0, "#fff"); q.addColorStop(1, "rgba(255,255,255,0)"); p.fillStyle = q; p.fillRect(0, Math.min(from, to), W, 90); }
   g.globalCompositeOperation = "multiply"; g.drawImage(pic, 0, 575); g.globalCompositeOperation = "source-over";
-  words(c.text.join("|"), W / 2, 470, `900 118px ${SERIF}`, INK, 1, 1.35);
-  words("分你一个冬天", W / 2, 285, `700 46px ${SERIF}`, SOFT);
+  words(c.text.join("|"), W / 2, 436, `900 108px ${SERIF}`, INK, 1, 1.32, 0.4); // 大字离画远一点，夜里的画边上是黑的
+  words("分你一个冬天", W / 2, 262, `700 46px ${SERIF}`, SOFT);
   words(`${EP.episode} · ${EP.title}`, W / 2, 1646, `700 52px ${SERIF}`, ACCENT);
 }
+/** 图用到了才解开，最多留 4 张：一集二十几张大图全解开要好几个 G。 */
+const loading = new Map();
+async function load(name) {
+  if (!name) return;
+  if (images[name]) { const im = images[name]; delete images[name]; images[name] = im; return; } // 刚用过的排到最后，不会被清掉
+  if (!loading.has(name)) loading.set(name, decode(EP.images[name]));
+  images[name] = await loading.get(name); loading.delete(name);
+  for (const old of Object.keys(images).slice(0, -4)) { images[old].close(); delete images[old]; }
+}
+const near = (t) => { const i = Math.max(0, EP.shots.findLastIndex((s) => t >= s.start)); return Promise.all([load(EP.shots[i].img), load(EP.shots[i + 1]?.img)]); };
+async function decode(src) {
+  const im = new Image(); im.src = src; await im.decode();
+  // 水彩纸不是纯白：提到纯白，叠在米色页面上才看不出方框（同 install.py）
+  const c = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height }), x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
+  for (let i = 0; i < d.data.length; i++) if (i % 4 < 3) d.data[i] = Math.min(255, (d.data[i] * 255) / 240);
+  x.putImageData(d, 0, 0); return createImageBitmap(c);
+}
 const shot = (q) => out.toDataURL("image/jpeg", q);
-window.renderAt = (t, q = 0.95) => (paint(t), shot(q));
-window.renderCover = () => (cover(), shot(0.93));
+window.renderAt = async (t, q = 0.95) => { await near(t); paint(t); return shot(q); };
+window.renderCover = async () => { await load(EP.cover.img); cover(); return shot(0.93); };
 window.ready = (async () => {
-  await Promise.all(Object.entries(EP.images).map(async ([k, src]) => {
-    const im = new Image(); im.src = src; await im.decode();
-    // 水彩纸不是纯白：提到纯白，叠在米色页面上才看不出方框（同 install.py）
-    const c = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height }), x = c.getContext("2d", { willReadFrequently: true });
-    x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
-    for (let i = 0; i < d.data.length; i++) if (i % 4 < 3) d.data[i] = Math.min(255, (d.data[i] * 255) / 240);
-    x.putImageData(d, 0, 0); images[k] = await createImageBitmap(c);
-  }));
   await Promise.all([500, 600, 700, 800, 900].map((w) => document.fonts.load(`${w} 40px ${SERIF}`, "冬")));
   return { font: document.fonts.check(`600 40px "Noto Serif SC"`, "冬") };
 })();
-if (!location.hash) window.ready.then(() => { const t0 = performance.now(); (function f() { paint(((performance.now() - t0) / 1000) % EP.seconds); requestAnimationFrame(f); })(); });
+if (!location.hash) window.ready.then(() => { const t0 = performance.now(); (async function f() { const t = ((performance.now() - t0) / 1000) % EP.seconds; await near(t); paint(t); requestAnimationFrame(f); })(); });
 </script></body></html>
