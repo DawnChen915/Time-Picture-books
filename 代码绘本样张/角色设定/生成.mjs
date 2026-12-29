@@ -181,7 +181,7 @@ async function readStream(res, t0) {
 }
 
 // 网络断开（fetch failed / terminated）：几秒后马上重试，最多 6 次。
-// 429（同时请求太多）和 5xx：按 30、60、120、240、240 秒退避。
+// 429（同时请求太多）和 5xx：按 30、60、60…秒重试，最多 10 次。以前翻倍等到 4 分钟，可同一时间别的请求都画出来了，白等（2026-12-29）。
 async function api(url, init = {}, { stream = false } = {}) {
   for (let attempt = 1; ; attempt++) {
     const t0 = Date.now();
@@ -212,8 +212,8 @@ async function api(url, init = {}, { stream = false } = {}) {
       token = null;
       continue;
     }
-    if ((res.status === 429 || res.status >= 500) && attempt < 6) {
-      const wait = Math.min(240, 30 * 2 ** (attempt - 1));
+    if ((res.status === 429 || res.status >= 500) && attempt < 10) {
+      const wait = Math.min(60, 30 * attempt);
       console.log(`  …${clock()} ${res.status}，${wait} 秒后重试`);
       await sleep(wait * 1000);
       continue;
