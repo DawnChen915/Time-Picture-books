@@ -532,4 +532,37 @@ const angryHedgehog: LibraryBook = {
   ],
 };
 
-export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps, mamaHugs, bearGetsDressed, angryHedgehog];
+// ——————————————————— 雪地上的脚印 (2–4) ———————————————————
+// Fox series, watercolour, made with the story workbench (workbench/snow-footprints, storyboard in
+// docs/雪地上的脚印-分镜.md) and painted with Nano Banana 3. Three times "雪地上有一串脚印…… 是谁的呀？" with only a
+// part of the friend showing (two ears, a feather, a tuft of fur), then the twist: the trail that goes round in
+// a circle is the fox's own (it must end at the fox's feet, never near the rabbit). The words leave the small
+// pine on page 8 and the big split prints on page 10 unmentioned on purpose: they are for the child to find.
+
+const footprints = pic("snow-footprints");
+
+const snowFootprints: LibraryBook = {
+  id: "snow-footprints",
+  title: "雪地上的脚印",
+  summary: "下雪啦！雪地上有一串小脚印，一跳，一跳……是谁的呀？",
+  stage: "babble",
+  ages: [2, 4],
+  accent: "#8E8FBC",
+  dedication: "送给第一次\n踩进雪里的你。",
+  lightCover: true,
+  cover: footprints("cover"),
+  pages: [
+    { text: "下雪啦！\n森林白白的，软软的。", art: footprints("p01") },
+    { text: "雪地上有一串小脚印，\n一跳，一跳……\n是谁的呀？", art: footprints("p02") },
+    { text: "是小兔子！\n“我在找胡萝卜呀。”", art: footprints("p03") },
+    { text: "雪地上又有一串脚印，\n细细的，像小树杈……\n是谁的呀？", art: footprints("p04") },
+    { text: "扑棱棱！\n是小蓝鸟，\n它飞到树枝上去啦。", art: footprints("p05") },
+    { text: "这一串脚印好大，好圆，\n咚，咚，咚……\n一直走到大树洞……", art: footprints("p06") },
+    { text: "是小熊！\n“呼——我要睡一整个冬天啦，\n春天见。”", art: footprints("p07") },
+    { text: "雪地上还有一串脚印，\n弯弯绕绕，\n绕了好大一个圈……", art: footprints("p08"), layout: "full" },
+    { text: "小狐狸低头一看——\n哈哈，\n是我自己的！", art: footprints("p09") },
+    { text: "小狐狸在雪地上跑呀跑，\n留下一串新脚印。\n明天，谁会来找它呢？", art: footprints("p10") },
+  ],
+};
+
+export const STORY_BOOKS = [bathTime, magicFlashlight, slowCake, achoo, foggyWindow, whoIsHungry, foxWaitsForDark, rainSplash, redBerries, redScarf, cloudAtHome, dadsFootsteps, mamaHugs, bearGetsDressed, angryHedgehog, snowFootprints];

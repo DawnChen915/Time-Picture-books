@@ -19,7 +19,7 @@ export const CHARACTERS = [
     species: "狐狸（幼崽）",
     role: "小狐狸系列的主角，和妈妈住在大树根下的狐狸洞里",
     worldId: "fox-forest",
-    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "share-a-winter"],
+    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "snow-footprints", "share-a-winter"],
     look: {
       body: "小小的、圆润的幼狐，四条腿走路；小黑点眼睛，粉脸蛋；大大的、蓬松的尾巴。",
       colors: [
@@ -103,7 +103,7 @@ export const CHARACTERS = [
     species: "小鸟",
     role: "森林里的小鸟，帮大家找东西最积极",
     worldId: "fox-forest",
-    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "share-a-winter"],
+    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "snow-footprints", "share-a-winter"],
     look: {
       body: "圆滚滚的小鸟，小小的橘色嘴。",
       colors: [
@@ -133,7 +133,7 @@ export const CHARACTERS = [
     species: "兔子",
     role: "小狐狸在《好长好长的红围巾》里认识的新朋友",
     worldId: "fox-forest",
-    books: ["red-scarf", "angry-hedgehog", "share-a-winter"],
+    books: ["red-scarf", "angry-hedgehog", "snow-footprints", "share-a-winter"],
     look: {
       body: "跟小狐狸差不多大；长长的竖耳朵，圆圆的白尾巴，粉色小鼻子，小黑点眼睛，粉脸蛋。",
       colors: [
@@ -574,7 +574,7 @@ export const CHARACTERS = [
     species: "熊（幼崽）",
     role: "小木屋里的小熊，《小熊自己穿衣服》的主角（不是《阿嚏！》里戴红围巾的那只，见 achoo-bear）",
     worldId: "bear-cabin",
-    books: ["mama-hugs", "bear-gets-dressed"],
+    books: ["mama-hugs", "bear-gets-dressed", "snow-footprints"],
     look: {
       body: "幼儿那么大的小熊，站着走路、穿衣服；圆耳朵，奶油色的嘴和肚子，一个圆圆的小尾巴；大约是妈妈的六成高。",
       colors: [
@@ -611,7 +611,7 @@ export const CHARACTERS = [
     species: "熊（成年）",
     role: "小熊的妈妈",
     worldId: "bear-cabin",
-    books: ["mama-hugs", "bear-gets-dressed"],
+    books: ["mama-hugs", "bear-gets-dressed", "snow-footprints"],
     look: {
       body: "和小熊一样的熊，站着走路，比小熊高得多（小熊只到她六成高），眼神温柔。",
       colors: [

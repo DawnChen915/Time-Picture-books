@@ -28,7 +28,7 @@ export const WORLDS = [
     style:
       "简单可爱的卡通，松松的水彩加细细的铅笔线，白纸，柔和的湿边，看得见纸纹；动物圆润，小黑点眼睛，粉脸蛋。（系列第一本《小狐狸等天黑》是代码画的剪纸风，之后都是水彩，新书用水彩。）",
     recurringCast: ["little-fox", "fox-mom", "bluebird", "little-rabbit", "squirrel", "little-frog", "little-snail", "little-hedgehog", "hedgehog-mom", "little-reindeer", "grandma-reindeer"],
-    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "angry-hedgehog", "share-a-winter"],
+    books: ["fox-waits-for-dark", "rain-splash", "red-berries", "red-scarf", "angry-hedgehog", "snow-footprints", "share-a-winter"],
     rules: [
       "新书优先用森林和小木屋的角色（用户更喜欢小动物主角）。",
       "文字里不写数字：模型数不清篮子里有几个果子。",
