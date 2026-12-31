@@ -4,7 +4,7 @@
 
 Also takes 短视频/pages/*.jpg, the pictures drawn for the short videos (1-3 = chapter 1, third picture),
 but only those a chapter shows: a full-chapter video has many more pictures than the page needs.
-A page picture no chapter shows any more (p04, replaced by 4-17) is left out too.
+A page picture no chapter shows any more (p04, replaced by 4-17; p06, replaced by 6-34) is left out too.
 
 The 4:3 cover becomes 1440 wide, the 3:2 chapter pictures 1600 wide. Pictures are drawn with
 提示词.md in this folder (角色设定/生成.mjs). Writes public/library/share-a-winter/, which
