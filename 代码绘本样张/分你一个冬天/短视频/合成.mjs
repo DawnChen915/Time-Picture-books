@@ -1,10 +1,11 @@
-// 把一章里剪出来的朗读和插图合成一集竖屏短视频（1080×1920，30 帧）。
+// 把一章里剪出来的朗读和插图合成一集短视频：竖屏 1080×1920，加 --wide 是横屏 1920×1080，都是 30 帧。
 //
 //   node 合成.mjs 7             → 第七集-假春天.mp4 和 第七集-封面.jpg
 //   node 合成.mjs 7 --stills    只出每句一张的静帧，存进 .drafts/video/07/，看排版用
 //   node 合成.mjs 7 --cover     只重画封面
 //   node 合成.mjs 7 --part 300-330   只出这几秒，存成 .drafts/video/07/试看.mp4，看会动的镜头用
 //   node 合成.mjs 7 --look 0.5       会动的镜头每 0.5 秒出一张静帧，存进 .drafts/video/07/动/，看动作和台词合不合
+//   node 合成.mjs 7 --wide      横屏版，存进 横屏/；声音、镜头、字幕都和竖屏一样，上面几种写法都能一起用
 //
 // 剪辑表是 07.json，有两种写法，可以混着用：
 //   - 整章讲完（第三集起）：一个镜头写 "at": "第二天早上"，从这句字幕起，一直用到下一个写了 at 的镜头。
@@ -15,6 +16,8 @@
 //     "clipAt": [["小刺猬的肚子", 0.8], ["小刺猬的肚子", 2.3, 5.2], …] 是念到哪句（再过几秒）时片段走到第几秒，中间匀着走，慢放、倒放都行；
 //     秒数写成 [2, 5, 4] 是在第 2 秒和第 5 秒之间来回，4 秒一个来回（呼吸、笑）；不写就从头照放，放完停在最后一帧。
 //   - 自己剪（第一、二、七集）："lines" 里每句写明从整章录音的几秒剪到几秒、后面停多久、字幕怎么断行。
+// 横屏的窗口宽，竖屏看不见的角色会露出来，推近时容易切掉头。这样的地方在表的最后另写 "wide": { "13": [横, 竖, 放大], … }：
+// 13 是第几句，和 --wide --stills 出的 句013.jpg 对得上；"13起" 是那句所在的镜头刚开始的位置。改了前面的句数，这里要跟着改。
 // 画面怎么画在 画面.html，围巾的颜色取自 src/library/chapters.ts。
 // 用本机的 Chrome 或 Edge 画帧；ffmpeg 取 $FFMPEG，或者 Python 的 imageio-ffmpeg。
 import { execFileSync, spawn, spawnSync } from "node:child_process";
@@ -24,12 +27,13 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, "../../..");
-const n = Number(process.argv[2]), nn = String(n).padStart(2, "0"), stills = process.argv.includes("--stills"), only = process.argv.includes("--cover"), some = process.argv.includes("--part") && process.argv[process.argv.indexOf("--part") + 1].split("-").map(Number);
-if (!n) throw new Error("用法：node 合成.mjs <第几章> [--stills | --cover]");
+const n = Number(process.argv[2]), nn = String(n).padStart(2, "0"), stills = process.argv.includes("--stills"), only = process.argv.includes("--cover"), wide = process.argv.includes("--wide"), some = process.argv.includes("--part") && process.argv[process.argv.indexOf("--part") + 1].split("-").map(Number);
+if (!n) throw new Error("用法：node 合成.mjs <第几章> [--wide] [--stills | --cover]");
 const ep = JSON.parse(readFileSync(path.join(here, `${nn}.json`), "utf8"));
-const work = path.join(repo, ".drafts/video", nn);
-mkdirSync(work, { recursive: true });
-const FPS = 30, TABS = Number(process.env.TABS) || 3, name = path.join(here, `${ep.episode}-`);
+const base = path.join(repo, ".drafts/video", nn), work = wide ? path.join(base, "横") : base, films = wide ? path.join(here, "横屏") : here;
+for (const d of [work, films]) mkdirSync(d, { recursive: true });
+ep.landscape = wide;
+const FPS = 30, TABS = Number(process.env.TABS) || 3, name = path.join(films, `${ep.episode}-`);
 const ffmpeg = process.env.FFMPEG || execFileSync("python", ["-c", "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"], { env: { ...process.env, PYTHONIOENCODING: "utf-8" } }).toString("utf8").trim();
 
 // ---------- 声音 ----------
@@ -56,6 +60,13 @@ ep.shots.forEach((s, i) => {
   }
   s.lines ??= [];
 });
+if (wide) {
+  const all = ep.shots.flatMap((s) => s.lines.map((l, i) => ({ s, l, first: !i })));
+  for (const [k, cam] of Object.entries(ep.wide ?? {})) {
+    const x = all[parseInt(k) - 1]; if (!x) throw new Error(`wide 里的第 ${k} 句不存在`);
+    if (k.endsWith("起") || (x.first && !x.l.cam)) x.s.wide = cam; else x.l.wide = cam;
+  }
+}
 let t = 0.3;
 for (const s of ep.shots) {
   for (const l of s.lines) { l.start = t; l.end = t + l.cut[1] - l.cut[0]; t = l.end + (l.after ?? 0); }
@@ -97,7 +108,7 @@ console.log(`${ep.episode} ${ep.title}：${t.toFixed(1)} 秒，${ep.shots.flatMa
 // ---------- 会动的片段 ----------
 for (const s of ep.shots) {
   if (!s.clip) continue;
-  const file = path.join(here, s.clip), dir = path.join(work, "片段", path.basename(s.clip, ".mp4"));
+  const file = path.join(here, s.clip), dir = path.join(base, "片段", path.basename(s.clip, ".mp4"));
   if (!existsSync(file)) { console.log(`还没有的片段先用插图：${s.clip}`); delete s.clip; continue; }
   console.log(`会动：${s.clip.split("/").pop()} 在 ${s.start.toFixed(1)}–${s.end.toFixed(1)} 秒`);
   const probe = spawnSync(ffmpeg, ["-hide_banner", "-i", file], { encoding: "utf8" }).stderr, fps = Number(probe.match(/([\d.]+) fps/)[1]);
@@ -163,9 +174,11 @@ try {
     await Promise.all(Array.from({ length: TABS }, async () => { const run = await tab(); for (let x; (x = times.shift()); ) writeFileSync(path.join(dir, `${String(x[0]).padStart(2, "0")}-${x[1].toFixed(1).padStart(5, "0")}.jpg`), jpeg(await run(`renderAt(${x[1]}, 0.8)`))); }));
     console.log(`会动的镜头在 ${dir}`);
   } else if (stills) {
-    const run = await tab(), lines = ep.shots.flatMap((s) => s.lines);
+    const lines = ep.shots.flatMap((s) => s.lines).map((l, i) => [`句${String(i + 1).padStart(3, "0")}`, l.end - 0.05]), last = lines.length;
+    if (wide) lines.push(...ep.shots.flatMap((s) => (s.lines[0] ? [[`句${String(1 + ep.shots.flatMap((x) => x.lines).indexOf(s.lines[0])).padStart(3, "0")}起`, s.start + 0.1]] : []))); // 镜头刚开始的样子也看一眼
     for (const f of readdirSync(work)) if (/^句\d+.*\.jpg$/.test(f)) unlinkSync(path.join(work, f));
-    for (const [i, l] of lines.entries()) writeFileSync(path.join(work, `句${String(i + 1).padStart(3, "0")}.jpg`), jpeg(await run(`renderAt(${l.end - 0.05}, 0.85)`)));
+    await Promise.all(Array.from({ length: Math.min(TABS, Math.ceil(last / 20)) }, async () => { const run = await tab(); for (let x; (x = lines.shift()); ) writeFileSync(path.join(work, `${x[0]}.jpg`), jpeg(await run(`renderAt(${x[1]}, 0.85)`))); }));
+    const run = await tab();
     writeFileSync(path.join(work, "句999-结尾.jpg"), jpeg(await run(`renderAt(${ep.seconds - 0.5}, 0.85)`)));
     writeFileSync(path.join(work, "封面.jpg"), jpeg(await run("renderCover()")));
     console.log(`静帧在 ${work}`);
